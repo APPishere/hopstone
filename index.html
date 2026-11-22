@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hopstone</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="canvas">If you see this: Its time to save up for a new phone.</canvas>
+  <div id="start-menu">
+    <div id="start-top">
+      <div id="start-brand">
+        <div id="start-title">HOPSTONE</div>
+        <div id="start-sub">Link words across the stones</div>
+      </div>
+      <div id="start-hud">
+        <div class="hud-pill" id="start-progress">Puzzle 1 / 3</div>
+        <div class="hud-pill streak-pill" id="start-streak">Streak: 0</div>
+        <div class="hud-pill coin-pill" id="start-coins"><span class="coin-dot"></span><span id="start-coins-val">0</span> Coins</div>
+      </div>
+    </div>
+    <div id="start-left-dock">
+      <button id="shop-btn" class="dock-tile" type="button">
+        <div class="dock-icon coin-spin-icon">$</div>
+        <div class="dock-info">
+          <div class="dock-label">SHOP</div>
+          <div class="dock-sub" id="shop-btn-sub">10 Coins / Spin</div>
+        </div>
+      </button>
+      <button id="chars-btn" class="dock-tile" type="button">
+        <canvas id="chars-btn-icon" width="32" height="32"></canvas>
+        <div class="dock-info">
+          <div class="dock-label">CHARACTERS</div>
+          <div class="dock-sub" id="chars-btn-sub">1 / 3 Unlocked</div>
+        </div>
+      </button>
+    </div>
+    <div id="start-bottom-cta">
+      <div id="start-play-wrap">
+        <div id="mode-dropup" class="hidden">
+          <button id="mode-endless-btn" class="mode-option" type="button">
+            <span class="mode-option-title">ENDLESS</span>
+            <span class="mode-option-sub" id="mode-endless-sub">English Only</span>
+          </button>
+        </div>
+        <div id="start-play-row">
+          <button id="start-play-btn" type="button">Play</button>
+          <button id="start-mode-toggle" type="button" aria-label="More game modes">▲</button>
+        </div>
+      </div>
+      <div id="start-how">Link a word to your stone to hop forward and reach the goal!</div>
+    </div>
+  </div>
+  <div id="shop-modal" class="overlay-modal hidden">
+    <div id="shop-panel">
+      <div class="modal-head">
+        <span class="modal-title">LUCKY WHEEL</span>
+        <div class="modal-head-right">
+          <span class="hud-pill coin-pill"><span class="coin-dot"></span><span id="shop-coins-val">0</span></span>
+          <button id="shop-close" class="modal-close" type="button">X</button>
+        </div>
+      </div>
+      <div id="wheel-stage">
+        <canvas id="wheel-canvas" width="170" height="170"></canvas>
+        <div id="wheel-result" class="hidden">
+          <canvas id="wheel-win-sprite" width="72" height="72"></canvas>
+          <div id="wheel-win-rarity"></div>
+          <div id="wheel-win-name"></div>
+          <div id="wheel-win-status"></div>
+          <button id="wheel-win-ok" type="button">AWESOME!</button>
+        </div>
+      </div>
+      <div id="wheel-ticker">Ready to spin!</div>
+      <button id="spin-btn" type="button">SPIN (10 COINS)</button>
+      <div id="shop-odds">
+        <span class="odds-common">Common 70%</span>
+        <span class="odds-rare">Rare 20%</span>
+        <span class="odds-epic">Epic 10%</span>
+      </div>
+    </div>
+  </div>
+  <div id="chars-modal" class="overlay-modal hidden">
+    <div id="chars-panel">
+      <div class="modal-head">
+        <span class="modal-title">CHARACTERS</span>
+        <button id="chars-close" class="modal-close" type="button">X</button>
+      </div>
+      <div id="chars-grid"></div>
+    </div>
+  </div>
+  <div id="endless-modal" class="overlay-modal hidden">
+    <div id="endless-panel">
+      <div class="modal-head">
+        <span class="modal-title">ENDLESS MODIFIERS</span>
+        <button id="endless-close" class="modal-close" type="button">X</button>
+      </div>
+      <div id="endless-sub">Pick a word pool for Endless Mode</div>
+      <div id="endless-grid"></div>
+      <button id="endless-play-btn" type="button">PLAY ENDLESS</button>
+    </div>
+  </div>
+  <div id="hint-wrap">
+    <button id="hint-btn" type="button" aria-label="Word meanings">?</button>
+    <div id="hint-box"></div>
+  </div>
+  <div id="recap-modal" class="hidden">
+    <div id="recap-panel">
+      <div id="recap-header">
+        <span id="recap-title">DAILY RECAP</span>
+        <div id="recap-header-btns">
+          <button id="recap-menu" type="button">Menu</button>
+          <button id="recap-close" type="button">X</button>
+        </div>
+      </div>
+      <div id="recap-grid"></div>
+    </div>
+  </div>
+  <div id="tutorial-prompt-modal" class="overlay-modal hidden">
+    <div id="tutorial-prompt-panel">
+      <div class="modal-title">WELCOME TO HOPSTONE</div>
+      <div id="tutorial-prompt-text">You're new! Do you want a tutorial?</div>
+      <div id="tutorial-prompt-btns">
+        <button id="tutorial-yes-btn" type="button">Yes</button>
+        <button id="tutorial-no-btn" type="button">No</button>
+      </div>
+    </div>
+  </div>
+  <div id="tutorial-overlay" class="hidden">
+    <div id="tutorial-spotlight"></div>
+    <div id="tutorial-card">
+      <div id="tutorial-text"></div>
+      <div id="tutorial-hint"></div>
+    </div>
+  </div>
+  <button id="center-cam-btn" class="hidden" type="button">Center &#9656;</button>
+  <div id="input-bar">
+  <input id="wordInput" type="text" placeholder="Type a linked word..." />
+  <button id="linkBtn" type="button">Link</button>
+</div>
+  <script type="module" src="js/script.js"></script>
+</body>
+</html>
