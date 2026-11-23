@@ -1624,7 +1624,7 @@ async function submitWord() {
   }
 
   if (ok === "failed") {
-    showNotice("AI failed to load on this browser (try turning off Shields)");
+    showNotice("AI failed to load on this browser (try turning off Blockers)");
     return;
   }
 
@@ -4124,12 +4124,49 @@ function setTutorialStep(step) {
     if (isMobileDevice()) input.blur();
   }
 
+  if (step === "equip_char") {
+    const equipBtn = charsGrid.querySelector(".char-action-btn:not(:disabled)");
+    if (equipBtn) {
+      const mr = charsModal.getBoundingClientRect();
+      const br = equipBtn.getBoundingClientRect();
+      charsModal.scrollTop += br.top + br.height / 2 - (mr.top + mr.height / 2);
+    }
+  } else if (step === "close_chars") {
+    charsModal.scrollTop = 0;
+  } else if (step === "close_shop") {
+    shopModal.scrollTop = 0;
+  } else if (step === "spin_wheel") {
+    const mr = shopModal.getBoundingClientRect();
+    const br = spinBtn.getBoundingClientRect();
+    if (br.bottom > mr.bottom - 12 || br.top < mr.top + 12) {
+      shopModal.scrollTop += br.top + br.height / 2 - (mr.top + mr.height / 2);
+    }
+  }
+
   tutorialText.textContent = def.text;
   tutorialHint.textContent = def.hint;
   tutorialOverlay.classList.toggle("mode-tap", def.mode === "tap");
   tutorialOverlay.classList.remove("hidden");
   updateTutorialSpotlight();
 }
+
+charsModal.addEventListener("scroll", () => {
+  if (tutorialActive && (tutorialStep === "equip_char" || tutorialStep === "close_chars")) {
+    updateTutorialSpotlight();
+  }
+});
+
+shopModal.addEventListener("scroll", () => {
+  if (tutorialActive && (tutorialStep === "spin_wheel" || tutorialStep === "wheel_ok" || tutorialStep === "close_shop")) {
+    updateTutorialSpotlight();
+  }
+});
+
+wheelResult.addEventListener("animationend", () => {
+  if (tutorialActive && tutorialStep === "wheel_ok") {
+    updateTutorialSpotlight();
+  }
+});
 
 tutorialOverlay.addEventListener("click", () => {
   if (!tutorialActive || !tutorialStep) return;
@@ -4212,7 +4249,7 @@ function loop(now) {
   draw();
   if (
     tutorialActive &&
-    (tutorialStep === "start_island" || tutorialStep === "win_continue")
+    (tutorialStep === "start_island" || tutorialStep === "win_continue" || tutorialStep === "wheel_ok")
   ) {
     updateTutorialSpotlight();
   }
