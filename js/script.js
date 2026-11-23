@@ -324,9 +324,7 @@ function isProfane(word) {
 
 const profanityReady = (async () => {
   try {
-    const res = await fetch(
-      "https://raw.githubusercontent.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words/master/en"
-    );
+    const res = await fetch("profanity_en.txt");
     if (!res.ok) return;
     const text = await res.text();
     const lines = text.split(/\r?\n/);
@@ -833,6 +831,7 @@ function loadSaveData(today) {
 let englishAdj = new Map();
 
 async function loadDailyPuzzles() {
+  await profanityReady;
   const adj = new Map();
   englishAdj = adj;
   try {
@@ -875,6 +874,19 @@ async function loadDailyPuzzles() {
 const todayIndex = getDayIndex();
 let saveData = loadSaveData(todayIndex);
 const dailyPuzzles = await loadDailyPuzzles();
+let resultsChanged = false;
+for (let i = 0; i < dailyPuzzles.length; i++) {
+  const res = saveData.results[i];
+  if (res && (res.start !== dailyPuzzles[i].start || res.end !== dailyPuzzles[i].end)) {
+    saveData.results[i] = null;
+    resultsChanged = true;
+  }
+}
+if (resultsChanged) {
+  const firstIncomplete = saveData.results.indexOf(null);
+  saveData.puzzleIdx = firstIncomplete === -1 ? 2 : firstIncomplete;
+  persistSaveData();
+}
 let currentPuzzleIndex = saveData.results.every(Boolean) ? 2 : saveData.puzzleIdx;
 let daily = dailyPuzzles[currentPuzzleIndex];
 let isReplaying = Boolean(saveData.results[currentPuzzleIndex]);
@@ -1125,7 +1137,7 @@ function getClassifier() {
 getClassifier().catch(() => {});
 
 const wikiArticleCache = new Map();
-async function getWikiData(word, lang = "en") {
+async function getWikiData(word, lang = "en", timeoutMs = 1800) {
   const key = `${lang}|${word}`;
   if (wikiArticleCache.has(key)) return wikiArticleCache.get(key);
   const empty = { text: "", links: [] };
@@ -1133,11 +1145,8 @@ async function getWikiData(word, lang = "en") {
     const url =
       `https://${lang}.wikipedia.org/w/api.php?action=query&origin=*&format=json&redirects=1` +
       `&prop=extracts|links&explaintext=1&pllimit=500&plnamespace=0&titles=${encodeURIComponent(word)}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(1800) });
-    if (!res.ok) {
-      wikiArticleCache.set(key, empty);
-      return empty;
-    }
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return empty;
     const data = await res.json();
     const pages = data?.query?.pages;
     const page = pages ? Object.values(pages)[0] : null;
@@ -1152,24 +1161,24 @@ async function getWikiData(word, lang = "en") {
     wikiArticleCache.set(key, result);
     return result;
   } catch {
-    wikiArticleCache.set(key, empty);
     return empty;
   }
 }
 
 const wiktTextCache = new Map();
-async function getWiktDefs(word, lang = "en") {
+async function getWiktDefs(word, lang = "en", timeoutMs = 1500) {
   const key = `${lang}|${word}`;
   if (wiktTextCache.has(key)) return wiktTextCache.get(key);
   try {
     const res = await fetch(
       `https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`,
-      { signal: AbortSignal.timeout(1500) }
+      { signal: AbortSignal.timeout(timeoutMs) }
     );
-    if (!res.ok) {
+    if (res.status === 404) {
       wiktTextCache.set(key, "");
       return "";
     }
+    if (!res.ok) return "";
     const data = await res.json();
     const chunks = [];
     for (const k of [lang, "en"]) {
@@ -1183,13 +1192,12 @@ async function getWiktDefs(word, lang = "en") {
     wiktTextCache.set(key, text);
     return text;
   } catch {
-    wiktTextCache.set(key, "");
     return "";
   }
 }
 
 const datamuseCache = new Map();
-async function getDatamuseWords(word, lang = "en") {
+async function getDatamuseWords(word, lang = "en", timeoutMs = 1500) {
   if (lang !== "en" && lang !== "es") return new Set();
   const key = `${lang}|${word}`;
   if (datamuseCache.has(key)) return datamuseCache.get(key);
@@ -1198,21 +1206,25 @@ async function getDatamuseWords(word, lang = "en") {
   try {
     const [mlRes, trgRes] = await Promise.all([
       fetch(`https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=80${vParam}`, {
-        signal: AbortSignal.timeout(1500),
+        signal: AbortSignal.timeout(timeoutMs),
       }),
       fetch(`https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=80${vParam}`, {
-        signal: AbortSignal.timeout(1500),
+        signal: AbortSignal.timeout(timeoutMs),
       }),
     ]);
+    let allOk = true;
     for (const res of [mlRes, trgRes]) {
-      if (!res.ok) continue;
+      if (!res.ok) {
+        allOk = false;
+        continue;
+      }
       const items = await res.json();
       for (const item of items) {
         if (item.word) set.add(item.word.toLowerCase());
       }
     }
+    if (allOk) datamuseCache.set(key, set);
   } catch {}
-  datamuseCache.set(key, set);
   return set;
 }
 
@@ -1246,41 +1258,44 @@ async function getEmbedding(word) {
   return vec;
 }
 
-async function checkApisParallel(fromWord, toWord, lang) {
-  const checks = [
-    (async () => {
-      const [fromDm, toDm] = await Promise.all([
-        getDatamuseWords(fromWord, lang),
-        getDatamuseWords(toWord, lang),
-      ]);
-      if (fromDm.has(toWord) || toDm.has(fromWord)) return "Datamuse";
-      throw false;
-    })(),
-    (async () => {
-      const [fromWikt, toWikt] = await Promise.all([
-        getWiktDefs(fromWord, lang),
-        getWiktDefs(toWord, lang),
-      ]);
-      if (mentionsWord(fromWikt, toWord) || mentionsWord(toWikt, fromWord)) return "Wiktionary";
-      throw false;
-    })(),
-    (async () => {
-      const [fromWiki, toWiki] = await Promise.all([
-        getWikiData(fromWord, lang),
-        getWikiData(toWord, lang),
-      ]);
-      if (matchesWiki(fromWiki, toWord) || matchesWiki(toWiki, fromWord)) return "Wikipedia";
-      throw false;
-    })(),
-  ];
-
-  try {
-    const source = await Promise.any(checks);
-    console.log(`${fromWord} -> ${toWord}: Matched via ${source}!`);
-    return true;
-  } catch {
-    return false;
+async function checkApisSequential(fromWord, toWord, lang, deadline) {
+  if (lang === "en" || lang === "es") {
+    const t1 = Math.min(1500, deadline - Date.now());
+    if (t1 <= 100) return "unverified";
+    const [fromDm, toDm] = await Promise.all([
+      getDatamuseWords(fromWord, lang, t1),
+      getDatamuseWords(toWord, lang, t1),
+    ]);
+    if (fromDm.has(toWord) || toDm.has(fromWord)) {
+      console.log(`${fromWord} -> ${toWord}: Matched via Datamuse!`);
+      return true;
+    }
   }
+
+  const t2 = Math.min(1500, deadline - Date.now());
+  if (t2 <= 100) return "unverified";
+  const [fromWikt, toWikt] = await Promise.all([
+    getWiktDefs(fromWord, lang, t2),
+    getWiktDefs(toWord, lang, t2),
+  ]);
+  if (mentionsWord(fromWikt, toWord) || mentionsWord(toWikt, fromWord)) {
+    console.log(`${fromWord} -> ${toWord}: Matched via Wiktionary!`);
+    return true;
+  }
+
+  const t3 = Math.min(2000, deadline - Date.now());
+  if (t3 <= 100) return "unverified";
+  const [fromWiki, toWiki] = await Promise.all([
+    getWikiData(fromWord, lang, t3),
+    getWikiData(toWord, lang, t3),
+  ]);
+  if (matchesWiki(fromWiki, toWord) || matchesWiki(toWiki, fromWord)) {
+    console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia!`);
+    return true;
+  }
+
+  if (Date.now() >= deadline) return "unverified";
+  return false;
 }
 
 async function isLinked(fromWord, toWord) {
@@ -1310,9 +1325,7 @@ async function isLinked(fromWord, toWord) {
     const lang = gameMode === "endless" && endlessMod !== "random"
       ? endlessMod
       : (daily.endLang || "en");
-    if (await checkApisParallel(fromWord, toWord, lang)) {
-      return true;
-    }
+    return await checkApisSequential(fromWord, toWord, lang, Date.now() + 5000);
   }
 
   return false;
@@ -1599,7 +1612,7 @@ async function submitWord() {
   checkingWord = true;
   let ok = false;
   try {
-    const timeoutMs = aiState === "ready" ? 8000 : 25000;
+    const timeoutMs = aiState === "ready" ? 5000 : 25000;
     ok = await Promise.race([
       isLinked(currentWord, word),
       new Promise((resolve) => setTimeout(() => resolve("unverified"), timeoutMs)),
@@ -1619,7 +1632,7 @@ async function submitWord() {
     showNotice(
       aiState === "loading"
         ? "AI model is still loading, try again in a few seconds"
-        : "Ai is not available at the moment, try another word"
+        : "Couldn't verify that link in time, try another word"
     );
     return;
   }
@@ -1690,12 +1703,16 @@ async function submitWord() {
       wonUnderParThisRun = gainedUnderPar;
       if (!prev || earned > prev.stars || (earned === prev.stars && elapsedSeconds < prev.time)) {
         saveData.results[currentPuzzleIndex] = {
+          start: daily.start,
+          end: daily.end,
           stars: earned,
           hops,
           time: Number(elapsedSeconds.toFixed(1)),
           underPar: keepUnderPar,
         };
-      } else if (prev && prev.underPar !== keepUnderPar) {
+      } else if (prev) {
+        prev.start = daily.start;
+        prev.end = daily.end;
         prev.underPar = keepUnderPar;
       }
       const today = getDayIndex();
