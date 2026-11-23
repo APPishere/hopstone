@@ -2,7 +2,7 @@
 
 Three puzzles. A world of words. How far can you hop?
 
-Welcome to HOPSTONE, a daily word-connection game where your job is to get from one word to another by making meaningful connections.
+Welcome to HOPSTONE, a daily word connection game where your job is to get from one word to another by making meaningful connections.
 
 Sounds simple, right?
 
@@ -13,9 +13,11 @@ Okay, maybe not quite that bad. But you get the idea.
 
 
 ---
+
 <center><img width="1507" height="749" alt="Screenshot 2026-11-22 at 4 03 19 PM" src="https://github.com/user-attachments/assets/eac467fc-8dbe-42be-93d4-97159d2cec65" /> </center>
 
 ---
+
 ## How to Play
 * You start on one island with a starting word and need to reach the goal island's target word.
 * Type a word connected to your current stone to drop a new rock and hop forward.
@@ -28,9 +30,10 @@ Okay, maybe not quite that bad. But you get the idea.
 * **Endless Sandbox:** Keep hopping with custom language pools:
   * English, Spanish, French, German, Italian, Portuguese, or **Truly Random** (cross language!).
 * **Shop + Characters:** Earn coins from daily runs and spin the **Lucky Wheel** to unlock **9 pixel-art characters** (Common, Rare, Epic), each with their own custom win animations and effects.
+  
 ---
 
-## Feedback & Bugs
+## Feedback or Bugs
 Hopstone is still growing and **community input is welcome!** If you run into:
 * Words that *should* link (or shouldn't!)
 * UI/mobile layout quirks
