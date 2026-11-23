@@ -757,6 +757,30 @@ body {
   cursor: not-allowed;
 }
 
+#game-menu-btn {
+  position: fixed;
+  top: 56px;
+  right: 58px;
+  height: 30px;
+  z-index: 20;
+  background-color: rgba(20, 36, 51, 0.92);
+  border: 2.5px solid #090d12;
+  border-radius: 6px;
+  color: #f4f8fb;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 0 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-menu-btn:active {
+  background-color: #182c3e;
+}
+
 #hint-wrap {
   position: fixed;
   top: 56px;
@@ -992,6 +1016,65 @@ body {
   font-weight: bold;
   color: #94a3b8;
   padding: 10px 0;
+}
+
+#confirm-quit-panel {
+  margin: auto;
+  width: min(360px, 100%);
+  background-color: rgba(20, 36, 51, 0.97);
+  border: 4px solid #090d12;
+  border-radius: 14px;
+  padding: 20px 18px;
+  box-sizing: border-box;
+  font-family: monospace;
+  color: #f4f8fb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+#confirm-quit-text {
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.45;
+  color: #f4f8fb;
+}
+
+#confirm-quit-btns {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+}
+
+#confirm-quit-yes-btn,
+#confirm-quit-no-btn {
+  flex: 1;
+  border: 3px solid #090d12;
+  border-radius: 9px;
+  font-family: monospace;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 11px 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #090d12;
+}
+
+#confirm-quit-yes-btn {
+  background-color: #ff5c5c;
+  color: #f4f8fb;
+}
+
+#confirm-quit-no-btn {
+  background-color: #3b92cf;
+  color: #f4f8fb;
+}
+
+#confirm-quit-yes-btn:active,
+#confirm-quit-no-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #090d12;
 }
 
 #tutorial-prompt-panel {

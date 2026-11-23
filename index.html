@@ -100,6 +100,7 @@
       <button id="endless-play-btn" type="button">PLAY ENDLESS</button>
     </div>
   </div>
+  <button id="game-menu-btn" type="button" aria-label="Return to menu">Menu</button>
   <div id="hint-wrap">
     <button id="hint-btn" type="button" aria-label="Word meanings">?</button>
     <div id="hint-box"></div>
@@ -114,6 +115,16 @@
         </div>
       </div>
       <div id="recap-grid"></div>
+    </div>
+  </div>
+  <div id="confirm-quit-modal" class="overlay-modal hidden">
+    <div id="confirm-quit-panel">
+      <div class="modal-title">EXIT TO MENU?</div>
+      <div id="confirm-quit-text">Are you sure? Your current progression will not save once you exit.</div>
+      <div id="confirm-quit-btns">
+        <button id="confirm-quit-yes-btn" type="button">Exit</button>
+        <button id="confirm-quit-no-btn" type="button">Stay</button>
+      </div>
     </div>
   </div>
   <div id="tutorial-prompt-modal" class="overlay-modal hidden">

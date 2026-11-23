@@ -17,6 +17,7 @@ const inputBar = document.getElementById("input-bar");
 const input = document.getElementById("wordInput");
 const linkBtn = document.getElementById("linkBtn");
 const centerCamBtn = document.getElementById("center-cam-btn");
+const gameMenuBtn = document.getElementById("game-menu-btn");
 const hintWrap = document.getElementById("hint-wrap");
 const hintBtn = document.getElementById("hint-btn");
 const hintBox = document.getElementById("hint-box");
@@ -60,6 +61,9 @@ const charsModal = document.getElementById("chars-modal");
 const charsGrid = document.getElementById("chars-grid");
 const charsClose = document.getElementById("chars-close");
 const recapMenu = document.getElementById("recap-menu");
+const confirmQuitModal = document.getElementById("confirm-quit-modal");
+const confirmQuitYesBtn = document.getElementById("confirm-quit-yes-btn");
+const confirmQuitNoBtn = document.getElementById("confirm-quit-no-btn");
 const tutorialPromptModal = document.getElementById("tutorial-prompt-modal");
 const tutorialYesBtn = document.getElementById("tutorial-yes-btn");
 const tutorialNoBtn = document.getElementById("tutorial-no-btn");
@@ -1682,6 +1686,7 @@ async function submitWord() {
     input.style.display = "none";
     linkBtn.style.display = "none";
     hintWrap.style.display = "none";
+    if (gameMenuBtn) gameMenuBtn.style.display = "none";
     hintWrap.classList.remove("click-open");
     hintWrap.classList.remove("hover-open");
 
@@ -2053,6 +2058,7 @@ function resetGame() {
   input.style.display = "";
   linkBtn.style.display = "";
   hintWrap.style.display = "";
+  if (gameMenuBtn) gameMenuBtn.style.display = "";
   endlessWinModRect = null;
   camPanOffset = 0;
   isDraggingCam = false;
@@ -2178,6 +2184,7 @@ async function startEndlessRound() {
 
 function goToMenu() {
   closeRecapModal();
+  if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
   endlessModal.classList.add("hidden");
   state = "menu";
   camPanOffset = 0;
@@ -2192,8 +2199,39 @@ function goToMenu() {
   input.style.display = "none";
   linkBtn.style.display = "none";
   hintWrap.style.display = "none";
+  if (gameMenuBtn) gameMenuBtn.style.display = "none";
   updateStartMenuUI();
   startMenu.classList.remove("hidden");
+}
+
+if (gameMenuBtn) {
+  gameMenuBtn.addEventListener("click", () => {
+    if (state === "playing" || state === "cutscene") {
+      if (isMobileDevice() && document.activeElement === input) input.blur();
+      if (confirmQuitModal) confirmQuitModal.classList.remove("hidden");
+    }
+  });
+}
+
+if (confirmQuitNoBtn) {
+  confirmQuitNoBtn.addEventListener("click", () => {
+    if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
+  });
+}
+
+if (confirmQuitYesBtn) {
+  confirmQuitYesBtn.addEventListener("click", () => {
+    if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
+    goToMenu();
+  });
+}
+
+if (confirmQuitModal) {
+  confirmQuitModal.addEventListener("click", (e) => {
+    if (e.target === confirmQuitModal) {
+      confirmQuitModal.classList.add("hidden");
+    }
+  });
 }
 
 canvas.addEventListener("click", (e) => {
@@ -2225,7 +2263,8 @@ function anyModalOpen() {
     !recapModal.classList.contains("hidden") ||
     !shopModal.classList.contains("hidden") ||
     !charsModal.classList.contains("hidden") ||
-    !endlessModal.classList.contains("hidden")
+    !endlessModal.classList.contains("hidden") ||
+    (confirmQuitModal && !confirmQuitModal.classList.contains("hidden"))
   );
 }
 
@@ -3828,6 +3867,7 @@ function showCompletedDailyScreen() {
   input.style.display = "none";
   linkBtn.style.display = "none";
   hintWrap.style.display = "none";
+  if (gameMenuBtn) gameMenuBtn.style.display = "none";
   const totalW = endIslandX + ISLAND_W;
   zoom = canvas.width / totalW;
   targetZoom = zoom;
@@ -4237,6 +4277,7 @@ startPlayBtn.addEventListener("click", () => {
 input.style.display = "none";
 linkBtn.style.display = "none";
 hintWrap.style.display = "none";
+if (gameMenuBtn) gameMenuBtn.style.display = "none";
 input.disabled = true;
 updateStartMenuUI();
 
