@@ -1,4 +1,3 @@
-<center></center>
 # Hopstone
 
 Three puzzles. A world of words. How far can you hop?
@@ -14,7 +13,7 @@ Okay, maybe not quite that bad. But you get the idea.
 
 
 ---
-<img width="1507" height="749" alt="Screenshot 2026-11-22 at 4 03 19 PM" src="https://github.com/user-attachments/assets/eac467fc-8dbe-42be-93d4-97159d2cec65" />
+<center><img width="1507" height="749" alt="Screenshot 2026-11-22 at 4 03 19 PM" src="https://github.com/user-attachments/assets/eac467fc-8dbe-42be-93d4-97159d2cec65" /> </center>
 
 ---
 ## How to Play
@@ -38,12 +37,11 @@ Hopstone is still growing and **community input is welcome!** If you run into:
 * Balance or feature ideas
 
 Please open an [Issue](https://github.com/appishere/hopstone/issues) or leave feedback!
----
-<img width="1507" height="749" alt="Screenshot 2026-11-22 at 4 04 10 PM" src="https://github.com/user-attachments/assets/4da8e2ec-3785-43b1-ae85-955524212be7" />
+
+<center><img width="1507" height="749" alt="Screenshot 2026-11-22 at 4 04 10 PM" src="https://github.com/user-attachments/assets/4da8e2ec-3785-43b1-ae85-955524212be7" /></center>
 
 ---
 ### OTHER LINKS (not recommended but serve as backups)
 * **[Play Hopstone on Vercel](https://hopstone-amber.vercel.app/)**
-* **[Play Hopstone on CloudFlare Pages](hopstone.theaphelionapp.workers.dev)**
-
+* **[Play Hopstone on CloudFlare Pages](https://hopstone.theaphelionapp.workers.dev)**
 
