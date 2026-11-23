@@ -9,7 +9,10 @@ Sounds simple, right?
 Well sometimes it is that simple, other times you might be hopping at your screen.
 
 Okay, maybe not quite that bad. But you get the idea.
+
 **[Play Hopstone On Github Pages](https://appishere.github.io/hopstone/)**
+
+> Content Note: Features stylized pixel art characters, including a pipe smoking detective and a soldier with a gun in a light, non graphic arcade setting.
 
 
 ---
