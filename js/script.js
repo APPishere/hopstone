@@ -956,6 +956,7 @@ function aphleionDecode(str) {
     }
     parsed.unlocked[0] = true;
     if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
+    if (typeof parsed.dailyJackpots !== "number") parsed.dailyJackpots = 0;
     if (typeof parsed.volume !== "number") parsed.volume = 1;
     parsed.volume = Math.max(0, Math.min(1, parsed.volume));
     if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
@@ -980,6 +981,7 @@ function createDefaultSave(dayIndex) {
     endlessMod: "en",
     tutorialDone: false,
     jackpots: [],
+    dailyJackpots: 0,
     volume: 1,
     dayNightMode: "auto",
   };
@@ -1001,6 +1003,7 @@ function claimJackpot(a, b) {
   if (!saveData.jackpots.includes(key)) {
     saveData.jackpots.push(key);
   }
+  saveData.dailyJackpots = (saveData.dailyJackpots || 0) + 1;
   jackpotCoinBefore = saveData.coins;
   saveData.coins += 5;
   jackpotCoinAfter = saveData.coins;
@@ -1053,6 +1056,7 @@ function loadSaveData(today) {
       endlessMod: typeof decoded.endlessMod === "string" ? decoded.endlessMod : "en",
       tutorialDone: Boolean(decoded.tutorialDone),
       jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
+      dailyJackpots: 0,
       volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
       dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
         ? decoded.dayNightMode
@@ -1386,19 +1390,26 @@ async function getWikiData(word, lang = "en", timeoutMs = 1800) {
   try {
     const url =
       `https://${lang}.wikipedia.org/w/api.php?action=query&origin=*&format=json&redirects=1` +
-      `&prop=extracts|links&explaintext=1&pllimit=500&plnamespace=0&titles=${encodeURIComponent(word)}`;
+      `&prop=extracts|pageprops&exintro=1&explaintext=1&ppprop=disambiguation&titles=${encodeURIComponent(word)}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return empty;
     const data = await res.json();
     const pages = data?.query?.pages;
     const page = pages ? Object.values(pages)[0] : null;
-    if (!page || page.missing !== undefined) {
+    const titleLower = (page?.title || "").toLowerCase();
+    if (
+      !page ||
+      page.missing !== undefined ||
+      page.pageprops?.disambiguation !== undefined ||
+      titleLower.includes("(disambiguation)") ||
+      titleLower.startsWith("list of ")
+    ) {
       wikiArticleCache.set(key, empty);
       return empty;
     }
     const result = {
-      text: `${page.title || ""}\n${(page.extract || "").slice(0, 5000)}`.toLowerCase(),
-      links: (page.links || []).map((l) => l.title.toLowerCase()),
+      text: `${titleLower}\n${(page.extract || "").slice(0, 400)}`.toLowerCase(),
+      links: [],
     };
     wikiArticleCache.set(key, result);
     return result;
@@ -1563,16 +1574,20 @@ async function isLinked(fromWord, toWord) {
 
   if (score >= 0.52) return true;
 
-  if (score >= 0.20) {
+  if (score >= 0.26) {
     const lang = gameMode === "endless" && endlessMod !== "random"
       ? endlessMod
       : (daily.endLang || "en");
     const apiRes = await checkApisSequential(fromWord, toWord, lang, Date.now() + 5000);
     if (apiRes === "jackpot") {
-      if (gameMode !== "daily" || hasClaimedJackpot(fromWord, toWord)) {
-        return true;
-      }
-      return "jackpot";
+      const eligible =
+        gameMode === "daily" &&
+        !isReplaying &&
+        !saveData.results[currentPuzzleIndex] &&
+        score < 0.38 &&
+        (saveData.dailyJackpots || 0) < 3 &&
+        !hasClaimedJackpot(fromWord, toWord);
+      return eligible ? "jackpot" : true;
     }
     return apiRes;
   }
