@@ -85,9 +85,159 @@ const tutorialSpotlight = document.getElementById("tutorial-spotlight");
 const tutorialCard = document.getElementById("tutorial-card");
 const tutorialText = document.getElementById("tutorial-text");
 const tutorialHint = document.getElementById("tutorial-hint");
+const settingsBtn = document.getElementById("settings-btn");
+const settingsModal = document.getElementById("settings-modal");
+const settingsClose = document.getElementById("settings-close");
+const volumeSlider = document.getElementById("volume-slider");
+const volumeValue = document.getElementById("volume-value");
+const dayNightGrid = document.getElementById("daynight-grid");
 
 const startMenuMusic = new Audio("assets/hopstonestartmusic.mp3");
 startMenuMusic.loop = true;
+
+const DAY_NIGHT_THEMES = {
+  morning: {
+    skyTop: "#a8dcf2",
+    skyBottom: "#9ed9f5",
+    waterTop: "#3895d3",
+    waterBottom: "#2065a0",
+    tintTop: "rgba(56, 149, 211, 0.25)",
+    tintBottom: "rgba(16, 68, 118, 0.58)",
+    ripple: "#4ea9e3",
+    hudText: "#142433",
+    isNight: false,
+  },
+  day: {
+    skyTop: "#87CEEB",
+    skyBottom: "#87CEEB",
+    waterTop: "#2b7bb9",
+    waterBottom: "#19568e",
+    tintTop: "rgba(43, 123, 185, 0.30)",
+    tintBottom: "rgba(12, 52, 96, 0.65)",
+    ripple: "#3b92cf",
+    hudText: "#142433",
+    isNight: false,
+  },
+  night: {
+    skyTop: "#0b1528",
+    skyBottom: "#132644",
+    waterTop: "#113157",
+    waterBottom: "#07162c",
+    tintTop: "rgba(17, 49, 87, 0.38)",
+    tintBottom: "rgba(5, 16, 34, 0.78)",
+    ripple: "#1e4d7b",
+    hudText: "#f4f8fb",
+    isNight: true,
+  },
+};
+
+const NIGHT_MOON_GRID = [
+  "....1111...",
+  "..11111....",
+  ".1111......",
+  ".111.......",
+  "111........",
+  "111........",
+  "111........",
+  ".111.......",
+  ".1111......",
+  "..11111....",
+  "....1111...",
+];
+
+let nightStars = null;
+let lastSyncedPhase = "";
+
+function getSkyPhase() {
+  const mode = typeof saveData !== "undefined" ? saveData.dayNightMode : "auto";
+  if (mode === "morning" || mode === "day" || mode === "night") return mode;
+  const h = new Date().getHours();
+  if (h >= 5 && h <= 10) return "morning";
+  if (h >= 11 && h <= 18) return "day";
+  return "night";
+}
+
+function getSkyTheme() {
+  return DAY_NIGHT_THEMES[getSkyPhase()] || DAY_NIGHT_THEMES.day;
+}
+
+function getNightStars() {
+  if (nightStars) return nightStars;
+  const rng = mulberry32(918273);
+  nightStars = [];
+  for (let i = 0; i < 48; i++) {
+    nightStars.push({
+      nx: rng(),
+      ny: 0.04 + rng() * 0.82,
+      size: rng() > 0.72 ? 3 : 2,
+      phase: rng() * Math.PI * 2,
+      speed: 1.2 + rng() * 2.4,
+    });
+  }
+  return nightStars;
+}
+
+function drawNightSky(waterScreenY) {
+  const skyH = Math.max(0, waterScreenY);
+  if (skyH <= 0) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, canvas.width, skyH);
+  ctx.clip();
+
+  const stars = getNightStars();
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    const alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(menuAnimTime * s.speed + s.phase));
+    ctx.fillStyle = `rgba(244, 248, 251, ${alpha.toFixed(2)})`;
+    const sx = Math.round(s.nx * canvas.width);
+    const sy = Math.round(s.ny * skyH);
+    ctx.fillRect(sx, sy, s.size, s.size);
+  }
+
+  const px = canvas.width < 480 ? 3 : 4;
+  const moonX = Math.round(canvas.width * 0.82) - Math.floor((11 * px) / 2);
+  const moonY = Math.min(skyH - 12 * px, Math.max(88, Math.round(skyH * 0.24)));
+  if (moonY > 10) {
+    ctx.fillStyle = "#fef3c7";
+    for (let r = 0; r < NIGHT_MOON_GRID.length; r++) {
+      const row = NIGHT_MOON_GRID[r];
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] === "1") {
+          ctx.fillRect(moonX + c * px, moonY + r * px, px, px);
+        }
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function applyAudioVolume() {
+  const vol = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.volume ?? 1)) : 1;
+  startMenuMusic.volume = vol;
+  const media = document.querySelectorAll("audio, video");
+  for (const el of media) {
+    if ("volume" in el) el.volume = vol;
+  }
+}
+
+function syncDayNightUI() {
+  const phase = getSkyPhase();
+  if (phase !== lastSyncedPhase) {
+    lastSyncedPhase = phase;
+    startMenu.classList.toggle("night-mode", phase === "night");
+  }
+}
+
+function updateSettingsBtn() {
+  if (!settingsBtn) return;
+  const showMenu = state === "menu" && !tutorialActive;
+  const showWin = state === "won" && winLanded && gameMode !== "tutorial" && !tutorialActive;
+  const show = showMenu || showWin;
+  settingsBtn.classList.toggle("hidden", !show);
+  settingsBtn.classList.toggle("on-menu", showMenu);
+  settingsBtn.classList.toggle("on-win", showWin);
+}
 
 function loadImg(src) {
   const img = new Image();
@@ -806,6 +956,11 @@ function aphleionDecode(str) {
     }
     parsed.unlocked[0] = true;
     if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
+    if (typeof parsed.volume !== "number") parsed.volume = 1;
+    parsed.volume = Math.max(0, Math.min(1, parsed.volume));
+    if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
+      parsed.dayNightMode = "auto";
+    }
     return parsed;
   } catch {
     return null;
@@ -825,6 +980,8 @@ function createDefaultSave(dayIndex) {
     endlessMod: "en",
     tutorialDone: false,
     jackpots: [],
+    volume: 1,
+    dayNightMode: "auto",
   };
 }
 
@@ -844,7 +1001,9 @@ function claimJackpot(a, b) {
   if (!saveData.jackpots.includes(key)) {
     saveData.jackpots.push(key);
   }
+  jackpotCoinBefore = saveData.coins;
   saveData.coins += 5;
+  jackpotCoinAfter = saveData.coins;
   persistSaveData();
   updateStartMenuUI();
 }
@@ -894,6 +1053,10 @@ function loadSaveData(today) {
       endlessMod: typeof decoded.endlessMod === "string" ? decoded.endlessMod : "en",
       tutorialDone: Boolean(decoded.tutorialDone),
       jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
+      volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
+      dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
+        ? decoded.dayNightMode
+        : "auto",
     };
     try {
       localStorage.setItem(SAVE_KEY, aphleionEncode(rolled));
@@ -949,6 +1112,8 @@ async function loadDailyPuzzles() {
 
 const todayIndex = getDayIndex();
 let saveData = loadSaveData(todayIndex);
+applyAudioVolume();
+syncDayNightUI();
 const dailyPuzzles = await loadDailyPuzzles();
 let resultsChanged = false;
 for (let i = 0; i < dailyPuzzles.length; i++) {
@@ -1494,6 +1659,207 @@ let jackpotSavedCamX = 0;
 let jackpotSavedCamY = -45;
 let jackpotLandNotice = false;
 let goalJackpot = false;
+let jackpotCoinBefore = 0;
+let jackpotCoinAfter = 0;
+let jackpotCoinAnim = {
+  active: false,
+  timer: 0,
+  shownCoins: 0,
+  targetCoins: 0,
+  plusPop: 0,
+  coins: [],
+  sparks: [],
+};
+
+function getCoinPillPos() {
+  return {
+    x: canvas.width / 2,
+    y: canvas.width < 600 ? 98 : 28,
+  };
+}
+
+function startJackpotCoinBurst() {
+  const pill = getCoinPillPos();
+  const sx = canvas.width / 2 + (jeff.x + JEFF_W / 2 - camX) * zoom;
+  const sy = canvas.height / 2 + (jeff.y + JEFF_H * 0.35 - camY) * zoom;
+  const coins = [];
+  for (let i = 0; i < 5; i++) {
+    const spreadX = (i - 2) * 18;
+    const ctrlX = (sx + pill.x) / 2 + (i - 2) * 34;
+    const ctrlY = Math.min(sy, pill.y) - 55 - Math.abs(i - 2) * 14;
+    coins.push({
+      delay: 0.08 + i * 0.09,
+      dur: 0.56,
+      fromX: sx + spreadX,
+      fromY: sy + (i % 2 === 0 ? -6 : 6),
+      ctrlX,
+      ctrlY,
+      done: false,
+      sparkTimer: 0,
+    });
+  }
+  jackpotCoinAnim = {
+    active: true,
+    timer: 0,
+    shownCoins: jackpotCoinBefore,
+    targetCoins: jackpotCoinAfter,
+    plusPop: 0,
+    coins,
+    sparks: [],
+  };
+}
+
+function updateJackpotCoinAnim(dt) {
+  if (!jackpotCoinAnim.active) return;
+  jackpotCoinAnim.timer += dt;
+  if (jackpotCoinAnim.plusPop > 0) {
+    jackpotCoinAnim.plusPop = Math.max(0, jackpotCoinAnim.plusPop - dt * 5.5);
+  }
+  const pill = getCoinPillPos();
+  for (let i = 0; i < jackpotCoinAnim.coins.length; i++) {
+    const c = jackpotCoinAnim.coins[i];
+    if (c.done) continue;
+    const elapsed = jackpotCoinAnim.timer - c.delay;
+    if (elapsed < 0) continue;
+    const p = Math.min(1, elapsed / c.dur);
+    const inv = 1 - p;
+    const cx = inv * inv * c.fromX + 2 * inv * p * c.ctrlX + p * p * pill.x;
+    const cy = inv * inv * c.fromY + 2 * inv * p * c.ctrlY + p * p * pill.y;
+    c.sparkTimer += dt;
+    if (c.sparkTimer >= 0.05) {
+      c.sparkTimer = 0;
+      jackpotCoinAnim.sparks.push({
+        x: cx + (Math.random() - 0.5) * 6,
+        y: cy + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 28,
+        vy: (Math.random() - 0.5) * 28,
+        size: 4,
+        color: Math.random() < 0.5 ? "#ffd166" : "#fff3b0",
+        life: 0.25,
+        maxLife: 0.25,
+      });
+    }
+    if (p >= 1) {
+      c.done = true;
+      jackpotCoinAnim.shownCoins = Math.min(
+        jackpotCoinAnim.targetCoins,
+        jackpotCoinAnim.shownCoins + 1
+      );
+      jackpotCoinAnim.plusPop = 1;
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI * 2 * k) / 6 + Math.random() * 0.3;
+        const spd = 45 + Math.random() * 65;
+        jackpotCoinAnim.sparks.push({
+          x: pill.x,
+          y: pill.y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 4 + (k % 2),
+          color: k % 2 === 0 ? "#ffd166" : "#ffffff",
+          life: 0.35,
+          maxLife: 0.35,
+        });
+      }
+    }
+  }
+  for (let i = jackpotCoinAnim.sparks.length - 1; i >= 0; i--) {
+    const s = jackpotCoinAnim.sparks[i];
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.life -= dt;
+    if (s.life <= 0) jackpotCoinAnim.sparks.splice(i, 1);
+  }
+  if (jackpotCoinAnim.timer >= 2.65) {
+    jackpotCoinAnim.active = false;
+  }
+}
+
+function drawJackpotCoinAnim() {
+  if (!jackpotCoinAnim.active) return;
+  const pill = getCoinPillPos();
+  const t = jackpotCoinAnim.timer;
+  const inP = Math.min(1, t / 0.22);
+  const outP = t > 2.3 ? Math.min(1, (t - 2.3) / 0.35) : 0;
+  const slideOffset = (1 - easeOutBack(inP)) * -24 + outP * -28;
+  const alpha = Math.max(0, 1 - outP);
+  const scale = 1 + jackpotCoinAnim.plusPop * 0.14;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(pill.x, pill.y + slideOffset);
+  ctx.scale(scale, scale);
+
+  const countStr = `${jackpotCoinAnim.shownCoins}`;
+  const bonusStr = "+5";
+  ctx.font = "bold 16px monospace";
+  const countW = ctx.measureText(countStr).width;
+  const bonusW = ctx.measureText(bonusStr).width;
+  const pillW = 30 + countW + 10 + bonusW + 16;
+  const pillH = 34;
+
+  ctx.fillStyle = "rgba(20, 36, 51, 0.96)";
+  ctx.strokeStyle = "#ffd166";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  const dotX = -pillW / 2 + 17;
+  ctx.fillStyle = "#ffd166";
+  ctx.strokeStyle = "#090d12";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(dotX, 0, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#f4f8fb";
+  ctx.fillText(countStr, dotX + 13, 1);
+
+  ctx.fillStyle = "#ffd166";
+  ctx.fillText(bonusStr, dotX + 13 + countW + 10, 1);
+  ctx.restore();
+
+  for (let i = 0; i < jackpotCoinAnim.coins.length; i++) {
+    const c = jackpotCoinAnim.coins[i];
+    if (c.done) continue;
+    const elapsed = t - c.delay;
+    if (elapsed < 0) continue;
+    const p = Math.min(1, elapsed / c.dur);
+    const inv = 1 - p;
+    const cx = inv * inv * c.fromX + 2 * inv * p * c.ctrlX + p * p * pill.x;
+    const cy = inv * inv * c.fromY + 2 * inv * p * c.ctrlY + p * p * (pill.y + slideOffset);
+    const rX = Math.max(3, Math.abs(Math.cos(t * 14 + i)) * 9);
+    const rY = 9;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = "#ffd166";
+    ctx.strokeStyle = "#090d12";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-rX, -rY, rX * 2, rY * 2, Math.min(rX, rY));
+    ctx.fill();
+    ctx.stroke();
+
+    if (rX > 4.5) {
+      ctx.fillStyle = "#fff3b0";
+      ctx.fillRect(-1.5, -rY + 3, 3, rY * 2 - 6);
+    }
+    ctx.restore();
+  }
+
+  for (let i = 0; i < jackpotCoinAnim.sparks.length; i++) {
+    const s = jackpotCoinAnim.sparks[i];
+    ctx.globalAlpha = Math.max(0, Math.min(1, s.life / s.maxLife));
+    ctx.fillStyle = s.color;
+    ctx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+  }
+  ctx.globalAlpha = 1;
+}
 
 const introTotalW = endIslandX + ISLAND_W;
 let zoom = canvas.width / introTotalW;
@@ -1640,7 +2006,11 @@ function shouldPlayStartMusic() {
     state === "menu" &&
     !startMenu.classList.contains("hidden") &&
     tutorialPromptModal.classList.contains("hidden") &&
-    !anyModalOpen()
+    recapModal.classList.contains("hidden") &&
+    shareModal.classList.contains("hidden") &&
+    shopModal.classList.contains("hidden") &&
+    charsModal.classList.contains("hidden") &&
+    endlessModal.classList.contains("hidden")
   );
 }
 
@@ -1829,7 +2199,7 @@ async function submitWord() {
     jackpotPending = isJackpot;
     jackpotActive = false;
     jackpotTimer = 0;
-    jackpotLandNotice = false;
+    jackpotLandNotice = isJackpot;
     const lastRock = rocks[currentRockIndex];
     endIslandX = lastRock.x + ROCK_SPACING;
     rocks.pop();
@@ -2278,6 +2648,7 @@ function resetGame() {
   jackpotTimer = 0;
   jackpotLandNotice = false;
   goalJackpot = false;
+  jackpotCoinAnim.active = false;
   if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
   updateSkipBtn();
 
@@ -2295,6 +2666,7 @@ function resetGame() {
   linkBtn.style.display = "";
   hintWrap.style.display = "";
   if (gameMenuBtn) gameMenuBtn.style.display = "";
+  updateSettingsBtn();
   endlessWinModRect = null;
   camPanOffset = 0;
   isDraggingCam = false;
@@ -2705,6 +3077,7 @@ function goToMenu() {
   jackpotPending = false;
   jackpotActive = false;
   jackpotTimer = 0;
+  jackpotCoinAnim.active = false;
   updateSkipBtn();
   state = "menu";
   camPanOffset = 0;
@@ -2720,6 +3093,7 @@ function goToMenu() {
   linkBtn.style.display = "none";
   hintWrap.style.display = "none";
   if (gameMenuBtn) gameMenuBtn.style.display = "none";
+  if (settingsModal) settingsModal.classList.add("hidden");
   updateStartMenuUI();
   startMenu.classList.remove("hidden");
   syncStartMusic();
@@ -2786,6 +3160,7 @@ function anyModalOpen() {
     !shopModal.classList.contains("hidden") ||
     !charsModal.classList.contains("hidden") ||
     !endlessModal.classList.contains("hidden") ||
+    (settingsModal && !settingsModal.classList.contains("hidden")) ||
     (confirmQuitModal && !confirmQuitModal.classList.contains("hidden")) ||
     (confirmSkipModal && !confirmSkipModal.classList.contains("hidden"))
   );
@@ -2987,7 +3362,7 @@ function update(dt, rawDt) {
           jeff.y = jeff.toY;
           if (jackpotLandNotice) {
             jackpotLandNotice = false;
-            showNotice("+5 Coins!", "#ffd166");
+            startJackpotCoinBurst();
           }
           if (tutorialActive && tutorialWaitJump) {
             const nextStep = tutorialWaitJump;
@@ -3000,6 +3375,7 @@ function update(dt, rawDt) {
   }
 
   menuAnimTime += dt;
+  syncDayNightUI();
   if (menuJumpCooldown > 0) menuJumpCooldown -= dt;
   if (state === "menu" && menuJumpCooldown <= 0) {
     menuJumpTimer += dt * 1.4;
@@ -3052,6 +3428,7 @@ function update(dt, rawDt) {
       if (!winLanded) {
         winLanded = true;
         spawnWinConfetti();
+        updateSettingsBtn();
       }
       winAnimTimer += dt;
       const activeChar = CHARACTERS[selectedSkin] || CHARACTERS[0];
@@ -3170,6 +3547,7 @@ function update(dt, rawDt) {
     if (p.life <= 0) winBgParticles.splice(i, 1);
   }
 
+  updateJackpotCoinAnim(dt);
   updateCamera(dt);
 }
 
@@ -3227,13 +3605,21 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
 
   const waterScreenY = canvas.height / 2 + (0 - camY) * zoom;
+  const theme = getSkyTheme();
 
-  ctx.fillStyle = "#87CEEB";
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, waterScreenY));
+  skyGrad.addColorStop(0, theme.skyTop);
+  skyGrad.addColorStop(1, theme.skyBottom);
+  ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, canvas.width, Math.max(0, waterScreenY));
 
+  if (theme.isNight && waterScreenY > 0) {
+    drawNightSky(waterScreenY);
+  }
+
   const waterGrad = ctx.createLinearGradient(0, waterScreenY, 0, waterScreenY + 90);
-  waterGrad.addColorStop(0, "#2b7bb9");
-  waterGrad.addColorStop(1, "#19568e");
+  waterGrad.addColorStop(0, theme.waterTop);
+  waterGrad.addColorStop(1, theme.waterBottom);
   ctx.fillStyle = waterGrad;
   ctx.fillRect(0, waterScreenY, canvas.width, canvas.height - waterScreenY);
 
@@ -3260,8 +3646,8 @@ function draw() {
   }
 
   const underwaterTint = ctx.createLinearGradient(0, waterScreenY, 0, canvas.height);
-  underwaterTint.addColorStop(0, "rgba(43, 123, 185, 0.30)");
-  underwaterTint.addColorStop(1, "rgba(12, 52, 96, 0.65)");
+  underwaterTint.addColorStop(0, theme.tintTop);
+  underwaterTint.addColorStop(1, theme.tintBottom);
   ctx.fillStyle = underwaterTint;
   ctx.fillRect(0, waterScreenY, canvas.width, canvas.height - waterScreenY);
 
@@ -3284,7 +3670,7 @@ function draw() {
     if (isReady(rockImgs[0])) {
       ctx.drawImage(rockImgs[0], rockX, rockY, rockW, rockH);
       const rippleH = Math.max(3, Math.round(rockH * 0.04));
-      ctx.fillStyle = "#3b92cf";
+      ctx.fillStyle = theme.ripple;
       ctx.fillRect(rockX + rockW * 0.22, rockY + rockH - rippleH, rockW * 0.56, rippleH);
     }
 
@@ -3295,7 +3681,7 @@ function draw() {
       const drX = isLandscape ? canvas.width * 0.85 : canvas.width * 0.82;
       const drY = waterScreenY - drH * 0.58;
       ctx.drawImage(decoRock, drX, drY, drW, drH);
-      ctx.fillStyle = "#3b92cf";
+      ctx.fillStyle = theme.ripple;
       ctx.fillRect(drX + drW * 0.22, drY + drH - 3, drW * 0.56, 3);
     }
 
@@ -3335,7 +3721,7 @@ function draw() {
       if (isReady(r.img)) {
         ctx.drawImage(r.img, r.x, r.y, ROCK_W, ROCK_H);
         if (r.y <= ROCK_TARGET_Y + 10) {
-          ctx.fillStyle = "#3b92cf";
+          ctx.fillStyle = theme.ripple;
           ctx.fillRect(r.x + 32, r.y + ROCK_H - 3, 80, 3);
         }
         drawWordTag(r.word, r.x + ROCK_W / 2, r.y + ROCK_H + 6, Boolean(r.gold));
@@ -3367,7 +3753,7 @@ function draw() {
   if (state !== "menu") {
     const hudFont = canvas.width < 480 ? 18 : 22;
     ctx.font = `bold ${hudFont}px monospace`;
-    ctx.fillStyle = "#142433";
+    ctx.fillStyle = theme.hudText;
     ctx.textAlign = "left";
     if (gameMode === "endless" && !daily.par) {
       ctx.fillText(`Hops: ${hops}  Endless`, 20, 38);
@@ -3376,7 +3762,7 @@ function draw() {
     }
     ctx.fillText(`Reach: ${daily.end}`, 20, 38 + hudFont + 8);
 
-    ctx.fillStyle = penaltyFlashTimer > 0 ? "#ff6b6b" : "#142433";
+    ctx.fillStyle = penaltyFlashTimer > 0 ? "#ff6b6b" : theme.hudText;
     ctx.textAlign = "right";
     ctx.fillText(`${elapsedSeconds.toFixed(1)}s`, canvas.width - 24, 38);
   }
@@ -3752,6 +4138,8 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
+  drawJackpotCoinAnim();
+
   if (checkingWord) {
     drawNoticeBanner(checkingLabel, "#f4f8fb");
   } else if (noticeTimer > 0) {
@@ -3795,6 +4183,8 @@ function updateStartMenuUI() {
   startPlayBtn.textContent = allDone ? "View Recap" : doneCount > 0 ? "Continue" : "Play";
   modeEndlessSub.textContent = getEndlessModObj(endlessMod).label;
   drawSkinToCanvas(CHARACTERS[selectedSkin] || CHARACTERS[0], charsBtnCtx, 32);
+  updateSettingsBtn();
+  syncDayNightUI();
 }
 
 for (const c of CHARACTERS) {
@@ -4614,6 +5004,7 @@ function showCompletedDailyScreen() {
   jackpotTimer = 0;
   jackpotLandNotice = false;
   goalJackpot = false;
+  jackpotCoinAnim.active = false;
   updateSkipBtn();
   hops = res3.hops;
   elapsedSeconds = res3.time;
@@ -4624,6 +5015,7 @@ function showCompletedDailyScreen() {
   linkBtn.style.display = "none";
   hintWrap.style.display = "none";
   if (gameMenuBtn) gameMenuBtn.style.display = "none";
+  updateSettingsBtn();
   const totalW = endIslandX + ISLAND_W;
   zoom = canvas.width / totalW;
   targetZoom = zoom;
@@ -4983,6 +5375,7 @@ tutorialOverlay.addEventListener("click", () => {
   else if (tutorialStep === "finish") {
     tutorialActive = false;
     setTutorialStep(null);
+    updateSettingsBtn();
   }
 });
 
@@ -5046,6 +5439,67 @@ linkBtn.style.display = "none";
 hintWrap.style.display = "none";
 if (gameMenuBtn) gameMenuBtn.style.display = "none";
 input.disabled = true;
+function renderSettingsModal() {
+  const pct = Math.round((saveData.volume ?? 1) * 100);
+  if (volumeSlider) volumeSlider.value = String(pct);
+  if (volumeValue) volumeValue.textContent = `${pct}%`;
+  if (dayNightGrid) {
+    const btns = dayNightGrid.querySelectorAll(".daynight-btn");
+    for (const btn of btns) {
+      btn.classList.toggle("active", btn.dataset.mode === saveData.dayNightMode);
+    }
+  }
+}
+
+if (settingsBtn) {
+  settingsBtn.addEventListener("click", () => {
+    if (tutorialActive) return;
+    closeModeDropup();
+    renderSettingsModal();
+    settingsModal.classList.remove("hidden");
+    syncStartMusic();
+  });
+}
+
+if (settingsClose) {
+  settingsClose.addEventListener("click", () => {
+    settingsModal.classList.add("hidden");
+    syncStartMusic();
+  });
+}
+
+if (settingsModal) {
+  settingsModal.addEventListener("click", (e) => {
+    if (e.target === settingsModal) {
+      settingsModal.classList.add("hidden");
+      syncStartMusic();
+    }
+  });
+}
+
+if (volumeSlider) {
+  volumeSlider.addEventListener("input", () => {
+    const pct = Math.max(0, Math.min(100, Number(volumeSlider.value) || 0));
+    saveData.volume = pct / 100;
+    if (volumeValue) volumeValue.textContent = `${pct}%`;
+    applyAudioVolume();
+    persistSaveData();
+  });
+}
+
+if (dayNightGrid) {
+  dayNightGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".daynight-btn");
+    if (!btn) return;
+    const mode = btn.dataset.mode;
+    if (!["auto", "morning", "day", "night"].includes(mode)) return;
+    saveData.dayNightMode = mode;
+    persistSaveData();
+    syncDayNightUI();
+    renderSettingsModal();
+  });
+}
+
 updateStartMenuUI();
 window.addEventListener("pointerdown", syncStartMusic);
 window.addEventListener("keydown", syncStartMusic);
