@@ -2,13 +2,8 @@
 
 Three puzzles. A world of words. How far can you hop?
 
-Welcome to HOPSTONE, a daily word connection game where your job is to get from one word to another by making meaningful connections.
 
-Sounds simple, right?
-
-Well sometimes it is that simple, other times you might be hopping at your screen.
-
-Okay, maybe not quite that bad. But you get the idea.
+Hopstone is a daily word connection game where you build your own bridge across the water, one associative hop at a time. Every word you type drops a new stone into the sea. If the connection holds, you hop forward. If you reach the far island under par, you walk away with three stars and coins for the shop.
 
 **[Play Hopstone On Github Pages](https://appishere.github.io/hopstone/)**
 
@@ -32,7 +27,7 @@ Okay, maybe not quite that bad. But you get the idea.
 * **Daily Mode:** 3 fresh seeded puzzles every day, tracked with stars, completion time, and daily streaks.
 * **Endless Sandbox:** Keep hopping with custom language pools:
   * English, Spanish, French, German, Italian, Portuguese, or **Truly Random** (cross language!).
-* **Shop + Characters:** Earn coins from daily runs and spin the **Lucky Wheel** to unlock **9 pixel-art characters** (Common, Rare, Epic), each with their own custom win animations and effects.
+* **Shop + Characters:** Earn coins from daily runs and spin the **Lucky Wheel** to unlock **pixel-art characters** (Common, Rare, Epic), each with their own custom win animations and effects!
   
 ---
 
@@ -49,5 +44,4 @@ Please open an [Issue](https://github.com/appishere/hopstone/issues) or leave fe
 ---
 ### OTHER LINKS (not recommended but serve as backups)
 * **[Play Hopstone on Vercel](https://hopstone-amber.vercel.app/)**
-* **[Play Hopstone on CloudFlare Pages](https://hopstone.theaphelionapp.workers.dev)**
-
+* **[Play Hopstone on Cloudflare Pages](https://hopstone.pages.dev/)**
