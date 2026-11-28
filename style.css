@@ -121,6 +121,11 @@ body {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
+#start-menu.night-mode #start-sub {
+  color: #f4f8fb;
+  text-shadow: 2px 2px 0 #090d12;
+}
+
 #start-hud {
   display: flex;
   flex-wrap: wrap;
@@ -406,6 +411,11 @@ body {
   #start-how {
     text-align: left;
   }
+
+  #settings-btn.on-menu {
+    top: 64px;
+    right: 20px;
+  }
 }
 
 .overlay-modal {
@@ -429,7 +439,8 @@ body {
 
 #shop-panel,
 #chars-panel,
-#endless-panel {
+#endless-panel,
+#settings-panel {
   margin: auto;
   width: min(440px, 100%);
   background-color: rgba(20, 36, 51, 0.97);
@@ -1329,4 +1340,100 @@ body {
   font-size: 12px;
   font-weight: bold;
   color: #ffd166;
+}
+
+#settings-btn {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  z-index: 28;
+  background-color: rgba(20, 36, 51, 0.94);
+  border: 3px solid #090d12;
+  border-radius: 8px;
+  color: #f4f8fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090d12;
+}
+
+#settings-btn.on-win {
+  top: 56px;
+  right: 20px;
+}
+
+#settings-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090d12;
+}
+
+#settings-btn.hidden {
+  display: none;
+}
+
+.settings-group {
+  width: 100%;
+  background-color: rgba(14, 26, 38, 0.92);
+  border: 3px solid #090d12;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #8ecae6;
+}
+
+#volume-value {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffd166;
+}
+
+#volume-slider {
+  width: 100%;
+  accent-color: #ffd166;
+  cursor: pointer;
+  height: 8px;
+}
+
+#daynight-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.daynight-btn {
+  background-color: #182c3e;
+  border: 2.5px solid #090d12;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 9px 10px;
+  cursor: pointer;
+}
+
+.daynight-btn.active {
+  background-color: #3b92cf;
+  border-color: #ffd166;
+  color: #f4f8fb;
 }
