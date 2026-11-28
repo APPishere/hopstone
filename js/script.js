@@ -10,7 +10,7 @@ if (!self.crossOriginIsolated) {
   ort.wasm.numThreads = 1;
 }
 ort.wasm.proxy = false;
-
+// shout out to lara croft for the idea of jill craft
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 const inputBar = document.getElementById("input-bar");
