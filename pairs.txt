@@ -27290,3 +27290,7 @@ tom||cat
 police||identification
 police||identify
 authority||personnel
+sweat||gym
+sweating||gym
+gym||abs
+telescope||glass

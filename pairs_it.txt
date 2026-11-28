@@ -1,17 +1,3911 @@
+benzina||distributore di benzina
+italia||livorno
+acqua||pesce
+italia||roma
+italia||torino
+donna||pensare
+pensare||persona
+nuotare||pesce
+pensare||uomo
+abito||abito da sera
+abito||abito da sposa
+abito||abito informale
+abito||abito nuziale
+abito||abito talare
+ananas||frutto
+anguilla||pesce
+bacca||bacca di ginepro
+bacca di ginepro||ginepro
+bagaglio||bagaglio a mano
+barlume||barlume di speranza
+barlume di speranza||speranza
+bosco||bosco da taglio
+astronomia||buco nero
+calcio||calcio di punizione
+abbigliamento||camicia da notte
+calcio||campo di calcio
+campo tures||comune
+animale||cane
+botanica||canna da zucchero
+canna da zucchero||pianta
+canna da zucchero||pianta coltivata
+animale||capone coccio
+capone coccio||pesce
+carbonato di potassio||chimica
+carbonato potassico||chimica
+additivo alimentare||carbone vegetale
+carbone vegetale||colorante
+carcere||carcere preventivo
+donna||persona
+durante||durante il giorno
+italia||nazione
+lago||lago di costanza
+frutto||mela
+novecento||numero cardinale
+acqua||oceano atlantico
+acqua||oceano indiano
+numero cardinale||otto
+numero cardinale||ottocento
+frutto||pera
+frutto||pesca
+lavoro||pesca
+animale||pesce
+constante||punto di rugiada
+numero cardinale||quattrocento
+repubblica federale di germania||stato
+numero cardinale||tre
+animale||uomo
+persona||uomo
+numero cardinale||venti
+fede||religione
+linguaggio di programmazione||software
+legno||una tavola
+carattere||stringa
+cellula||tessuto
+europa||mondo
+foglia||pianta
+europa||italia
+lettera||parola
+metodo||oggetto
+atomo||nucleo
+cellula||nucleo
+apparato||organo
+organo||sistema
+nucleo||protone
+carro||ruota
+organo||tessuto
+a casaccio||a catafascio
+a catafascio||sottosopra
+a causa degli||a causa di
+a causa degli||gli
+a causa dei||a causa di
+a causa del||a causa di
+a causa dell||a causa di
+a causa della||a causa di
+a causa delle||a causa di
+a causa dello||a causa di
+a causa di||in seguito a
+a detta degli||a detta di
+a detta degli||gli
+a detta dei||a detta di
+a detta del||a detta di
+a detta dell||a detta di
+a detta della||a detta di
+a detta delle||a detta di
+a detta dello||a detta di
+a differenza degli||a differenza di
+a differenza degli||gli
+a differenza dei||a differenza di
+a differenza del||a differenza di
+a differenza dell||a differenza di
+a differenza della||a differenza di
+a differenza delle||a differenza di
+a differenza dello||a differenza di
+a eccezione degli||a eccezione di
+a eccezione degli||gli
+a eccezione dei||a eccezione di
+a eccezione del||a eccezione di
+a eccezione dell||a eccezione di
+a eccezione della||a eccezione di
+a eccezione delle||a eccezione di
+a eccezione dello||a eccezione di
+a nome degli||a nome di
+a nome degli||gli
+a nome dei||a nome di
+a nome del||a nome di
+a nome dell||a nome di
+a nome della||a nome di
+a nome delle||a nome di
+a nome dello||a nome di
+a partire da||a partire dagli
+a partire dagli||gli
+a partire da||a partire dai
+a partire da||a partire dal
+a partire da||a partire dall
+a partire da||a partire dalla
+a partire da||a partire dalle
+a partire da||a partire dallo
+a prescindere da||a prescindere dagli
+a prescindere dagli||gli
+a prescindere da||a prescindere dai
+a prescindere da||a prescindere dal
+a prescindere da||a prescindere dall
+a prescindere da||a prescindere dalla
+a prescindere da||a prescindere dalle
+a prescindere da||a prescindere dallo
+a prezzo ridotto||sottocosto
+a proposito degli||a proposito di
+a proposito degli||gli
+a proposito dei||a proposito di
+a proposito del||a proposito di
+a proposito dell||a proposito di
+a proposito della||a proposito di
+a proposito delle||a proposito di
+a proposito dello||a proposito di
+a righe||scaccato
+a seconda che||a seconda di
+a seconda degli||a seconda di
+a seconda degli||gli
+a seconda dei||a seconda di
+a seconda del||a seconda di
+a seconda dell||a seconda di
+a seconda della||a seconda di
+a seconda delle||a seconda di
+a seconda dello||a seconda di
+abassiale||adassiale
+abbaiare||abbaiatore
+abboccare||abboccato
+abile||ibile
+abissinia||abissino
+abkhazia||abkhazo
+abolizione||abolizionista
+abolizionismo||abolizionista
+acaricida||acaro
+accanto a||presso a
+accanto a||vicino a
+acce||accio
+accento acuto||accento circonflesso
+accento acuto||accento grave
+accento circonflesso||accento grave
+accessoriato||accessorio
+accessorio||accessorista
+accettore||donatore
+acci||accio
+accia||accio
+accia||bestia
+accia||bestiaccia
+accidia||accidioso
+accidiosaggine||accidioso
+accidiosamente||accidioso
+accio||azzo
+acciugaio||salaccaio
+aceo||erbaceo
+achillea||achilleo
+achilleo||tendine di achille
+acido coniugato||base coniugata
+acqua||idratare
+acqua||idraulica
+acqua||idraulico
+acqua||idro
+ad eccezione degli||ad eccezione di
+ad eccezione degli||gli
+ad eccezione dei||ad eccezione di
+ad eccezione del||ad eccezione di
+ad eccezione dell||ad eccezione di
+ad eccezione della||ad eccezione di
+ad eccezione delle||ad eccezione di
+ad eccezione dello||ad eccezione di
+ad opera degli||ad opera di
+ad opera degli||gli
+ad opera dei||ad opera di
+ad opera del||ad opera di
+ad opera dell||ad opera di
+ad opera della||ad opera di
+ad opera delle||ad opera di
+ad opera dello||ad opera di
+addome||addominale
+aderente||aderire
+adolescente||adolescenza
+adria||adriese
+adulterino||adultero
+adulterio||adultero
+aeroporto||aeroportuale
+aerosilurante||siluro
+afasia||afasico
+affittansi||affittare
+affittansi||affittasi
+affittare||noleggiare
+affrancare||affrancatore
+affresco||dipinto
+affresco||pittura
+afghanistan||afghano
+afragola||afragolese
+africa||africano
+afta||aftoso
+aggine||testardaggine
+aggrappare||aggroppare
+aglabita||aglabiti
+agli||gli
+agnosticismo||agnostico
+agri||agro
+agro||agrume
+agrodolce||agropiccante
+aia||aria
+ailuro||panda
+aio||ario
+al posto degli||al posto di
+al posto degli||gli
+al posto dei||al posto di
+al posto del||al posto di
+al posto dell||al posto di
+al posto della||al posto di
+al posto delle||al posto di
+al posto dello||al posto di
+alacramente||alacremente
+albero||corteccia
+albero||fusto
+albero||radice
+albero||ramo
+alberobello||trullo
+alba||albo
+albona||albonese
+albumina||albuminoide
+aldobrandi||aldobrando
+ale||ali
+alfa||sparto
+alfabloccante||betabloccante
+algeria||algerino
+algofilia||algofobia
+alienare||alieno
+alienista||alieno
+alighieri||alighiero
+all infuori degli||all infuori di
+all infuori degli||gli
+all infuori dei||all infuori di
+all infuori del||all infuori di
+all infuori dell||all infuori di
+all infuori della||all infuori di
+all infuori delle||all infuori di
+all infuori dello||all infuori di
+all infuori di||infuori
+all insaputa degli||all insaputa di
+all insaputa degli||gli
+all insaputa dei||all insaputa di
+all insaputa del||all insaputa di
+all insaputa dell||all insaputa di
+all insaputa della||all insaputa di
+all insaputa delle||all insaputa di
+all insaputa dello||all insaputa di
+all interno||all interno di
+all intorno degli||gli
+alla volta degli||alla volta di
+alla volta degli||gli
+alla volta dei||alla volta di
+alla volta del||alla volta di
+alla volta dell||alla volta di
+alla volta della||alla volta di
+alla volta delle||alla volta di
+alla volta dello||alla volta di
+alleanza||alleato
+alleare||alleato
+allearsi||alleato
+allelomorfismo||allelomorfo
+allergia||intolleranza
+allievo||studente
+allitterazione||assillabazione
+allomorfismo||allomorfo
+alluminare||alluminio
+alofauna||aloflora
+alpi||alpigiano
+altamura||altamurano
+alto adige||altoatesina
+alto adige||altoatesino
+altobollente||bassobollente
+altorilievo||tuttorondo
+alveo||alveolo
+amaramente||amaro
+amareggiare||amaro
+amarezza||amaro
+amaricante||amaro
+amaro||amarognolo
+amaro||amarore
+amaro||amarulento
+amaro||amarume
+ambiare||ambiatore
+ambrogio||ambrosiano
+amburghese||amburgo
+ameno||luogo
+ameno||paesaggio
+amfi||anfi
+amichevole||amichevolmente
+amichevole||amico
+amico per la pelle||close
+amiloide||amiloidosi
+ammaraggio||atterraggio
+ammo||are
+ammofila||ammofilo
+ammonire||ammonitore
+ammortare||ammortire
+amoruccio||tesoruccio
+anagni||anagnino
+andare in fallimento||fallimentare
+andorra||andorrano
+andria||andro
+anemone||attinia
+anestesia||anestetico
+americano||angloamericano
+anglofono||inglese
+anglomane||anglomania
+angola||angolano
+angolo acuto||angolo giro
+angolo acuto||angolo ottuso
+angolo acuto||angolo retto
+angolo giro||angolo ottuso
+angolo giro||angolo retto
+angolo ottuso||angolo retto
+anidride carbonica||monossido di carbonio
+anidride carbonica||ossido di carbonio
+anima||animo
+animale||animale d affezione
+animale||animale da compagnia
+animale||animale domestico
+animale||animale selvaggio
+animale||animale selvatico
+animale||animaleria
+animale||animalesco
+animale||animalista
+animale||animare
+animismo||animista
+animista||animistico
+animare||animo
+animo||animoso
+annichilare||annichilire
+annichilarsi||annichilirsi
+annotare||annottare
+annoverare||novero
+ano||iano
+ano||italia
+ano||italiano
+anoressia||anoressico
+anormale||anormalmente
+ansia||ansioso
+ansiosamente||ansioso
+ante||anza
+ante||are
+ante||ente
+antebellico||anteguerra
+antecedente||antecedentemente
+antecedente||antecedenza
+antelunare||novilunio
+aborto||antiabortista
+antiamericanismo||antiamericano
+antiaritmico||aritmia
+antiasmatico||asma
+antibatterico||batterio
+anticalcare||calcare
+anticonformismo||anticonformista
+antidiabetico||diabete
+antidopaminergico||dopamina
+antiemorragico||emorragia
+antiemorragico||emorragico
+antiessudativo||essudazione
+antiestrogenico||estrogeno
+antifederalista||federalismo
+antiflogistico||flogisto
+antifungino||fungo
+antimicotico||micosi
+antimicrobico||microbo
+antimitotico||mitosi
+antineoplastico||neoplasia
+antinfettivo||infezione
+antinfiammatorio||infiammazione
+antiomega||antiparticella
+antipasto||primo piatto
+antipiresi||antipiretico
+antipiretico||febbre
+antipolio||poliomielite
+antiporta||frontespizio
+antiproliferativo||proliferazione
+antipsicotico||neurolettico
+antirazzismo||antirazzista
+antisemita||antisemitismo
+antisionismo||antisionista
+antistaminico||istamina
+antiterrorismo||antiterroristico
+antitosse||tosse
+antitrombotico||trombo
+antitumorale||tumore
+antropomorfico||antropomorfo
+antropomorfismo||antropomorfo
+anza||enza
+ante||anzi
+ape||motocarro
+apoenzima||cofattore
+apoliticamente||apolitico
+appaltare||appaltatore
+aprilia||apriliano
+aquilano||l aquila
+aragona||aragonese
+arancia||fiori d arancio
+arancia||aranciato
+aranciata||aranciato
+arboreo||arborio
+archeo||paleo
+archi||arci
+arda||ardo
+ardi||ardo
+are||ere
+are||ire
+area||areale
+aretina||arezzo
+aretino||arezzo
+aristocraticamente||aristocratico
+aristocratico||aristocrazia
+aritmeticamente||aritmetico
+arma bianca||spada
+arma bianca||sword
+armenia||armeno
+armeno||armeno classico
+are||arono
+arrapato||arrappato
+arrivare dopo la puzza||chiudere la stalla il cancello quando i buoi sono scappati
+arrostire||arrosto
+arsenato||arseniato
+arseniato||arsenico
+arsenicale||arsenico
+arsenicato||arsenico
+arsenico||arsenopirite
+arsi||ersi
+arsi||irsi
+articolato||articolo
+articolazione||articolo
+articolista||articolo
+articolo||arto
+artigianale||artigiano
+artigianato||artigiano
+artigianello||artigiano
+artigianesco||artigiano
+ascia||asciata
+asclepiadeo||asclepio
+asi||iasi
+asma||asmatico
+assentarsi||assente
+assente||assenteismo
+assente||assenteista
+are||assero
+assessorale||conciliare
+are||assi
+are||assimo
+assiri||assiro
+assiria||assiro
+associazione||associazione a delinquere
+assordamento||assordimento
+are||aste
+are||asti
+asti||astigiano
+astrattismo||astratto
+astrofisica||astrofisico
+ata||ato
+are||ate
+ate||ato
+ateismo||ateo
+adige||atesina
+adige||atesino
+are||ati
+ati||ato
+aggio||atico
+atletica leggera||corsa
+atletica leggera||lancio
+atletica pesante||pesistica
+ato||ico
+atomismo||atomistica
+atore||atori
+atore||atrici
+attivatore||attivo
+attivazione||attivo
+attivismo||attivo
+attitudine||atto
+attivo||atto
+atto||attore
+atto||azione
+atto||etto
+auri||auro
+ausiliare||ausiliario
+australia||australiana
+australia||australiano
+austria||austriaco
+austro||austroafricano
+austro||austroungarico
+autocontrarre||autocontrarsi
+autocontrarre||autocontrazione
+autonomismo||autonomista
+autoreclusione||autorecluso
+are||ava
+are||avamo
+are||avano
+are||avate
+avendo||avente
+are||avi
+aero||avio
+are||avo
+avola||avolese
+avvenimento||avvenire
+avvenire||avvenirismo
+avvenire||avvenirista
+avventismo||avventista
+avvilente||avvilire
+avvilente||avvilirsi
+azerbaigian||azerbaigiano
+azerbaigian||azero
+aziendalismo||aziendalista
+azoto||nitrato
+azoto||nitratore
+azoto||nitrazione
+azoto||nitrico
+azoto||nitrificazione
+azoto||nitrito
 azoto||nitro
+azoto||nitrobatterio
+azoto||nitrocellulosa
+azoto||nitroglicerina
+azoto||nitroso
+azoto||nitrurazione
+azzeramento||azzerare
+babbo||mamma
+baggiana||fava
+bagherese||bagheria
+bah||mah
+bahamas||bahamense
+ballatoio||caposcala
+ballatoio||pianerottolo
+ballatoio||ripiano
+ballare||ballerino
+ballerino||ballo
+ballerino||solista
+banana||banano
+banca dati||data set
+banca dati||databank
+banco di sabbia||secca
+bandiera||cantone
+bandiera||gonfalone
+bandiera||pavese
+bandiera||stendardo
+bar tabac||bar tabaccheria
+barbieria||parruccheria
+barrare||barrire
+barriera pagamento pedaggio||casello
+barriera pagamento pedaggio||turnpike
+bascula||basculante
+basilico||pesto
+abbassare||basso
+abbasso||basso
+bassamente||basso
+bassezza||basso
+bassista||basso
+basso||bassofondo
+basso||bassorilievo
+basso||bassotto
+basso||bassotuba
+basso||dabbasso
+basso||in basso
+basso||ribassare
+basso||sbassare
+altorilievo||bassorilievo
+bassorilievo||rilievo
+bassorilievo||tuttorondo
+bastone da sci||racchetta
+bastone da sci||racchetta da sci
 bati||bato
+battericida||batterio
+batticuore||battito del cuore
+battipaglia||battipagliese
+beffare||beffatore
+bellicista||bellicistico
+benedire||consacrare
+benedire||maledire
+bangladesh||bengalese
+benin||beninese
+benpensante||benpensatismo
+beota||beozia
+bergamotta||bergamotto
+berlina||berlino
+bettona||bettonese
+bevagna||bevanate
+bevuta||bevuto
+bhutan||bhutanese
+bifase||trifase
+bifora||quadrifora
+bifora||trifora
+bigamia||bigamo
+bigotteria||bigotto
+bilabiale||labiodentale
+bilabiale||linguolabiale
+bascula||bilancia
+bilancia||costellazione
+bilancia||zodiaco
+bilancio||consuntivo
+bilirubina||biliverdina
+bimensile||bimestrale
+biochimica||biochimico
+biofisica||biofisico
+biossido di carbonio||monossido di carbonio
+biossido di carbonio||ossido di carbonio
+bipolare||dipolare
+birichinata||birichino
+birmania||birmano
+birmano||myanmar
+bisceglie||biscegliese
+bisognare||bisognoso
+bisognosamente||bisognoso
+bitontino||bitonto
+boemo||bohemien
+bolivia||boliviano
+bonango||gong
+bonanotte||buonanotte
+bongiorno||buongiorno
+barriera del suono||boom sonico
+borgogna||borgognone
+bosnia||bosniaco
+botswana||botswaniano
+bracciere||braciere
+bramare||bramire
+bricchetta||bricchetto
+briciola||briciolo
+brillante||brillantemente
+brillante||brillantezza
+brillante||brillanza
+brillante||brillare
+brioche||cornetto
+atout||briscola di seme
+britannico||gran bretagna
+britannico||regno unito
+broccare||brocciare
+broglio||imbrogliare
+brulicare||brulichio
+brunilde||brunildo
+buddismo||buddista
+bugia||bugiardo
+bugiardaggine||bugiardo
+bulgaria||bulgaro
+bulimia||bulimico
+buon pomeriggio||buona sera
+buonanotte||buonasera
+buonanotte||buongiorno
+buonasera||buongiorno
+burro di cacao||burrocacao
+burundese||burundi
+cablaggio||cablatura
+cacca||escremento
+cacca||feci
+cacca||merda
+cacchio||cazzo
+caccia||cacciagione
+caccia||cacciare
+caccia||cacciatore
+caccia||cane da caccia
+cadmiare||cadmio
+cadmio||cadmioso
+calabrese||calabria
+calabria||calabro
+calar||calare
+calare||calarsi
+calare||calata
+calare||calo
+calare||ricalare
+california||californiano
+callo||calo
+calore||calori
+calvinismo||calvinista
+calvizie||calvo
+calzatoia||calzatoio
+calzatura||calzaturiere
+calzaturiere||calzaturificio
+calzatura||calzaturiero
+calzaturiere||calzaturiero
+cambogia||cambogiano
+cameristico||musica da camera
+camerun||camerunense
+camilla||camilliano
+camilla||camillo
+campeggiatore||campeggio
+airport||campo di aviazione
+campo di cricket||pitch
+canada||canadese
+canalone||cannellone
+cancellare||cancellata
+cancerizzarsi||cancro
+abbaiare||cane
+bau||cane
+cane da caccia||cane da penna
+canizie||flavizie
+cantabria||cantabrico
+cantare||cantatore
+canzonare||canzonatore
+capanna||capanno
+capo dello stato||capo di stato
+capocchio||capocchione
+caposcala||pianerottolo
+caposcala||ripiano
+capo verde||capoverdiano
+cappero||cocuncio
+caraibi||caraibico
+caraibico||mare caraibico
+carbanione||carbocatione
+carbonata||carbonato
+card||scheda
+cardare||cardo
+cardio||cuore
+carello||carrello
+carica||caricare
+caricatore||caricatrice
+carlismo||carlista
+carnevale||maschera
+cartellino giallo||cartellino rosso
+casata||casato
+caserta||casertano
+caso obliquo||caso retto
+caso||casomai
+cassetta||cassetto
+casside||galea
+castiglia||castigliano
+catai||cina
+catalogna||cicoria
+catanese||catania
+catarismo||cataro
+catacomba||catecumeno
+cattiveria||cattivo
+cattocomunista||cattolico
+cattocomunista||comunista
+cattolicamente||cattolico
+cattolicesimo||cattolico
+cattolicizzare||cattolico
+caucasico||caucaso
+causa||causale
+causa||cosa
+causa scatenante||causa ultima
+cava||cavo
+cavare||cavo
+cecenia||ceceno
+cedere||cessare
+cedere||cessione
+celeste||celestino
+celiachia||celiaco
+celibe||nubile
+cena||colazione
+cena||pranzo
+cenacolo||circolo
+cenacolo||salotto
+centenario||cento
+centennio||secolo
+centesimale||centesimo
+centesimo||cento
+centimetrare||centimetro
+centimetrico||centimetro
+centimetro||cento
+centimetro||metro
+centocinquanta||centocinquantenario
+centomila||centomillesimo
+centrafrica||centrafricano
+centrodestra||centrodestro
+centrodestra||centrosinistra
+centrodestro||centrosinistro
+centrosinistra||centrosinistro
+centuplicare||immillare
+ceramica||ceramico
+ceramica||ceramista
+ceramica||ceramologia
+cerchiobottismo||cerchiobottista
+cercine||ralinga
+cercine||torciglione
+cera||cereo
+cereo||cero
+cereo||ceroso
+cerimonia||cerimoniale
+cervicale||cervice
+cervicale||vertebra cervicale
+cesarismo||cesarista
+cetriolino||cetriolo
+chemioterapia||chemioterapico
+cheto||chetone
+chiaro||chiarore
+chiarore||chiaroscuro
+chiaroveggente||chiaroveggenza
+chieti||chietino
+chiusi||chiusino
+chivassese||chivasso
+arrivederci||ci vediamo
+ciad||ciadiano
+ciac||ciak
+cicloturismo||cicloturista
+cida||cidio
+accecare||cieco
+alla cieca||cieco
+cecare||cieco
+cecato||cieco
+ciecamente||cieco
+cimatore||cimatrice
+cincia||cinciarella
+cinciallegra||cinciarella
+acconciare||cincinnare
+cina||cinese
+cinese||cineseria
+ceylon||cingalese
+cingalese||sri lanka
+cinquanta||cinquantamila
+cinquanta||cinquantenario
+cinquanta||cinquantennale
+cinquanta||cinquantenne
+cinquanta||cinquantennio
+cinquanta||cinquantesimo
+cinquanta||cinquantina
+cinquanta||cinquantino
+cinquanta||cinque
+cinque||penta
+cinta||cinto
+cinto||cintura
+cinto||recinto
+cioccolata||cioccolatiera
+cioccolata||cioccolato
+cipriota||cipro
+circolare||circolo
+cirenaica||cirenaico
+cirenaico||cirene
+cisgiordania||cisgiordano
 cisti||cisto
+cita||cito
+citrullaggine||citrullo
+citrulleria||citrullo
+citrullo||rincitrullire
+ciuccia||ciucciare
+ciuccia||ciuccio
+civitavecchia||civitavecchiese
+classicismo||classico
+classicista||classico
+classismo||classista
+coerentismo||coerentista
+cognitivismo||cognitivista
+cognome||nome
+colazione||collazione
+colazione||pranzo
+colerico||collerico
+colina||collina
+collaretta||collaretto
+collettivismo||collettivista
+collettivista||collettivistico
+colmo||culminare
+colonialismo||colonialista
+coloratura||coloritura
+coloro||costoro
+coltello||cucchiaio
+coltello||forchetta
+coltivare||coltivo
+coltivo||colto
+colletta||colto
+coltore||coltura
+combustibile||combustibile fossile
+combustibile||combustione
+come si chiama||come ti chiami
+come ti chiami||mi chiamo
+comedo||tragedo
+comore||comoriano
+comare||compare
+compare||pare
+competente||competenza
+competente||competere
+compiete||compite
+buon compleanno||compleanno
+buon complemese||compleanno
+buon complimese||compleanno
+compleanno||nascita
+compleanno||onomastico
+complottismo||complottista
+complottista||complottistico
+compressore||comprimere
+comune||comunicare
+comune||comunione
+comunella||comunello
+concertare||concertatore
+concertino||concertone
+conciare||conciario
+concubina||concubino
+condizionale||condizione
+conduttanza||resistenza
+conformare||conforme
+conforme||conformemente
+conforme||conformismo
+conformismo||conformista
+congo||congolese
+coniglietta||coniglietto
+coniugare||coniugato
+coniugato||coniuge
+consanguineo||sangue
+conservatoria||conservatorio
+conservazione||conservazionista
+consociare||consociato
+consociato||consociazione
+consolare||consolatore
+consolatore||consolatorio
+consonante||vocale
+consumismo||consumista
+contabile||contabilizzare
+contabile||contabilmente
+contabile||contare
+conte||contessa
+contessa||contessina
+contestare||contestatore
+contra||contraposto
+contra||contro
+contraccettivo||contraccezione
+contrare||contrarre
+contra||contrario
 contrario||contro
+controrivoluzionario||rivoluzionario
+contusione||contuso
+convalescente||convalescenza
+convertibile||convertire
+convertire||convertitore
+copertina||prezzo
+coperchio||coperto
+coperta||coperto
+coperto||copertura
+coperto||coprire
+copolimerizzato||copolimerizzazione
+coppa||coppetta
+coprire||coprire di insulti
+coprire||copritore
+corea||coreano
+coretto||corretto
+corleonese||corleonesi
+cornetta||cornetto
+cornico||cornovaglia
+corniola||corniolo
+cinghia||correggia
+correggere||correttivo
+correttivo||corretto
+corridoio||navata
+corridoio||passaggio
+corrugare||corrugatore
+corsa||podismo
+corsa||podista
+cornacchia||corvo
+cosa veloce||sveltina
+costa rica||costaricano
+costruttivismo||costruttivista
+cotechino||zampone
+biscotto||cotto
+cotto||cuocere
+creare||creatore
+creare||creazione
+creazione||creazionismo
+credulo||credulone
+cremare||crematorio
+cremona||cremonese
+cretineria||cretinismo
+criminale||crimine
+crisocalco||ottone
+crisocalco||piombo
+crisocalco||rame
+crisocalco||stagno
+criticamente||critico
+criticismo||critico
+critico||criticone
+croato||croazia
+crocefissione||crocefisso
+croce||crocifissione
+crocifiggere||crocifissione
+crocifissione||crocifissore
+croce||crocifisso
+crocifiggere||crocifisso
+crocifissione||crocifisso
+crocifisso||crocifissore
+cromato||cromia
 cromia||cromo
-ente||enza
-ere||ette
-fagia||fago
+cronometraggio||cronometro
+cronometrare||cronometro
+cronometria||cronometro
+cronometrico||cronometro
+cronometrista||cronometro
+cronometro||cronometro a squadre
+cronometro||cronometro individuale
+cronometro||cronoscalata
+cubismo||cubista
+cubista||cubo
+cubo||cuboide
+cucchiaio||forchetta
+cultura||culture
+cuneiforme||cuneo
+cuntara||cuntare
+cupr||cupro
+cupremia||cuprismo
+curiosamente||curioso
+curiosare||curioso
+curioso||incuriosire
+curva||curvilineo
+curva||curvimetro
+da parte degli||da parte di
+da parte degli||gli
+da parte dei||da parte di
+da parte del||da parte di
+da parte dell||da parte di
+da parte della||da parte di
+da parte delle||da parte di
+da parte dello||da parte di
+dada||dadaista
+dadaismo||dadaista
+cadere dalla padella nella brace||dalla padella alla brace
+daltonico||daltonismo
+danese||danimarca
+data||dato
+avanti||davanti
+daziario||dazio
+bellona||dea
+decano||dieci
+decappottabile||decappottare
+decimillesimo||diecimila
+deci||decimo
+decima||decimo
+decimo||dieci
+decimosecondo||dodici
+decisionismo||decisionista
+defezionare||defezione
+definitiva||in definitiva
+definitivamente||finalmente
+defogliante||defogliazione
+deltaplanista||deltaplano
+delusione||illusione
+democrazia cristiana||scudocrociato
+dendrita||dendrite
+dentro||di dentro
+depredare||depredatore
+depuratore||depurazione
+depurare||depuratorio
+deserto||disertare
+destro||diritto
+destrogiro||levogiro
+abominare||detestare
+detestare||disprezzare
+detestare||odiare
+detto e fatto||detto fatto
+deturpare||deturpatore
+ceto||di basso rango
+condizione sociale||di basso rango
+di basso rango||rango
+di notte tutti i gatti sono bigi||di notte tutti i gatti sono grigi
+di prim ordine||smaccatamente
+di ruolo||fuori ruolo
+diabete||diabetico
+diabetico||prediabetico
+dibattimento||dibattito
+diciannove||diciannovenne
+diciasette||diciassette
+diciottenne||diciotto
+diecimilionesimo||diecimilioni
+diecimila||diecimillesimo
+dialogo||diegesi
+diencefalo||telencefalo
+diesare||diesis
+difendere||difesa
+digerire||digestivo
+digestione||digestivo
+diidrossibenzene||idrochinone
+diidrossibenzene||pirocatecolo
+diidrossibenzene||resorcinolo
+dilatare||dilatatore
+dinamitardo||dinamite
+anzi||dinanzi
+diplofonia||triplofonia
+diplomatica||diplomatico
+diplomaticamente||diplomatico
+diplomatico||diplomazia
+direggere||reggere
+dirigente||dirigenza
+dirigente||dirigenziale
+dirigente||dirigere
+dirigismo||dirigista
+dirigere||diritto
+diritta||diritto
+dirittamente||diritto
+diritto||dirittura
+disco||discografico
+disertare||diserto
+disgelo||gelo
+disincrostare||disincrostatore
+dislessia||dislessico
+disoccupato||disoccupazione
+disoccupato||lavoro
+disoccupato||licenziato
+dispari||disparitario
+dispari||semidispari
+abominare||disprezzare
+disprezzare||odiare
+disprezzare||sdegnare
+dissociata||dissociazione
+dissociato||dissociazione
+dissolutezza||dissoluto
+distante||distanza
+distanza||distanziamento
+distanza||distanziare
+distillare||distillatore
+diuresi||diuretico
+diventare tutt uno||sposarsi
+diventare tutt uno||unirsi in matrimonio
+divorare||divoratore
+divorziare||divorziato
+divorziato||divorzio
+dobbiacense||dobbiaco
+controllato||doc
+denominazione||doc
+doc||origine
+controllato||docg
+denominazione||docg
+docg||garantito
+docg||origine
+dodicesimo||dodici
+dodicenne||dodici
+doglia||doglio
+doglia||dolere
+dolce||dolciario
+dolore||mal di testa
+dolore||male
+domani||domattina
+domani||dopodomani
+domani||ieri
+domani||l altro ieri
+domani||oggi
+domiciliare||domiciliarsi
+domiciliare||domicilio
+bambina||donna
+donna||femmina
+donna||ragazza
+donna||signora
+doparsi||dopato
+dopato||doping
+dopo||poi
+dopocena||dopopranzo
+dopodomani||ieri
+dopodomani||l altro ieri
+dopodomani||oggi
+doppia||doppio
+a dosso||dosso
+dosso||in dosso
+dotare||dotazione
+dottrina||dottrinario
+dove||ove
+dragare||drago
+arciduca||duca
+doge||duca
+duca||ducato
+duca||duce
+duca||duchessa
+duodecuplo||uplo
+duplo||uplo
+dotto||durre
+ducere||durre
+eboli||ebolitano
+ebraicista||ebraico
+ebraico||ebraismo
+ebraico||ebraista
+ebraico||ebreo
+eccezion fatta per||fatta eccezione per
+ecco||eccoci
+ecco||eccola
+ecco||eccole
+ecco||eccoli
+ecco||eccolo
+ecco||eccomi
+eccomi||eccoti
+ecco||eccone
+ecco||eccoti
+ecco||eccovi
+ecologia||ecologista
+ecologismo||ecologista
+ectomia||ectomie
+ecuador||ecuadoriano
+edile||edilizia
+edile||edilizio
+edilizia||edilizio
+edo||edochiano
+edonismo||edonista
+edrico||edro
+educare||educatore
 eggiare||izzare
+egitto||egiziaco
+egoismo||egoista
+egualitario||egualitarismo
+elaio||eleo
+elementare||elemento
+elettrofilico||elettrofilo
+elevare||elevatore
+elicotterista||elicottero
+emancipare||emancipatore
+embrio||embrione
+emesi||emetico
+emettitore||emettitrice
+emigrante||emigrare
+emisfero australe||emisfero boreale
+emmo||ere
+emofilia||emofiliaco
+empolese||empoli
+emulare||emulatore
+emulatore||emulazione
+endonimo||esonimo
+endovena||endovenoso
+ense||ese
+ense||parma
+ense||parmense
+ense||stati uniti
+ense||statunitense
+ente||enza
+ente||ere
+ente||ire
+entrata di servizio||entrata principale
+entrata di servizio||porta di dietro
+entrata di servizio||porta di servizio
+entrata di servizio||porta sul retro
+epatopatia||epatoprotettore
+epentetico||epitetico
+epentetico||protetico
+epifania||epifanio
+epifania||re magi
+epilessia||epilettico
+episcopale||episcopalista
+episcopaliano||episcopalista
+episcopalismo||episcopalista
+epistola||epistolo
+epentesi||epitesi
+epitesi||protesi
+epurare||epuratore
+equatore||equi
+equazione||equi
+equi||equidistanza
+equi||equilatero
+equi||equilibrio
+equi||equilibrismo
+equi||equinoziale
+equi||equiparare
+equi||equipollente
+equi||equivalenza
+equi||equo
+equi||uguale
+equilibrare||equilibratore
+cavallo||equino
+equivalente||equivalenza
+equivalente||equivalere
+epoca||era
+are||erai
+erai||ere
+are||eranno
+eranno||ere
+carnivoro||erbivoro
+erbivoro||frugivoro
+erbivoro||insettivoro
+erbivoro||onnivoro
+erborista||fitoterapeuta
+ere||ire
+are||erebbe
+ere||erebbe
+are||erebbero
+ere||erebbero
+are||erei
+ere||erei
+are||eremmo
+ere||eremmo
+are||eremo
+ere||eremo
+are||ereste
+ere||ereste
+are||eresti
+ere||eresti
+are||erete
+ere||erete
+eria||erie
+eritrea||eritreo
+ernia||ernioso
+erogare||erogatore
+ere||erono
+ersi||irsi
+esaminare||esaminatore
+esaurito||esausto
+esca||esco
+escavatore||escavatrice
+esche||esco
+eschi||esco
+esclusiva||esclusivo
+esclusiva||escluso
+esclusiva||esclusivista
+esclusivista||esclusivo
+dante||esco
+dantesco||esco
+esa||ese
+esibire||esibizione
+esibizione||esibizionista
+esibire||esibizionista
+esistenzialismo||esistenzialista
+endocrinologia||esocrinologia
+esorcizzare||esorcizzatore
+esordiente||esordio
+esordiente||esordire
+esoterico||essoterico
+esperantista||esperanto
+esperienza||esperto
+esplodere||esplosivo
+esplosione||esplosivo
+esportare||esportatore
+esportatore||esportazione
+esporre||espositore
+espositore||esposizione
+espressionismo||espressionista
+espressamente||espresso
+espressione||espresso
+espressivo||espresso
+ere||esse
+essenza||essenziale
+essere fuori di testa||mancargli qualche rotella
+ere||essero
+ere||essi
+ere||essimo
+ere||este
+estense||ferrara
+esterno||estero
+esterno||extra
+esterno||fuori
+estero||esterofilia
+estero||esterofobia
+estero||esteromania
+estero||esteroricettore
+esterofilia||esterofilo
+ere||esti
+estone||estonia
+estra||extra
+estremismo||estremista
+eteromane||eteromania
+eteronimia||eteronimo
+eterotrofia||eterotrofo
+eterotrofico||eterotrofo
+eterozigosi||eterozigote
+etile||etilico
+etiope||etiopia
+etiopia||etiopico
+eta||eto
+etere||etra
+ere||ette
+ere||ettero
+etto||vezzeggiativo
+eufrate||tigri
+eurocomunismo||eurocomunista
+europeismo||europeista
+europeismo||europeo
+europeizzare||europeo
+euroscetticismo||euroscettico
+euroscettico||scettico
+ere||eva
+ere||evamo
+ere||evano
+ere||evate
+ere||evi
+ere||evo
+evoluzionismo||evoluzionista
+ezza||ezze
+facciamo||faciamo
+facilone||faciloneria
+fagia||fago
+fagioli||fagiolini
+fagiolino||fagiolo
+fagiolino||fagiolo corallo
+fanculo||vaffanculo
+fante||fante di cuori
+fante||fante di fiori
+fante||fante di picche
+fante||fante di quadri
+far girare i coglioni||far girare le palle
+fare quattro passi||fare un giro
+faringe||faringo
+fascetta||fascetto
+bolla di accompagnamento||fattura
+favorita||favorito
+faziosamente||fazioso
+febbre||febbrifugo
+capodanno||felice anno nuovo
+felice anno nuovo||san silvestro
+fenomeno di raynaud||malattia di raynaud
+fermentare||fermentiero
+fermentazione||fermentiero
+fermentiero||fermento
+fermare||fermo
+fermata||fermo
+fermezza||fermo
+feticismo||feticista
+fiasca||fiasco
+alga||fico
+fidentino||fidenza
+fiera||fiero
+fiesolano||fiesole
+figi||figiano
+fare||figura
+fila||filo
+filatelia||filatelico
+file||filo
+fili||filo
+filippine||filippino
+cinema||film
+filocomunismo||filocomunista
+filoisraeliano||israele
+filoisraeliano||israeliano
+filorusso||russia
+filorusso||russo
+finale||fine
+finale||finire
+finlandese||finno
+finlandia||finno
+fino||fino a
+fino||finora
+fino a||fino all ultimo
+fingersi||finta
+finta||finzione
+fiorentino||firenze
+fioretta||muffa
+firma||firmatario
+fissare||fissativo
+fita||fito
+fite||fito
+fiti||fito
+flessibile||flettere
+flessibile||flettersi
+fobia||fobico
+ares||fobos
+deimos||fobos
+foglietta||foglietto
+folignate||foligno
+fondamentale||fondamentalismo
+fondamentale||fondamentalmente
+fondamentale||fondamento
+foni||fono
+forcata||forchettata
+forchetta||forchetto
+formalismo||formalista
+formato||formiato
+formare||formatore
+formatore||formazione
+forme||formi
+fornace||forno
+fornire||fornitore
+forsempronese||fossombrone
+fosfene||fosfina
+fosfatasi||fosforo
+fosfaticizzazione||fosforo
+fosfatico||fosforo
+fosfato||fosforo
+fosfina||fosforo
+fosfito||fosforo
+fosfolipasi||fosforo
+fosfolipide||fosforo
+fosforare||fosforo
+fosforescente||fosforo
+fosforescenza||fosforo
+fosforico||fosforo
+fosforismo||fosforo
+fosforite||fosforo
+fosforo||fosforoso
+fosforo||fosfuro
+fossetta||fossetto
+francese||francia
+francese antico||francese medio
+franchismo||franchista
+fratricida||fratricidio
+frangere||frazione
+fratto||frazione
+frattura||frazione
+freddaccio||freddo
+freddamente||freddo
+freddezza||freddo
+freddino||freddo
+freddo||freddolino
+freddo||freddoloso
+freddo||freddura
+freddo||infreddarsi
+freddo||infreddolirsi
+freddo||raffreddare
+freddo||raffreddore
+fricchettone||hippie
+congelatore||frigorifero
+cicala||frinire
+fare un fritto misto||fritto
+bucaiolo||frocio
+bulicio||frocio
+busone||frocio
+checca||frocio
+culatari||frocio
+culatone||frocio
+culo||frocio
+femminiello||frocio
+feno||frocio
+finocchio||frocio
+fnotc||frocio
+fnuciaz da mura||frocio
+frocio||invertito
+frocio||nerchioso
+frocio||pedale
+frocio||travestito
+frocio||viado
+frontale||frontalmente
+frontale||fronte
+frutto di bosco||sottobosco
+carabina||fucile
+doppietta||fucile
+fucile a canne mozze||lupara
+fummo||fumo
+fare fuori||fuori
+foresta||fuori
+fuori||fuori bordo
+fuori||fuori combattimento
+fuori||fuori commercio
+fuori||fuori controllo
+fuori||fuori luogo
+fuori||fuori mano
+fuori||fuori misura
+fuori||fuori moda
+fuori||fuori pericolo
+fuori||fuori portata
+fuori||fuori posto
+fuori||fuori programma
+fuori||fuori questione
+fuori||fuori sede
+fuori||fuori servizio
+fuori||fuori strada
+fuori||fuori tema
+fuori||fuori uso
+fuori||fuoriclasse
+furanosio||piranosio
+furlana||furlano
+futurismo||futurista
+gabbare||gabbo
+gabon||gabonese
+galatto||latto
+galbula||galbulo
+galizia||galiziano
+gallarate||gallaratese
+galles||inghilterra
+galles||irlanda del nord
+galles||regno unito
+galles||scozia
+gallina||gallinaceo
+coscia||gamba
+gamba||piede
+gambadilegno||topolino
+garante||garantire
+garantismo||garantista
+felidi||gatto
+felino||gatto
+fusa||gatto
+gatto||miagolare
+gatto||miagolio
+gatto||miao
+gatto||micia
+gatto||micio
+gatto||gattofilo
+gattone||gattoni
+gela||gelese
+gelsomina||gelsomino
+anima gemella||gemello
+gemellaggio||gemello
+gemellanza||gemello
+gemellare||gemello
+gemellarsi||gemello
+gemelli||gemello
+gemellipara||gemello
+gemello||gemellologia
+gemello||gemino
+gemello||giumella
+gena||geno
+gene||geno
+genesi||genico
+geni||geno
+gennaio||mese
+genoano||genovese
+genova||genovese
+geo||geobiologia
+geo||geobotanica
+geo||geocentrismo
+geo||geochimica
+geo||geocronologia
+geo||geodesia
+geo||geodinamica
+geo||geofagia
+geo||geofisica
+geo||geofono
+geo||geoglaciologia
+geo||geografia
+geo||geolinguistica
+geo||geologia
+geo||geologico
+geo||geologo
+geo||geomagnetismo
+geo||geometra
+geo||geometria
+geo||geometrico
+geo||geomorfologia
+geo||geopolitica
+geo||geosfera
+geo||geosinclinale
+geo||geostazionario
+geo||geotecnica
+geo||geotermia
+geo||geotettonica
+geo||geotropismo
+geo||geotrupe
+gerosolimitano||gerusalemme
+ghana||ghanese
+ghiaccia||ghiacciare
+ghiacciaia||ghiacciaio
+cotta di maglia||ghiazzerino
+ghibellino||guelfo
+giamaica||giamaicano
+giansenio||giansenista
+giansenismo||giansenista
+giappone||giapponese
+giava||giavanese
+gibuti||gibutiano
+ginevra||ginevrino
+ginosa||ginosino
+giocherellare||giocherellone
+giordania||giordano
+giovanile||giovanilista
+giove||zeus
+girarrosto||rosticceria
+giubbetto||giubbotto
+giubbone||giubbotto
+giulietta||romeo
+giumenta||giumento
+giurabbacco||giuraddiana
+giurabbacco||giuraddio
+giuraddiana||giuraddio
+giustapporre||giustapposto
+giustapporsi||giustapposto
+giustapposizione||giustapposto
+giustina||giustino
+glicine||glycine
+gnosia||gnosie
+gollismo||gollista
+golosamente||goloso
+goloseria||goloso
+goloso||golosone
+gommina||gommino
+gorizia||goriziano
+gossip||gossiparo
+gotico||goticume
+gotico||goto
+graffiata||graffito
+graffio||graffito
+grafia||grafico
+grafia||grafo
+grafico||grafo
+gramma||grammi
+grammatura||grammo
+grammo||grammo atomo
+grammo||grammomolecola
+grammo||metro
+granatina||granita
+grancassa||mazzuolo
+grecia||greco
+grenada||grenadino
+gridare||grido
+griffone||grifone
+grigiastro||grigio
+grigio||grigiore
+grigio||grigioverde
+groenlandese||groenlandia
+groma||gromma
+groppa||groppo
+grossetano||grosseto
+grullagine||grullo
+gruma||grumo
+arbitro||guardalinee
+guascogna||guascone
+guatemala||guatemalteco
+guida||guidare
+guinea||guineano
+guinea bissau||guineano
+guyana||guyanese
+haiti||haitiano
+halloween||ognissanti
+hawaiano||hawaii
+honduras||honduregno
+hong kong||hongkonghese
+i greca||i lunga
+iale||iali
+are||iamo
+ere||iamo
+iamo||ire
+are||iate
+ere||iate
+iate||ire
+iatra||iatria
+iatra||iatro
+ibridare||ibrido
+ibridazione||ibrido
+ibridismo||ibrido
+ibrido||ibridoma
+iccio||malaticcio
+iccio||malato
+icneumone||icneumonide
+iconoclasta||iconoclastia
+iconoclasta||iconoclastico
+idea||ideale
+ideale||idealismo
+ideale||idealista
+ideale||idealizzare
+ideale||idealmente
+idiota||idiotismo
+idiota||idiozia
+idratante||idratare
+idrato||idro
+idraulico||idro
+idro||idrocefalo
+idro||idrofobia
+idro||idromanzia
+idro||idromedusa
+idro||idromele
+idro||idrope
+idro||idropico
+idro||idropisia
+idro||idroscalo
+idro||idrotimetria
+idrofobia||idrofobo
+iera||ista
+iera||trice
+iere||ista
+iere||tore
+avantieri||ieri
+ieri||ierlaltro
+ieri||iermattina
+ieri||iernotte
+ieri||iersera
+ieri||l altro ieri
+ieri||oggi
+ignavia||ignavo
+ignorante||ignoranza
+ignorante||ignorare
+geografico||igt
+igt||indicazione
+igt||tavola
+igt||tipico
+igt||vino
+illuminare||luce
+illuminismo||illuminista
+illudere||illuso
+illusione||illuso
+illuso||illusorio
+ima||infarto del miocardio
+imboccare||sboccare
+bosco||imboscata
+immaginare||immaginario
+immaginario||immaginario collettivo
+immaginario||immagine
+immigrante||immigrare
+immo||ire
+bene immobile||immobile
+immobile||immobiliare
+immobile||immobilismo
+immobile||immobilizzare
+immunosoppressione||immunosoppressivo
+immunosoppressione||immunosoppressore
+imola||imolese
+imperfetto||imperfezione
+imperfetto||passato prossimo
+imperfetto||passato remoto
+imperfetto||trapassato prossimo
+imperfetto||trapassato remoto
+controimperialista||imperialista
+imperialismo||imperialista
+impermeabile||impermeabilizzare
+impermeabile||impermeabilmente
+impillaccherare||inzaccherrare
+importare||importatore
+importatore||importazione
+impossibile||impossibilitare
+impossibile||impossibilitato
+impossibile||impossibilmente
+impotente||impotenza
+impressionismo||impressionista
+impressionista||impressionistico
+imprevidente||imprevidentemente
+imprevidente||imprevidenza
+imprevedibile||imprevisto
+imprevisto||prevedere
+gli||in base agli
+in base a||in base agli
+in base a||in base ai
+in base a||in base al
+in base a||in base all
+in base a||in base alla
+in base a||in base alle
+in base a||in base allo
+gli||in merito agli
+in merito a||in merito agli
+in merito a||in merito ai
+in merito a||in merito al
+in merito a||in merito all
+in merito a||in merito alla
+in merito a||in merito alle
+in merito a||in merito allo
+gli||in mezzo agli
+in mezzo a||in mezzo agli
+in mezzo a||in mezzo ai
+in mezzo a||in mezzo al
+in mezzo a||in mezzo all
+in mezzo a||in mezzo alla
+in mezzo a||in mezzo alle
+in mezzo a||in mezzo allo
+a pancia all aria||in panciolle
+in quanto||in quanto a
+in quanto||in quanto tale
+gli||in quanto agli
+in quanto a||in quanto agli
+in quanto a||in quanto ai
+in quanto a||in quanto al
+in quanto a||in quanto all
+in quanto a||in quanto alla
+in quanto a||in quanto alle
+in quanto a||in quanto allo
+gli||in seguito agli
+in seguito a||in seguito agli
+in seguito a||in seguito ai
+in seguito a||in seguito al
+in seguito a||in seguito all
+in seguito a||in seguito alla
+in seguito a||in seguito alle
+in seguito a||in seguito allo
+inadempiente||inadempienza
+inadempiente||inadempiuto
+incavo||scollatura
+incendiare||incendiario
+incendiario||incendio
+incognita||incognito
+credere||incredibile
+incredibile||incredibilmente
+credere||incredulo
+incubatoio||incubatrice
+documento||indagine probatoria
+elemento||indagine probatoria
+incidente||indagine probatoria
+indagine probatoria||probatorio
+indentatura||indentazione
+indicare||indicativo
+indicativamente||indicativo
+indicativo||indicato
+indicare||indicatore
+dito||indice
+indaco||indio
+indiziare||indiziato
+indiziato||indizio
+indonesia||indonesiano
+induismo||induista
+induista||induistico
+indurre||induttore
+induttore||induzione
+inespugnabile||inespugnato
+infastidire||infastidirsi
+inferii||infersi
+di basso rango||inferiore
+inferirono||infersero
+inferita||inferta
+inferite||inferte
+inferiti||inferti
+inferito||inferto
+infermiera||infermieristica
+infermiera||infermieristico
+infermiera||infermo
+infermiere||infermieristica
+infermiere||infermieristico
+infermiere||infermo
+infiammabile||infiammato
+infiammare||infiammato
+infiammato||infiammatorio
+infiammato||infiammazione
+infinitesimale||infinitesimo
+informatica||informatico
+infrangere||infranto
+frazionabile||infrazionabile
+albenga||ingauno
+inghilterra||regno unito
+ingratitudine||ingrato
+delfino||inia
+inibito||inibizione
+iniziale||inizialmente
+iniziale||iniziare
+iniziale||inizio
+iniziare||iniziato
+iniziato||iniziatore
+iniziato||iniziazione
+all inizio||inizio
+d inizio||inizio
+iniziazione||inizio
+anzi||innanzi
+avanti||innanzi
+innovare||innovatore
+innovatore||innovazione
+ino||minuscolo
+ino||minuto
+ino||piccolo
+disoccupato||inoccupato
+insalata caprese||insalata tricolore
+insegnamento||insegnante
+insegnante||insegnare
+insistenza||insistere
+insonnolito||sonno
+insonnolito||sonnolenza
+inspirare||ispirare
+integrare||integratore
+intellettuale||intellettualoide
+forza fondamentale||interazione fondamentale
+gravitazione||interazione gravitazionale
+interlobo||polmone
+inter||internazionale
+internazionale||internazionalismo
+internazionale||internazionalizzare
+internazionale||internazionalmente
+internazionale||nazionale
+internazionale||nazione
+all interno||interno
+all interno di||interno
+dentro||interno
+endo||interno
+eso||interno
+interiore||interno
+internamente||interno
+internare||interno
+internato||interno
+internista||interno
+integrale||intero
+integro||intero
+interventismo||interventista
+intoccabile||toccare
+intorbidare||intorbidire
+impenetrabile||intransitabile
+convalidare||invalido
+invalidamente||invalido
+invalidare||invalido
+invadere||invasore
+invasione||invasore
+inversamente||inverso
+inversione||inverso
+inversivo||inverso
+inverso||invertire
+invertebrati||invertebrato
+invertebrato||vertebrato
+invertire||invertito
+invidia||sette peccati capitali
+invidia||invidioso
+invidiosamente||invidioso
+involgere||involto
+involtare||involto
+iper||oltre
+iper||sopra
+ipo||sotto
+ipertricosi||ipotricosi
+iracheno||iraq
+irai||ire
+iran||persia
+iran||iraniano
+iranno||ire
+for||ire
+ire||irebbe
+ire||irebbero
+ire||iremmo
+ire||iremo
+irenico||pace
+ire||ireo
+ires||irpeg
+ire||ireste
+ire||iresti
+ire||irete
+irlanda||irlandese
+ire||irono
+ire||isca
+ire||iscano
+ire||isce
+isce||isci
+isce||isco
+ire||isci
+isci||isco
+ire||isco
+ire||iscono
+isola||isolano
+israele||israeliano
+israele||israelita
+ire||isse
+ire||issero
+ire||issi
+ismo||ista
+ista||istico
+istantanea||istantaneo
+istanziato||istanziazione
+ire||iste
+ista||iste
+isteria||isterico
+ire||isti
+ista||isti
+istica||istico
+ismo||istico
+istintivamente||istintivo
+istintivo||istinto
+istria||istrioto
+istruire||istruzione
+istruttivo||istruzione
+istruttoria||istruzione
+istruttorio||istruzione
+itala||vulgata
+americano||italoamericano
+italo||italoamericano
+ire||ite
+ite||osi
+ire||iti
+ire||ito
+iugoslavia||iugoslavo
+ire||ivamo
+ire||ivano
+ire||ivate
+ire||ivi
+ire||ivo
+costa d avorio||ivoriano
+ezza||izia
+furbizia||izia
+furbo||izia
+izia||izio
+izia||pigrizia
+izia||pigro
+izzare||izzazione
+izzazione||izzazioni
+jihadismo||jihadista
+kaf||kappa
+kazakistan||kazako
+kenia||keniano
+kirghiso||kirghizistan
+kosovara||kosovo
+kosovaro||kosovo
+kuwait||kuwaitiano
+chi va piano va sano e va lontano||la gatta frettolosa fece i gattini ciechi
+la prima generazione fa i soldi la seconda se li gode e la terza li finisce||stalle
+labferment||labfermento
+laburismo||laburista
+furto||ladro
+ladramente||ladro
+ladreria||ladro
+ladresco||ladro
+ladro||ladrone
+ladro||ladruccio
+laguna||lagunare
+laicismo||laicista
+lambrusca||lambrusco
+laos||laosiano
+laos||laotiano
+coniglio||lapin
+laringe||laringo
+latitante||latitanza
+latitante||latitare
+latitante||superlatitante
+lattante||latte
+colostro||latte
+latta||lattoneria
+lattoneria||lattoniere
+lattonzolo||maialetto
+laureato||lauro
+lauretano||loreto
+alloro||lauroceraso
+lavorare||lavoratrice
+lavoratrice||lavoro
+lavoro d intaglio||lavoro d intarsio
+laziale||lazio
+lazzaretto||lebbra
+lazzaretto||lazzaro
+lealismo||lealista
+lebbra||lebbroso
+lecce||leccese
+legalismo||legalista
+legatore||legatrice
+legenda||leggenda
+leggenda||leggere
+leggere||leggersi
+leggere||leggibile
+leggere||lettore
+leggere||lettura
+leggere||lezione
+albero||legno
+lena||senza
+leninismo||leninista
+leninista||marxista leninista
+lente||lenticchia
+lentinese||lentini
+leone marino||vecchio marino
+lesothiano||lesotho
+levante||levantino
+levante||levare
+levati di torno||vai a quel paese
+liberare||liberatore
+liberia||liberiano
+liberismo||liberista
+libertarianismo||libertarianista
+libidine||libido
+libreria||libro
+licata||licatese
+limitare||limitatore
+linguaccia||linguacciuto
+linguista||linguistica
+liscezza||liscio
+lisciamente||liscio
+lisciare||liscio
+lisciata||liscio
+lisciato||liscio
+lisi||liso
+litica||litico
+litiche||litico
+litici||litico
+lite||lito
+lituania||lituano
+livio||livy
+locale||localizzare
+locale||localmente
+locale||locare
+locale||locativo
+locale||luogo
+localizzare||localizzatore
+locrese||locri
+loga||logo
+loge||logo
+logi||logo
+logia||logico
+allogliato||loglio
+distinguere||loglio
+logia||logo
+logico||logo
+lombardia||lombardo
+londinese||londra
+lontanamente||lontananza
+lontananza||lontano
+lontanamente||lontano
+lontano||lungi
+lordo||lordura
+luca||lucca
+lucca||lucchese
+luna||lunato
+di gran lunga||lunga
+lungofiume||lungosenna
+lungosenna||lungotevere
+lungofiume||lungotevere
+luogo del delitto||luogo del reato
+lupara bianca||mafia
+lussuria||lussurioso
+lussuriosamente||lussurioso
+macedone||macedonia
+macellatore||macellatrice
+macellaio||macello
+maceratore||maceratrice
+macchinare||macinare
+macrostato||microstato
+genitore||madre
+madre||mamma
+madre||padre
+maggese||maggio
+magnitudine||magnitudo
+magia||mago
+magico||mago
+magio||mago
+malattia||pato
+malawi||malawiano
+maldive||maldiviano
+malesia||malesiano
+madagascar||malgascio
+mali||maliano
+malta||maltese
+malva||malvone
+animale||mammifero
+mamma||mammifero
+mammalogia||mammifero
+mammella||mammifero
 mane||mania
+assaggiare||mangiare
+cenare||mangiare
+divorare||mangiare
+fare colazione||mangiare
+gustare||mangiare
+mangiare||pranzare
+mane||mani
+manica||manico
+mania||manie
+asso nella manica||mano vincente
+atout||mano vincente
+briscola||mano vincente
+mante||manzia
+mantella||mantello
+mano||manuale
+marconese||marconiano
+marsupiale||marsupio
+martinica||martinicano
+martinica||martinichese
+marxiano||marxismo
+marxiano||marxista
+marxismo||marxista
+marxista||postmarxista
+marxismo leninismo||marxista leninista
+marte||marziano
+maschiaccio||maschio
+maschiare||maschio
+maschietto||maschio
+maschiezza||maschio
+maschile||maschio
+maschilismo||maschio
+maschio||maschione
+maschio||mascolino
+maschio||uomo
+massicciamente||massiccio
+massiccio||massiccio facciale
+massiccio||oro massiccio
+massimalismo||massimalista
+massimale||massimo
+masticatorio||masticazione
+matelica||matelicese
+matematica||matematico
+matematicamente||matematico
+materia||materiale
+materiale||materialismo
+materiale||materializzare
+materialismo||materialista
+mauritania||mauritano
+mauritius||mauriziano
+mazza chiodata||mazza ferrata
+mazza chiodata||mazzafrusto
+mazza ferrata||mazzafrusto
+braccio meccanico||meccanico
+macchina||meccanico
+meccanica||meccanico
+meccanicamente||meccanico
+meccanicismo||meccanico
+meccanicista||meccanico
+meccanico||meccanismo
+meccanico||meccanizzare
+meccanico||meccano
+meco||nosco
+meco||seco
+meco||teco
+meco||vosco
+in media||media
+media||mediale
+media||mediano
+chirurgo||medico
+medio||mediocre
+mediocre||mediocremente
+megalomane||megalomania
+meglio||migliore
+memolizzare||memoria
+memorabile||memoria
+memorandum||memoria
+memore||memoria
+memorevole||memoria
+memoria||memoriale
+mendicare||mendico
+menno||meno
+meno male||menomale
+annuale||mensile
+mensile||settimanale
+mentale||mento
+mera||mero
+mercanzia||merce
+mere||mero
+meri||mero
+meridiano||meridionale
+meridionale||meridionalismo
+meridionale||meridionalista
+meridionale||meridionalmente
+meridionale||meridione
+meridionale||meriggio
+meridionalismo||mezzogiorno
+meridionalismo||meridionalista
+merla||merlo
+anno||mese
+mese||settimana
+messicano||messico
+messina||messinese
+metacarpale||metacarpo
+metallescente||metallico
+metatarsale||metatarso
+metil||metile
+metodismo||metodista
+metopa||triglifo
+metraggio||metro
+metrico||metro
+mezzano||mezzo
+mi chiamo||si chiama
+micosi||piede d atleta
+microbicida||microbio
+micronesia||micronesiano
+midolla||midollare
+midriasi||midriatico
+miglioramento||migliore
+migliorare||migliore
+migliorativo||migliore
+migliorazione||migliore
+migliore||miglioria
+migliore||migliorismo
+altomilanese||milanese
+ambrosiano||milanese
+milanese||milano
+milazzese||milazzo
+militarismo||militarista
+chilo||mille
+mille||millesimo
+millesimale||millesimo
+millesimato||millesimo
+millimetrato||millimetro
+minchionare||minchione
+minchione||minchioneria
+minerale||miniera
+minestra||minestrina
+minestra||minestrone
+minimale||minimalismo
+minimale||minimo
+minimale||minimalista
+minimalismo||minimalista
+meno||minimo
+mini||minimo
+minima||minimo
+minimamente||minimo
+minimassimo||minimo
+minimizzare||minimo
+minimo||minimo comun denominatore
+minimo||minimo comune multiplo
+antiruggine||minio
+minturnese||minturno
+minusvalenza||plusvalenza
+minutaggio||minuto
+minuteria||minuto
+minuto||ora
+minuto||secondo
+loro||mio
+mio||nostro
+mio||suo
+mio||tuo
+mio||vostro
+mirabile||miracolo
+miracolare||miracolo
+miracolo||miracoloso
+misantropa||misantropia
+miscelare||miscelatore
+misoginia||misogino
+mistificare||mistificatore
+mistificatore||mistificazione
+mobile||mobilia
+mobile||mobiliare
+mobile||mobilificio
+mobile||mobilitare
+mobiliare||mobiliato
+modica||modicano
+modificare||modificatore
+modio||moggio
+moggio||mogio
+mola||molla
+moldavia||moldavo
+molfetta||molfettese
+molisano||molise
+mettere||mollo
+mollo||pappamolla
+mollo||tenere
+molti||multi
+molto||multi
+moncalierese||moncalieri
+monaco||monegasco
+mongolismo||mongoloide
+colore||monocolore
+monocomposto||pluricomposto
+monogamia||monogamo
+anorchidia||monorchidia
+monotonale||monotono
+montarsi la testa||montato
+montenegrino||montenegro
+monza||monzese
+morella||morello
 morfismo||morfo
+morfia||morfo
+mormone||mormonico
+mormone||mormonismo
+mora||moroso
+mortale||mortalmente
+mortale||morte
+mortale||peccato mortale
+morire||morto
+morte||morto
+mostrare||ostendere
+mostrare||ostentare
+ape||motofurgone
+motopropulsore||propulsore
+mozabita||mzab
+mozambicano||mozambico
+burrata||mozzarella
+muco||mucolitico
+mullido||triglia
+musica||musicante
+a muso duro||muso
+ammutire||muto
+namibia||namibiano
+nanno||nano
+narcisismo||narcisista
+narnese||narni
+nasale||naso
+nasale||timbro
+crescione||nasturzio
 natale||natalizio
+naturismo||naturista
+navarra||navarro
+nautica||navigazione
+nazifascismo||nazifascista
+necro||tanato
+necrofobia||tanatofobia
+negriero||negro
+negritudine||negro
+negro||negroide
+negro||nero
+negus||ras
+neh||nevvero
+gli||nel bel mezzo degli
+nel bel mezzo degli||nel bel mezzo di
+nel bel mezzo dei||nel bel mezzo di
+nel bel mezzo del||nel bel mezzo di
+nel bel mezzo dell||nel bel mezzo di
+nel bel mezzo della||nel bel mezzo di
+nel bel mezzo delle||nel bel mezzo di
+nel bel mezzo dello||nel bel mezzo di
+assumere||neoassunto
+neocentrismo||neocentrista
+eletto||neoeletto
+neoghibellinismo||neoguelfismo
+neoghibellino||neoguelfo
+neoguelfismo||neoguelfo
+neoluddismo||neoluddista
+neonazismo||neonazista
+neopaganismo||neopagano
+neoproletariato||neoproletario
+neorealismo||neorealista
+neotomismo||neotomista
+neotomista||neotomistico
+neozelandese||nuova zelanda
+nepal||nepalese
+neanche||neppure
+nervo||nervoso
+netino||noto
+nettacessi||netto
+nettamente||netto
+nettamento||netto
+nettamina||netto
+nettapenne||netto
+nettapiedi||netto
+nettapipe||netto
+nettarasoio||netto
+nettare||netto
+nettareo||netto
+nettatoia||netto
+nettatoio||netto
+nettatura||netto
+nettezza||netto
+netto||netturbino
+nettunio||nettuno
+neutrale||neutralismo
+neutrale||neutralizzare
+neutrale||neutralmente
+nicaragua||nicaraguense
+nichilista||nichilistico
+nichilista||nichilsmo
+centro||nife
+nife||nocciolo
+nigeria||nigeriano
+niger||nigerino
+ninfomane||ninfomania
+assiria||ninive
+famiglia||nipote
+acido nitrico||nitrato
+nocciola||noccioleto
+nocciola||nocciolo
+nocciola||noce
+nocciolato||nutella
+annoiare||noioso
+noia||noioso
+noiosamente||noioso
+nomade||zingaro
+chiamare||nomare
+nomare||nominare
+nomia||nomo
+est||nord
+nord||ovest
+nord||punto cardinale
+nord||stella polare
+corea del nord||nordcoreano
+nordvietnamita||sudvietnamita
+nordvietnamita||vietnamita
+norvegese||norvegia
+nosco||seco
+nosco||teco
+nosco||vosco
+loro||nostro
+nostro||suo
+nostro||tuo
+nostro||vostro
+notabile||notabilmente
+notabile||notare
+nottata||notturno
+notte||notturno
+novanta||novantamila
+novanta||novantenne
+novanta||novantennio
+novanta||novantina
+novanta||novantuno
+novanta||nove
+nubilato||nubile
+mettere a nudo||nudo
+nudismo||nudo
+nudo||nudo e crudo
+nudo||occhio nudo
+nudo||seminudo
+nullatenente||nullatenenza
+nullismo||nullista
+numero cardinale||numero ordinale
+nuorese||nuoro
+di nuovo||nuovo
+innovare||nuovo
+novella||nuovo
+novello||nuovo
+novizio||nuovo
+nuovamente||nuovo
+nuovo||nuovo testamento
+nuovo||rinnovare
+nutriente||nutrire
+o sia||ossia
+obbligare||obbligato
+chimono||obi
+australe||occidentale
+boreale||occidentale
+meridionale||occidentale
+occidentale||occidentalismo
+occidentale||occidentalizzare
+occidentale||occidente
+occidentale||orientale
+occidentale||orientalizzazione
+occidentale||ovest
+occidentale||settentrionale
+geografia||oceano
+occhio||oculare
+oculare||testimone oculare
+oculare||oculo
+oculato||oculo
+oculista||oculo
+odontalgia||odontalgico
+odontotecnica||odontotecnico
+oftalmia||oftalmo
+oftalmico||oftalmo
+a tutt oggi||oggi
+ad oggi||oggi
+al giorno d oggi||oggi
+l altro ieri||oggi
+oggi||oggigiorno
+oggi||oggimai
+olanda||olandese
+oleare||oliare
+oligodinamico||oligoelemento
+oligopeptide||polipeptide
+oligopolio||oligopolista
+olimpiade||olimpionica
+odore||olire
+oliva||olivagno
+oltr||oltre
+oltralpe||transalpino
+cortina di ferro||oltrecortina
+manica||oltremanica
+oman||omanita
+omni||onni
+omofagia||omofago
+omofilia||omofilo
+omografia||omografo
+omografico||omografo
+omologare||omologo
+omozigosi||omozigote
+onanismo||onanista
+onanista||onanistico
+donde||onde
+issimo||one
+onorare||onorario
+acquisto||opa
+offerta||opa
+opa||pubblico
+oppiato||oppio
+oppure||pure
+ora||secondo
+orafo||orefice
+orafo||oreficeria
+ora||orario
+orbetellano||orbetello
+orchestrare||orchestratore
+organizzare||organizzatore
+australe||orientale
+boreale||orientale
+meridionale||orientale
+orientale||orientaleggiante
+orientale||orientalismo
+orientale||orientalista
+orientale||orientalizzare
+orientale||orientalmente
+orientale||oriente
+orientale||settentrionale
+originale||originalmente
+originale||origine
+orizzontale||orizzonte
+frutteto||orto
+oriente||orto
+orto||pometo
+ortopedia||ortopedico
+oscurantismo||oscurantista
+osi||oso
+osseto||ossezia
+oste||ostile
+ostetrica||ostetrico
+ostinatamente||ostinato
+ostinatezza||ostinato
+ostinato||ostinazione
+ostunese||ostuni
+osi||otico
+otrantino||otranto
+ottanta||ottantamila
+ottanta||ottantanove
+ottanta||ottantenne
+ottanta||ottantennio
+ottanta||ottantigrado
+ottanta||ottantina
+ottanta||otto
+ottimismo||ottimista
+ottimista||ottimo
+mese||ottobre
+ottopode||polpo
+ottuplicare||ottuplo
+ottuplice||ottuplo
+ovi||ovo
+oziare||ozioso
+ozio||ozioso
+oziosaggine||ozioso
+oziosamente||ozioso
+padova||padovano
+babbo||padre
+genitore||padre
+paganesimo||pagano
+pagare||pagatore
+pagina iniziale||portale
+pakistan||pakistano
+palafitta||palafitticolo
+palafittare||palafitticolo
+asse||palanca
+palanca||palanchino
+palanca||spalancare
+palau||palauano
+palestina||palestinese
+paletta||paletto
+pallina||pallino
+palmanova||palmarino
+acquitrino||palta
+brago||palta
+melma||palta
+padule||palude
+panama||panamense
+crema||panna
+panturchismo||panturchista
+papa||papalino
+oppio||papavero
+papua||papua nuova guinea
+nuova guinea||papuano
+papua nuova guinea||papuano
+paraguaiano||paraguay
+parallela||parallelo
+parallelamente||parallelo
+parallelepipedo||parallelo
+parallelinervio||parallelo
+parallelismo||parallelo
+parallelizzare||parallelo
+parallelo||parallelogramma
+paranoia||paranoide
+paraocchi||paraocchio
+paraplegia||paraplegico
+parenzano||parenzo
+pargoleggiare||pargoletto
+parlamentare||parlamentarismo
+parlamentare||parlamento
+parma||parmense
+parmense||parmigiano
+matricidio||parricidio
+parrocchia||parrocchiale
+barberia||parruccheria
+parrucca||parruccheria
+parruccaio||parruccheria
+parruccheria||parrucchiere
+parruccheria||parrucchino
+parruccheria||parruccone
+barbiere||parrucchiere
+in particolar modo||particolare
+in particolare||particolare
+particola||particolare
+particolare||particolareggiare
+particolare||particolareggiato
+particolare||particolarmente
+particolarismo||particolarista
+domenica delle palme||pasqua
+pasqua||quaresima
+pasqua||quartodecimanismo
+pasqua||quartodecimano
+pasqua||settimana santa
+condizionale passato||passato
+in passato||passato
+passatismo||passato
+passatista||passato
+passato||passato prossimo
+passato||passato remoto
+passato||trapassato
+passato prossimo||passato remoto
+passato remoto||trapassato prossimo
+passato remoto||trapassato remoto
+passera||passero
+passivare||passivo
+passivismo||passivo
+pastinaca||pastinaca comune
+pastinaca||trigone
+pasta||pasto
+pastorale||vincastro
+pata||patia
+patagone||patagonia
+pataria||patarino
+paternalismo||paternalista
+patia||patico
+patia||pato
+patogenesi||patogeno
+patrionimico||patronimico
+pausa||pause
+patire||paziente
+pazzia||pazzo
+agnello||pecorella
+pecorino romano||pecorino sardo
+neonatologia||pediatria
+peggio||peggiore
+peggioramento||peggiore
+peggiorare||peggiore
+peggiorativo||peggiore
+pelagianesimo||pelagiano
+pellaio||pelle
+peloponnesiaco||peloponneso
+pendolare||pendolarismo
+pendolare||pendolo
+penta||pentacolo
+penta||pentacordo
+penta||pentadattilo
+penta||pentaedro
+penta||pentagono
+penta||pentamero
+penta||pentametro
+penta||pentarchia
+penta||pentasillabo
+penta||pentodo
+penta||pentosio
+pentacubo||policubo
+pentamino||polimino
+pendente||penzolato
+per||pro
+gli||per conto degli
+per conto degli||per conto di
+per conto dei||per conto di
+per conto del||per conto di
+per conto dell||per conto di
+per conto della||per conto di
+per conto delle||per conto di
+per conto dello||per conto di
+gli||per mezzo degli
+per mezzo degli||per mezzo di
+per mezzo dei||per mezzo di
+per mezzo del||per mezzo di
+per mezzo dell||per mezzo di
+per mezzo della||per mezzo di
+per mezzo delle||per mezzo di
+per mezzo dello||per mezzo di
+gli||per opera degli
+per opera degli||per opera di
+per opera dei||per opera di
+per opera del||per opera di
+per opera dell||per opera di
+per opera della||per opera di
+per opera delle||per opera di
+per opera dello||per opera di
+perfezionatore||perfezionista
+martello pneumatico||perforatrice
+circumnavigazione||periplo
+permanente||permanentemente
+permanente||permanenza
+permanente||permanere
+peronismo||peronista
+perossi||perosso
+perpendicolare||perpendicolarmente
+perpendicolare||perpendicolo
+pesante||pesantemente
+pesante||pesantezza
+pesante||pesare
+pescara||pescare
+pescara||pescarese
+pessimismo||pessimista
+pessimista||pessimo
+per piacere||piacere
+piacere||piacevole
+piacere||piacimento
+pianerottolo||ripiano
+piana||piano
+pianificazione||piano
+pianista||piano
+piano||piano piano
+piano||pianola
+piantaggine||platano
+piattello||piatto
+piattezza||piatto
+piatto||piattoia
+piatto||piattoio
+piccare||piccarsi
+piccione||pigione
+pignoleggiare||pignolo
+pignoleria||pignolo
+pinacola||pinacolo
+piramo||tisbe
+fare strada||pista
+pista di atterraggio||pista di decollo
+pista di decollo||pista di rullaggio
+pistoia||pistoiese
+fucilata||pistolettata
+pistolettata||revolverata
+plastica||plastico
+pluralismo||pluralista
+footling||podalico
+polacco||polonia
+polemica||polemico
+polemica||polemista
+polemica||polemizzare
+opoli||poli
+poliarterite||poliartrite
+poligamia||poligamo
+monogenismo||poligenismo
+polinesia||polinesiano
+polipo||polpo
+polimorfismo||politipismo
+polare||polo
+pollo||polo
+bracciolo||poltrona
+poltrona||sedia
+poltrire||poltrone
+poltronaggine||poltrone
+pometino||pomezia
+ponte a mensola||trave
+pontefice||pontificale
+popolare||popolo
+poppante||poppare
+porca||porco
+pornografa||pornografo
+entrata principale||porta di dietro
+porta di dietro||porta di servizio
+porta di dietro||porta sul retro
+entrata principale||porta di servizio
+porta di servizio||porta sul retro
+fortuna||portafortuna
+portafortuna||portare
+porta pranzo||portapranzi
+portatile||portato
+porticese||portici
+porto||porto d armi
+porto||porto di mare
+portogallo||portoghese
+porto rico||portoricano
+possibile||possibilista
+possibilismo||possibilista
+postbruciatore||postcombustione
+postcomunismo||postcomunista
+postimpressionismo||postimpressionista
+potentino||potenza
+potenza||potenziale
+potenziale||potenzialmente
+potentato||potere
+potente||potere
+potenza||potere
+praga||praghese
+pragmatismo||pragmatista
+prassi||procedura
+prassi||regola
+pratese||prato
+precedente||precedentemente
+precedente||precedenza
+precedente||precedere
+precedente||senza precedenti
+precoce||precocemente
+preda||predatore
+predare||predatore
+preferenza||preferito
+preferire||preferito
+incinta||pregnante
+preliminare||preliminarmente
+prematuramente||prematuro
+premonizione||premunizione
+adirarsi||prendersela
+prendersela||preoccuparsi
+prendersela||risentirsi
+presbiopia||presbite
+presente||presenza
+preservare||preservativo
+capo di stato||presidente della repubblica
+presidenzialismo||presidenzialista
+pressi||presso
+prevaricare||prevaricatore
+previdenza sociale||previdenziale
+prendere||prigione
+preso||prigione
+prigione||prigioniero
+prigionia||prigioniero
+di prima||prima
+il prima possibile||prima
+prima||prima del tempo
+prima||prima di tutto
+prima||prima o poi
+prima||primadonna
+prima||primatista
+prima||primato
+prima||quanto prima
+primario||primo
+primitivismo||primitivista
+primo||secondo
+primogenito||primogenitura
+privare||privato
+pro||pro capite
+documento||probatorio
+procellaria||uccello delle tempeste
+prodotto||produttore
+produrre||produttore
+libero professionista||professionista
+professione||professionista
+professionista||professionistico
+profilassi||profilattico
+progressista||progresso
+protestante||protestantesimo
+protestante||protestantico
+provenza||provenzale
+prussia||prussiano
+pseud||pseudo
+pubblicare||pubblico
+pubblicista||pubblico
+pubblicizzare||pubblico
+pudico||pudore
+pulita||pulitura
+pulire||pulito
+pulito||pulitrice
+pulito||pulitura
+pulito||pulizia
+punto esclamativo||punto interrogativo
+punto esclarrogativo||punto interrogativo
+purgare||purgativo
+purificare||purificatore
+puritanesimo||puritano
+porpora||purpureo
+purtuttavia||tuttavia
+pozzuoli||puteolano
+cadaverina||putrescina
+puttana||puttanesca
+qatar||qatariota
+quaccherismo||quacchero
+a vela quadra||quadra
+navigare alla quadra||quadra
+quadrifora||trifora
+polinomio||quadrinomio
+alle calende greche||quando gli asini voleranno
+a quanto pare||quanto
+a quanto sembra||quanto
+in quanto||quanto
+in quanto a||quanto
+per quanto||quanto
+per quanto concerne||quanto
+per quanto riguarda||quanto
+quantizzare||quanto
+quanto||quanto a
+quanto||quantomeno
+quanto||quantunque
+gli||quanto agli
+quanto a||quanto agli
+quanto a||quanto ai
+quanto a||quanto al
+quanto a||quanto all
+quanto a||quanto alla
+quanto a||quanto alle
+quanto a||quanto allo
+quaranta||quarantacinque
+quaranta||quarantamila
+quaranta||quarantena
+quaranta||quarantenne
+quaranta||quarantennio
+quaranta||quarantesimo
+quaranta||quarantina
+quaranta||quarantino
+quaranta||quarantore
+quaranta||quarantotto
+quaranta||quaresima
+quaranta||quattro
+quarantacinque giri||settantotto giri
+quarantottata||quarantotto
+quarantottesco||quarantotto
+quarantotto||quarantottore
+quartarola||quartarolo
+dieci||quattordici
+quatro||quattordici
+quattordicenne||quattordici
+quadri||quattro
+quadrivio||quattro
+quattro||tetra
+quattro per quattro||quattroruote
+quello||questo
+quercia||quercino
+querelante||querelare
+querelomane||querelomania
+questo||sto
+quicentro||quincentro
+quindicennale||quindicenne
+quindicennale||quindicesimo
+cinque||quindici
+dieci||quindici
+quindicenne||quindici
+cinque||quinta
+quorum||referendum
+radicale||radicale libero
+radicale||radicaleggiare
+radicale||radicalismo
+radicale||radicalizzare
+radicale||radicalmente
+radiotecnica||radiotecnico
+radiotrasmettere||radiotrasmittente
+raggrinzare||raggrinzire
+raggrinzarsi||raggrinzirsi
+ragusano||raguseo
+ragusano||ragusino
+capo||rais
+duce||rais
+rameico||rameoso
+rasentare||rasente
+rasare||raso
+raso||rasoio
+rastafarianesimo||rastafariano
+ravenna||ravennate
+razzismo||razzista
+reatino||rieti
+reazionario||reazionarismo
+reazionario||reazione
+recettore||recezione
+recettore||ricetto
+recettore||ricevere
+recidiva||recidivo
+recidivante||recidivo
+recidivare||recidivo
+reggiano||reggio emilia
+reggino||reggio calabria
+regicida||regicidio
+regionalismo||regionalista
+comune||regione
+regale||regno
+reggere||regno
+regio||regno
+regnare||regno
+regnicolo||regno
+gran bretagna||regno unito
+irlanda del nord||regno unito
+regno unito||scozia
+antireligioso||religioso
+areligioso||religioso
+leader religioso||religioso
+mantide religiosa||religioso
+matrimonio religioso||religioso
+multireligioso||religioso
+religione||religioso
+religiosamente||religioso
+remissione||rimessione
+remo||romolo
+lugansk||repubblica popolare di lugansk
+residente||residenza
+responsabile||responsabilizzare
+responsabile||responsabilmente
+restante||tempo restante
+rho||rhodense
+rialzista||ribassista
+ribellare||ribelle
+ribellarsi||ribelle
+ribelle||ribellione
+ribelle||ribellismo
+ribes nero||ribes rosso
+ricapitolare||ricapitolazione
+riccione||riccionese
+ricevimento||ricevuta
+ricevuta||ricevuto
+ridare||ridere
+ridere||ridicolo
+ridicolaggine||ridicolo
+ridicolezza||ridicolo
+ridicolizzare||ridicolo
+ridicolmente||ridicolo
+ridare||ridire
+ridere||ridire
+riempire||riempitivo
+riflessatura||riflesso
+riformagione||riformazione
+riformare||riformista
+riluttante||riluttanza
+remissioni||rimessioni
+rinnovare||rinnovatore
+riparare||riparatore
+risolutore||risolvere
+ritorcere||ritorta
+rito||rituale
+rituale||ritualismo
+rituale||ritualizzare
+rituale||ritualmente
+riza||rizo
+alpinista||rocciatore
+rodigino||rovigo
+rene||rognone
+rom||romani
+romani||romano
+roma||romanzo
+romantico||romanzo
+romanza||romanzo
+romanzaccio||romanzo
+romanzare||romanzo
+romanzesco||romanzo
+romanzetto||romanzo
+romanziere||romanzo
+romanzo||romanzone
+rondine||rondone
+rosso||rubro
+rosso||rufo
+rotare||rotatore
+rovignese||rovigno
+rozzezza||rudezza
+riza||rriza
+ruanda||ruandese
+romania||rumeno
+ruralismo||ruralista
+russia||rutenio
+russia||ruteno
+russia||russo
+russificare||russo
+russismo||russo
+russo||russofilo
+russo||russofobia
+russo||russofono
+russo||sovietico
+sacile||sacilese
+masochismo||sadomasochista
+sadismo||sadomasochista
+sadomasochismo||sadomasochista
+salariato||salario
+salernitano||salerno
+punti salienti||saliente
+salone||saloon
+faringeo||salpingofaringeo
+el salvador||salvadoregno
+salvare||salvo
+sammarinese||san marino
+samoa||samoano
+san||sant
+sansimonismo||sansimonista
+sant agata de goti||saticula
+sant agata de goti||saticulano
+beato||santo
+sacro||santo
+sarcofaga||sarcofago
+sardina||sardo
+sarzana||sarzanese
+sassarese||sassari
+anglosassone||sassone
+sabaudo||savoiardo
+savoia||savoiardo
+savona||savonese
+sbronza||sbronzo
+sbronzarsi||sbronzo
+scafatese||scafati
+scaligero||verona
+scamonea||vilucchio
+scandiccese||scandicci
+scandire||scannare
+scandire||scannerizare
+scapestrata||scapestrataggine
+scapola||scapolo
+scarabattola||scarabattolo
+blatta||scarabeo
+scarabeo||scarafaggio
+perla||scaramazza
+scarlattina||scarlatto
+scartamento allargato||scartamento normale
+scartamento allargato||scartamento ridotto
+scartamento normale||scartamento ridotto
+a scartamento ridotto||scartamento ridotto
+scatola||scatolo
+scelleratezza||scellerato
+scetticismo||scettico
+schizoide||schizoidia
+sciismo||sunnismo
+scimunitaggine||scimunito
+scissionismo||scissionista
+scoglia||spoglia
+battistrada||scolpitura
+scoperta||scoperto
+scopia||scopio
+scopia||scopie
+scostumatamente||scostumato
+scostumatezza||scostumato
+creanza||screanzato
+screanzatamente||screanzato
+criterio||scriteriato
+scriteriatamente||scriteriato
+scritto||scrittoio
+scritto||scrittore
+scritto||scrittura
+scusa||scusate
+scusa||scusi
+sdrucciolo||tonico
+secca||secco
+seccaggine||secco
+seccamente||secco
+seccare||secco
+secchezza||secco
+secco||seccume
+seco||teco
+seco||vosco
+contorno||secondo piatto
+secretivo||secreto
+secreto||secretore
+secreto||secretorio
+secreto||secrezione
+dieci||sedici
+sedicenne||sedici
+sedici||sei
+sedizione||sedizioso
+sediziosamente||sedizioso
+segnalare||segnalatore
+segnalatore||segnalatore di passaggio
+secreto||segreto
+segretamente||segreto
+segretario||segreto
+segreteria||segreto
+segretezza||segreto
+selezionare||selezionatore
+semiaperto||semichiuso
+antisemita||semita
+semplificare||semplificatore
+mostarda||senape
+deputato||senatore
+senegal||senegalese
+senese||siena
+con il senno del poi||senno di poi
+retrospettiva||senno di poi
+seno||xeno
+senso||sensorio
+sentimentale||sentimentalismo
+sentimentale||sentimentalmente
+sentimentale||sentimento
+senz||senza
+separatismo||separatista
+separatemente||separato
+separatismo||separato
+separato||separazione
+imbuto separatore||separatore
+separare||separatore
+serbo||serbofono
+rasserenare||sereno
+serenamente||sereno
+serenare||sereno
+serenissima||sereno
+serico||seta
+ofide||serpente
+serpente||serpentino
+sesamoidale||sesamoide
+sesamoide||sesamoidite
+sei||sessanta
+sessanta||sessantamila
+sessanta||sessantenario
+sessanta||sessantenne
+sessanta||sessantennio
+sessanta||sessantina
+sessanta||sessantotto
+sessismo||sessista
+sessuomane||sessuomania
+cannaregio||sestiere
+castello||sestiere
+dorsoduro||sestiere
+san marco||sestiere
+san polo||sestiere
+santa croce||sestiere
+settanta||settantamila
+settanta||settantenario
+settanta||settantennale
+settanta||settantenne
+settanta||settantennio
+settanta||settantesimo
+settanta||settantina
+settanta||sette
+sette||sette arti
+sette||sette e mezzo
+sette||sette mari
+sette||settecentesco
+sette||settecento
+sette||settembre
+sette||settemila
+sette||settenario
+sette||settennale
+sette||settennato
+sette||settenne
+sette||settennio
+quadrivio||sette arti
+sette arti||trivio
+brontolo||sette nani
+cucciolo||sette nani
+dotto||sette nani
+eolo||sette nani
+gongolo||sette nani
+mammolo||sette nani
+pisolo||sette nani
+accidia||sette peccati capitali
+avarizia||sette peccati capitali
+gola||sette peccati capitali
+ira||sette peccati capitali
+lussuria||sette peccati capitali
+peccato||sette peccati capitali
+sette peccati capitali||superbia
+settebello||setterosa
+mese||settembre
+settentrionale||settentrionalismo
+settentrionale||settentrione
+annuale||settimanale
+secare||sezione
+sezionamento||sezione
+sezionare||sezione
+sfascio||sfascista
+sfascismo||sfascista
+sfera||sfero
+sferza||sferzante
+sferza||sferzare
+sfiorare||sfiorire
+flou||sfocatura
+sfruttare||sfruttatore
+sgocciolare||sgocciolio
+siberia||siberiano
+sibilia||sibilla
 signora||signore
 signora||signorina
+signor||signore
+silenziamento||silenziosamente
 silo||xilo
+simonia||simoniaco
+simpamina||simpatico
+simpatia||simpaticone
+simpatico||simpaticone
+singapore||singaporiano
+singolare||singolo
+sinistra||sinistro
+sinistrare||sinistro
+sinistrato||sinistro
+sinistro||sinistrogiro
+sinistro||sinistroide
+sinistro||sinistrorso
+sinovia||sinoviale
+sinoviale||sinovite
+autoradio||sintolettore
+sione||zione
+sione||sioni
+siracusa||siracusana
+siracusa||siracusano
+sismico||sismografico
+slavina||valanga
+slavismo||slavo
+slavista||slavo
+slavistica||slavo
+slavizzare||slavo
+slavo||slavofilo
+slavo||slavofobia
+slavo||slavofono
+slovacchia||slovacco
+slovenia||sloveno
+smaltare||smaltire
+sobborgo||suburbio
+sociale||socievole
+gualchiera||sodare
+soffitta||soffitto
+soggettista||soggetto
+soggettivo||soggetto
+soggetto||soggezione
+solfara||solfatara
+sol||solfeggio
+solfonato||solfonico
+solipsismo||solipsista
+sollevare||sollevatore
+sollevare||sollevatrice
+solo parole e niente fatti||tutto chiacchere
+solo parole e niente fatti||tutto fumo e niente arrosto
+soma||somato
+soma||somia
+somato||somia
+sopr||sopra
+sopravento||sopravvento
+sorbire||sorbirsi
+sorridere||sorriso
+sostantivale||sostantivo
+sostantivamente||sostantivo
+sostantivare||sostantivo
+sostantivo||sostanza
+sostituito||sostituto
+sotterra||sotterraneo
+sotterranea||sotterraneo
+sotterraneo||sotterrare
+sotterraneo||sotto
+rete||sottorete
+sottosviluppato||sottosviluppo
+soverchiare||soverchiatore
+soverchiatore||soverchieria
+soviet||sovietico
+sovietico||sovietizzare
+sovietico||sovietologia
+sovietico||sovietologo
+sovietico||unione sovietica
+peso||sovrappeso
+sovvertire||sovvertitore
+spagheto||spaghetto
+spagna||spagnolo
+spagnola||spagnolo
+spagnoleggiare||spagnolo
+spagnolesco||spagnolo
+spagnoletta||spagnolo
+spagnolismo||spagnolo
+sparare||sparere
+sparere||sparire
+spatola||spatolato
+doppiaggio||speakeraggio
+specolazione||speculazione
+pericolo||spericolato
+spericolatamente||spericolato
+sperma||spermicida
+spezia||speziale
+inzaccherare||spillaccherare
+spilorceria||spilorcio
+frizione||spingidisco
+spiritualismo||spiritualista
+milza||splenectomia
+milza||splenomegalia
+sport||sportivo
+sportivamente||sportivo
+moglie||sposa
+frizzante||spumante
+squadriglia||squadrone
+ceylon||srilankese
+sri lanka||srilankese
+sta||stai
+sta||stanno
+sta||state
+sta||stiamo
+sta||sto
+in pianta stabile||stabile
+stabile||stabilire
+stabile||stabilmente
+stai||stanno
+stai||state
+stai||stiamo
+stai||sto
+stalla||stallatico
+standard||standardizzare
+standard||standardizzazione
+stanno||state
+stanno||stiamo
+stanno||sto
+stare a pancia all aria||stare in panciolle
+statalismo||statalista
+stati uniti d america||statunitense
+mazza ferrata||stella del mattino
+stella del mattino||stella della sera
+stella del mattino||venus
+stella||stellare
+steso||stesso
+rigo||stico
+stico||versetto
+stico||verso
+stilare||stillare
+faringeo||stilofaringeo
+stiamo||sto
+stocasticamente||stocastico
+scordato||stonato
+destoricizzare||storia
+istoriare||storia
+preistoria||storia
+storia||storicamente
+storia||storicismo
+storia||storicizzare
+storia||storico
+storia||storiella
+storia||storiografia
+ricco||stra
+stra||straricco
+strabico||strabismo
+studio||studioso
+studiosamente||studioso
+stufa||stufato
+appaltatore||subappaltatore
+subappaltare||subappaltatore
+subappaltatore||subappalto
+subcoltura||subcultura
+subtotale||totale
+sud||sudafricano
+sud||sudamericano
+sud||sudest
+sud||sudeuropeo
+sud||sudista
+sud||sudoccidentale
+sud||sudorientale
+sud||sudovest
+sudafrica||sudafricano
+sudan||sudanese
+sudditanza||suddito
+sud tirolo||sudtirolese
+sudvietnamita||vietnamita
+a sufficienza||sufficienza
+autosufficienza||sufficienza
+sufficiente||sufficienza
+sufficienza||supponenza
+sufismo||sufita
+loro||suo
+suo||tuo
+suo||vostro
+superparticella||supersimmetria
+superpesante||transuranico
+superpotenza||superpotere
+superstizione||superstiziosa
+superstizione||superstizioso
+superstiziosamente||superstizioso
+supplementare||supplemento
+congelare||surgelare
+suriname||surinamese
+survoltare||survoltato
+svedese||svezia
+svenare||svenire
+sventataggine||sventato
+sventatamente||sventato
+sventatezza||sventato
+svizzera||svizzero
+svolgere||svolgimento
+tacchete||tacchettare
+reticere||tacere
+tacere||tacitare
+tacere||tacito
+tacere||taciturno
+tagikistan||tagiko
+taglia||taglio
+tailandese||tailandia
+taiwan||taiwanese
+talaltro||taluna
+talaltro||talvolta
+abito talare||talare
+goombah||tamarro
+guappo||tamarro
+guido||tamarro
+tamarro||truzzo
+tanzania||tanzaniano
+taormina||taorminese
+tapinamente||tapino
+tardo||tardogotico
+tardo||tardoimperiale
+tardo||tardomedievale
+tardo||tardorinascimentale
+tardo||tardoromano
+tarlatura||tarlo
+tarvisiano||tarvisio
+imbalsamazione||tassidermia
+tasso||tasso barbasso
+chieti||teatino
+tecnica||tecnico
+tecnicamente||tecnico
+tecnicismo||tecnico
+tecnicistico||tecnico
+tecnicizzare||tecnico
+tecnico||tecno
+tecnico||tecnologia
+teco||vosco
+fiaccola||teda
+teda||tedoforo
+germania||tedesco
+padella||tegame
+telefonia||telefonico
+telefonia||telefonino
+telefonia||telefono
+tempia||tempio
+tempo restante||tempo trascorso
+teoria||teorico
+teoricamente||teorico
+teramano||teramo
+termia||termico
+fruttidoriano||termidoriano
+termofilia||termofilo
+ternano||terni
+terracina||terracinese
+campo||terreno
+suolo||terreno
+terreno||terrestre
+terrorismo||terrorista
+terrorista||terroristico
+terzina||terzino
+testardaggine||testardo
+testardamente||testardo
+tet||teta
+tetra||tetracordo
+tetra||tetrade
+tetra||tetraedro
+tetra||tetragono
+tetra||tetrapode
+tetra||tetrarca
+tetra||tetrastico
+polimono||tetramino
+tevere||tiberino
+tevere||tiberio
+texano||texas
+ti amo||ti voglio bene
+ti amo||ti voglio tanto bene
+ti voglio bene||ti voglio tanto bene
+tibet||tibetano
+timor est||timorense
+tina||tino
+tinta unica||tinta unita
 tipia||tipo
+tirchiaggine||tirchio
+tirchieria||tirchio
+titanato||titanio
+titanico||titanio
+titanio||titano
+togo||togolese
+toia||toio
+maltolto||tolto
+tomismo||tomista
+tomia||tomo
+tonga||tongano
 tonia||tono
+mattanza||tonnara
+torace||toraco
+sore||tore
+tore||tori
+torinese||torino
+ritornare||tornare
+tornare||tornire
+torpedine||torpedo
+torcere||torto
+tossicodipendente||tossicodipendenza
+tra||tra poco
+trachea||tracheo
+tracolla||tracollo
+traduttore||traduttrice
+tragedia||tragico
+tragicamente||tragico
+tragico||tragicomico
+tragico||tragicommedia
+scalo||transito
+sosta||transito
+transitabile||transito
+transitare||transito
+transitivo||transito
+transito||transitorio
+trapanese||trapani
+nell||trapasso
+trapezio||trapezoide
+bancogiro||trasferimento bancario
+bonifico||trasferimento bancario
+giroconto||trasferimento bancario
+trasmettere||trasmittente
+nastro trasportatore||trasportatore
+trasportare||trasportatore
+tratta||tratto
+traversina||traversino
+tredicesimo||tredici
+dieci||tredici
+tre||tredici
+tremolo||tremulo
+trenta||trentacanna
+trenta||trentamila
+trenta||trentavecchia
+trenta||trentennale
+trenta||trentenne
+trenta||trentennio
+trenta||trentesimo
+trenta||trentina
+tre||tri
+tore||trice
+biforcuto||triforcuto
+triglia||triglia di fango
+triglia||triglia di scoglio
+tripoli||tripolino
+tripolitania||tripolitano
+tritato||tritato di carne
+tritato||tritato di carote
+tritato||tritato di cipolle
+tropia||tropismo
+tropia||tropo
+tropia||tropie
+trovata||trovato
+trovatore||troviero
+truciolare||truciolo
+tua||tue
+tua||tuo
+tua||tuoi
+tuffo||tufo
+tunisia||tunisino
+loro||tuo
+tuo||vostro
+tura||zione
+turismo||turistico
+turista||turistico
+turkmenistan||turkmeno
+tuscanese||tuscania
+ogni||tutto
+ti voglio bene||tvb
+tvb||tvtb
+ucchio||uccio
+udine||udinese
+uganda||ugandese
+egualitario||uguale
+egualizzare||uguale
+uguaglianza||uguale
+uguagliare||uguale
+uguale||ugualmente
+oh oh||uhu
+uh uh||uhu
+ulto||ultore
+centenario||ultracentenario
+conservatore||ultraconservatore
+ultranazionalismo||ultranazionalista
+umaghese||umago
+diritti umani||umano
+disumano||umano
+inumano||umano
+metaumano||umano
+sovrumano||umano
+umanamente||umano
+umanazione||umano
+umanesimo||umano
+umanista||umano
+umanitario||umano
+umanizzare||umano
+umano||uomo
+umbria||umbro
+ume||umi
+undicenne||undici
+unica||unico
+unicamente||unico
+unico||uno
+unisillabico||unisillabo
+ide||uro
+uruguaiano||uruguay
+ussoricida||ussoricidio
+ustica||usticese
+ere||ute
+ere||uti
+uxoricida||uxoricidio
+uzbeco||uzbekistan
+vagamente||vago
+vagare||vago
+vaghezza||vago
+levati||vai a quel paese
+sparisci||vai a quel paese
+vai||vai a quel paese
+vaio||vaiolato
+vaio||vaiolatura
+valdese||valdismo
+valencia||valenciano
+geografia||valle
+vallarolo||valle san giovanni
+valle||valligiano
+vantaggiare||vantaggio
+vantaggio||vantaggioso
+vantaggio||vanto
+varese||varesino
+variabile||variare
+anziano||vecchio
+vedova||vedova bianca
+vedova||vedova nera
+vedova||vedova nobile
+vedova||vedovanza
+vedova||vedovile
+vedova||vedovina
+vedovanza||vedovo
+vedovile||vedovo
+vegetabile||vegetare
+venagione||venatorio
+vendemmia||vendemmiatore
+affittasi||vendesi
+venezuela||venezuelano
+ventaglia||ventaglio
+ventennale||venti
+ventenne||venti
+ventennio||venti
+venticinque||venticinquennale
+venticinque||venticinquenne
+venticinque||venticinquennio
+venticinque||venticinquina
+ventidue||ventiduenne
+ventimiglia||ventimigliese
+ventinove||ventinovennale
+ventinove||ventinovenne
+a ventiquattro carati||ventiquattro
+ventiquattrenne||ventiquattro
+ventiquattro||ventiquattrore
+ventisei||ventiseienne
+ventisettana||ventisette
+ventisette||ventisettenne
+ventottenne||ventotto
+fosbury||ventralista
+ventriloquio||ventriloquo
+ventunenne||ventuno
+venere||venusiano
+vero||verro
+verona||veronese
+argano||verricello
+bozzello||verricello
+salpareti||verricello
+lambretta||vespa
+vesta||vestale
+vetturina||vetturino
+andirivieni||viavai
+vicentino||vicenza
+da vicino||vicino
+vicinale||vicino
+vicinanza||vicino
+vicinato||vicino
+viciniore||vicino
+telecamera||videocamera
+minitel||videotel
+vienna||viennese
+vietnam||vietnamita
+vigevanese||vigevano
+vigilanza||vigile
+vigilare||vigile
+vigile||vigile del fuoco
+viglia||vigliaccio
+villa||villano
+viola||violista
+vipera||viperino
+virgolettato||virgolette
+vedere||visibile
+visibile||visibilmente
+visita||visitandina
+evviva||viva
+vivente||viventi
+vivisettore||vivisezione
+vezzoso||vizioso
+vizio||vizioso
+voghera||vogherese
+voglia||voglioso
+volare||volere
+volare||volatore
+volenterosamente||volenteroso
+volontariamente||volontario
+volontariato||volontario
+volontario||volontarismo
+fungo||volva
+vora||voro
+loro||vostro
+eleggere||votare
+nominare||votare
+wahhabismo||wahhabita
+yemen||yemenita
+zambia||zambiano
+zampina||zampino
+commedia dell arte||zanni
+zimbabwe||zimbabwiano
+zione||zioni
+zoccola||zoccolo
+zoide||zoite
+zolfara||zolfatara
+solfara||zolfatara
+zoofilia||zoofilo
+zoofobia||zoofobo
+zoroastriano||zoroastrismo
+automobile||viaggiare
+calcolare||computer
+piacere||sesso
+riproduzione||sesso
