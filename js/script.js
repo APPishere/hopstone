@@ -23,7 +23,17 @@ const hintBtn = document.getElementById("hint-btn");
 const hintBox = document.getElementById("hint-box");
 const recapModal = document.getElementById("recap-modal");
 const recapGrid = document.getElementById("recap-grid");
+const recapShare = document.getElementById("recap-share");
 const recapClose = document.getElementById("recap-close");
+const shareModal = document.getElementById("share-modal");
+const shareClose = document.getElementById("share-close");
+const sharePreview = document.getElementById("share-preview");
+const shareStatus = document.getElementById("share-status");
+const shareCopyBtn = document.getElementById("share-copy-btn");
+const shareNativeBtn = document.getElementById("share-native-btn");
+const shareImageBtn = document.getElementById("share-image-btn");
+const shareDownloadBtn = document.getElementById("share-download-btn");
+const skipBtn = document.getElementById("skip-btn");
 const startMenu = document.getElementById("start-menu");
 const startProgress = document.getElementById("start-progress");
 const startStreak = document.getElementById("start-streak");
@@ -64,6 +74,9 @@ const recapMenu = document.getElementById("recap-menu");
 const confirmQuitModal = document.getElementById("confirm-quit-modal");
 const confirmQuitYesBtn = document.getElementById("confirm-quit-yes-btn");
 const confirmQuitNoBtn = document.getElementById("confirm-quit-no-btn");
+const confirmSkipModal = document.getElementById("confirm-skip-modal");
+const confirmSkipYesBtn = document.getElementById("confirm-skip-yes-btn");
+const confirmSkipNoBtn = document.getElementById("confirm-skip-no-btn");
 const tutorialPromptModal = document.getElementById("tutorial-prompt-modal");
 const tutorialYesBtn = document.getElementById("tutorial-yes-btn");
 const tutorialNoBtn = document.getElementById("tutorial-no-btn");
@@ -72,6 +85,9 @@ const tutorialSpotlight = document.getElementById("tutorial-spotlight");
 const tutorialCard = document.getElementById("tutorial-card");
 const tutorialText = document.getElementById("tutorial-text");
 const tutorialHint = document.getElementById("tutorial-hint");
+
+const startMenuMusic = new Audio("assets/hopstonestartmusic.mp3");
+startMenuMusic.loop = true;
 
 function loadImg(src) {
   const img = new Image();
@@ -174,6 +190,38 @@ const CHARACTERS = [
     accent: "#ffd166",
     idle: loadImg("assets/sherlocksmokes.png"),
     jump: loadImg("assets/detectivejumpsprite.png"),
+  },
+  {
+    name: "Martial Artist",
+    rarity: "Common",
+    rarityClass: "rarity-common",
+    odds: 70,
+    color: "#2b7bb9",
+    accent: "#8ecae6",
+    idle: loadImg("assets/martialarts.png"),
+    jump: loadImg("assets/martialartsjump.png"),
+  },
+  {
+    name: "Mechanic",
+    rarity: "Rare",
+    rarityClass: "rarity-rare",
+    odds: 20,
+    color: "#7e22ce",
+    accent: "#c084fc",
+    idle: loadImg("assets/mechanic.png"),
+    jump: loadImg("assets/mechanicjumpsprite.png"),
+    win: loadImg("assets/mechanicwin.png"),
+  },
+  {
+    name: "Jill Croft",
+    rarity: "Epic",
+    rarityClass: "rarity-epic",
+    odds: 10,
+    color: "#ea580c",
+    accent: "#ffd166",
+    idle: loadImg("assets/jillcroft.png"),
+    jump: loadImg("assets/jillcroftjump.png"),
+    win: loadImg("assets/jillcroftwin.png"),
   },
 ];
 const startIslandImg = loadImg("assets/startingisland.png");
@@ -757,6 +805,7 @@ function aphleionDecode(str) {
       parsed.unlocked.push(false);
     }
     parsed.unlocked[0] = true;
+    if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
     return parsed;
   } catch {
     return null;
@@ -775,7 +824,29 @@ function createDefaultSave(dayIndex) {
     unlocked: CHARACTERS.map((_, i) => i === 0),
     endlessMod: "en",
     tutorialDone: false,
+    jackpots: [],
   };
+}
+
+function makeJackpotKey(a, b) {
+  const wa = a.trim().toLowerCase();
+  const wb = b.trim().toLowerCase();
+  return wa < wb ? `${wa}||${wb}` : `${wb}||${wa}`;
+}
+
+function hasClaimedJackpot(a, b) {
+  return Array.isArray(saveData.jackpots) && saveData.jackpots.includes(makeJackpotKey(a, b));
+}
+
+function claimJackpot(a, b) {
+  if (!Array.isArray(saveData.jackpots)) saveData.jackpots = [];
+  const key = makeJackpotKey(a, b);
+  if (!saveData.jackpots.includes(key)) {
+    saveData.jackpots.push(key);
+  }
+  saveData.coins += 5;
+  persistSaveData();
+  updateStartMenuUI();
 }
 
 function persistSaveData() {
@@ -822,6 +893,7 @@ function loadSaveData(today) {
       unlocked: Array.isArray(decoded.unlocked) ? decoded.unlocked : CHARACTERS.map((_, i) => i === 0),
       endlessMod: typeof decoded.endlessMod === "string" ? decoded.endlessMod : "en",
       tutorialDone: Boolean(decoded.tutorialDone),
+      jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
     };
     try {
       localStorage.setItem(SAVE_KEY, aphleionEncode(rolled));
@@ -1105,6 +1177,7 @@ hintWrap.addEventListener("pointerleave", (e) => {
 });
 hintBtn.addEventListener("click", (e) => {
   e.stopPropagation();
+  resetAfk();
   hintWrap.classList.toggle("click-open");
 });
 document.addEventListener("click", (e) => {
@@ -1295,7 +1368,7 @@ async function checkApisSequential(fromWord, toWord, lang, deadline) {
   ]);
   if (matchesWiki(fromWiki, toWord) || matchesWiki(toWiki, fromWord)) {
     console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia!`);
-    return true;
+    return "jackpot";
   }
 
   if (Date.now() >= deadline) return "unverified";
@@ -1329,7 +1402,14 @@ async function isLinked(fromWord, toWord) {
     const lang = gameMode === "endless" && endlessMod !== "random"
       ? endlessMod
       : (daily.endLang || "en");
-    return await checkApisSequential(fromWord, toWord, lang, Date.now() + 5000);
+    const apiRes = await checkApisSequential(fromWord, toWord, lang, Date.now() + 5000);
+    if (apiRes === "jackpot") {
+      if (gameMode !== "daily" || hasClaimedJackpot(fromWord, toWord)) {
+        return true;
+      }
+      return "jackpot";
+    }
+    return apiRes;
   }
 
   return false;
@@ -1363,7 +1443,7 @@ let checkingWord = false;
 let checkingLabel = "waiting on ai...";
 
 const rocks = [
-  { x: FIRST_ROCK_X, y: 45, targetY: ROCK_TARGET_Y, img: pickRandomRock(), word: "" },
+  { x: FIRST_ROCK_X, y: 45, targetY: ROCK_TARGET_Y, img: pickRandomRock(), word: "", gold: false },
 ];
 let currentRockIndex = -1;
 const usedWords = new Set([daily.start]);
@@ -1384,6 +1464,7 @@ const jeff = {
 
 let hops = 0;
 let elapsedSeconds = 0;
+let playerRoute = [daily.start];
 let penaltyFlashTimer = 0;
 let noticeText = "";
 let noticeColor = "#ff8080";
@@ -1403,6 +1484,16 @@ let menuBtnRect = null;
 let endlessWinModRect = null;
 let wonUnderParThisRun = false;
 let dailyPayoutThisRun = 0;
+let afkSeconds = 0;
+let jackpotPending = false;
+let jackpotActive = false;
+let jackpotTimer = 0;
+const JACKPOT_DURATION = 3.8;
+let jackpotSavedZoom = 1;
+let jackpotSavedCamX = 0;
+let jackpotSavedCamY = -45;
+let jackpotLandNotice = false;
+let goalJackpot = false;
 
 const introTotalW = endIslandX + ISLAND_W;
 let zoom = canvas.width / introTotalW;
@@ -1478,7 +1569,7 @@ function applyCamera() {
 }
 
 
-function drawWordTag(word, centerX, topY) {
+function drawWordTag(word, centerX, topY, isGold = false) {
   if (!word) return;
   ctx.save();
   ctx.translate(centerX, topY);
@@ -1496,15 +1587,15 @@ function drawWordTag(word, centerX, topY) {
   const x = -boxW / 2;
   const y = -boxH;
 
-  ctx.fillStyle = "rgba(20, 36, 51, 0.9)";
-  ctx.strokeStyle = "#090d12";
+  ctx.fillStyle = isGold ? "rgba(42, 30, 6, 0.95)" : "rgba(20, 36, 51, 0.9)";
+  ctx.strokeStyle = isGold ? "#ffd166" : "#090d12";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.roundRect(x, y, boxW, boxH, 6);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#f4f8fb";
+  ctx.fillStyle = isGold ? "#ffd166" : "#f4f8fb";
   ctx.fillText(word, 0, y + boxH / 2 + 1);
   ctx.restore();
 }
@@ -1524,6 +1615,7 @@ function spawnNextRock() {
     targetY: ROCK_TARGET_Y,
     img: pickRandomRock(),
     word: "",
+    gold: false,
   });
 }
 
@@ -1542,8 +1634,72 @@ function showNotice(msg, color = "#ff8080") {
   noticeTimer = 2.2;
 }
 
+function shouldPlayStartMusic() {
+  return (
+    !document.hidden &&
+    state === "menu" &&
+    !startMenu.classList.contains("hidden") &&
+    tutorialPromptModal.classList.contains("hidden") &&
+    !anyModalOpen()
+  );
+}
+
+function syncStartMusic() {
+  try {
+    if (shouldPlayStartMusic()) {
+      if (startMenuMusic.paused) {
+        startMenuMusic.play().catch(() => {});
+      }
+    } else {
+      if (!startMenuMusic.paused) {
+        startMenuMusic.pause();
+      }
+      if (state !== "menu") {
+        startMenuMusic.currentTime = 0;
+      }
+    }
+  } catch {}
+}
+
+function stopAllMusic() {
+  try {
+    startMenuMusic.pause();
+    const media = document.querySelectorAll("audio, video");
+    for (const el of media) {
+      if (typeof el.pause === "function") el.pause();
+    }
+    if (window.bgMusic && typeof window.bgMusic.pause === "function") {
+      window.bgMusic.pause();
+    }
+    if (window.musicAudio && typeof window.musicAudio.pause === "function") {
+      window.musicAudio.pause();
+    }
+  } catch {}
+}
+
+function updateSkipBtn() {
+  if (!skipBtn) return;
+  const show =
+    state === "playing" &&
+    gameMode !== "tutorial" &&
+    !tutorialActive &&
+    !checkingWord &&
+    !jeff.jumping &&
+    !jackpotActive &&
+    !anyModalOpen() &&
+    saveData.coins >= 5 &&
+    afkSeconds >= 10;
+  skipBtn.classList.toggle("hidden", !show);
+}
+
+function resetAfk() {
+  afkSeconds = 0;
+  updateSkipBtn();
+}
+
 async function submitWord() {
-  if (state !== "playing" || jeff.jumping || checkingWord) return;
+  if (state !== "playing" || jeff.jumping || checkingWord || jackpotActive) return;
+  resetAfk();
   const word = input.value.trim().toLowerCase();
   if (!word) return;
 
@@ -1648,11 +1804,15 @@ async function submitWord() {
     return;
   }
 
-  if (profaneRoast) {
+  const isJackpot = ok === "jackpot";
+  if (isJackpot) {
+    claimJackpot(currentWord, word);
+  } else if (profaneRoast) {
     showNotice(profaneRoast, "#ffd166");
   }
 
   usedWords.add(word);
+  playerRoute.push(word);
   currentWord = word;
   hops++;
   camPanOffset = 0;
@@ -1665,6 +1825,11 @@ async function submitWord() {
     (gameMode === "endless" && normalizeForHub(word) === normalizeForHub(daily.end));
 
   if (reachedGoal) {
+    goalJackpot = isJackpot;
+    jackpotPending = isJackpot;
+    jackpotActive = false;
+    jackpotTimer = 0;
+    jackpotLandNotice = false;
     const lastRock = rocks[currentRockIndex];
     endIslandX = lastRock.x + ROCK_SPACING;
     rocks.pop();
@@ -1714,14 +1879,22 @@ async function submitWord() {
           hops,
           time: Number(elapsedSeconds.toFixed(1)),
           underPar: keepUnderPar,
+          playerRoute: [...playerRoute],
         };
       } else if (prev) {
         prev.start = daily.start;
         prev.end = daily.end;
         prev.underPar = keepUnderPar;
+        if (!Array.isArray(prev.playerRoute) || prev.playerRoute.length === 0) {
+          prev.playerRoute = [...playerRoute];
+        }
       }
       const today = getDayIndex();
-      if (saveData.results.every(Boolean) && saveData.lastCompletedDay !== today) {
+      if (
+        saveData.results.every(Boolean) &&
+        !saveData.results.some((r) => r && r.skipped) &&
+        saveData.lastCompletedDay !== today
+      ) {
         saveData.streak = saveData.lastCompletedDay === today - 1 ? saveData.streak + 1 : 1;
         saveData.lastCompletedDay = today;
         const underParBonus = saveData.results.filter((r) => r && r.underPar).length * 2;
@@ -1742,8 +1915,13 @@ async function submitWord() {
   }
 
   rocks[currentRockIndex].word = word;
+  rocks[currentRockIndex].gold = isJackpot;
   currentRockIndex++;
   const landedRock = rocks[currentRockIndex];
+  jackpotPending = isJackpot;
+  jackpotActive = false;
+  jackpotTimer = 0;
+  jackpotLandNotice = isJackpot;
   startJumpTo(landedRock.x + 24, landedRock.targetY - 84);
 
   spawnNextRock();
@@ -1976,6 +2154,54 @@ function spawnCashBill(x, y, charSize) {
   });
 }
 
+function spawnWrenchSpark(x, y, charSize) {
+  const colors = ["#fef08a", "#fde047", "#facc15", "#fb923c", "#ffffff"];
+  const baseSize = Math.max(4, Math.round(charSize * 0.025));
+  const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+  const speed = 70 + Math.random() * 125;
+  winBgParticles.push({
+    x: x + (Math.random() - 0.5) * charSize * 0.1,
+    y: y + (Math.random() - 0.5) * charSize * 0.06,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed - 20,
+    drag: 0.96,
+    gravity: 220,
+    size: baseSize + Math.floor(Math.random() * 3),
+    grow: -2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    life: 0.35 + Math.random() * 0.35,
+    maxLife: 0.7,
+  });
+}
+
+function getJillCroftPullY(t, charCy, charSize) {
+  if (t < 1.05) return 0;
+  if (t < 1.15) {
+    const tug = (t - 1.05) / 0.1;
+    return Math.sin(tug * Math.PI) * charSize * 0.045;
+  }
+  const p = Math.min(1.25, (t - 1.15) / 0.68);
+  return -p * p * (charCy + charSize + 80);
+}
+
+function spawnRopeDust(x, y, charSize) {
+  const colors = ["#d6b384", "#b08456", "#8f563b", "#fde68a"];
+  const baseSize = Math.max(4, Math.round(charSize * 0.028));
+  winBgParticles.push({
+    x: x + (Math.random() - 0.5) * charSize * 0.08,
+    y: y + (Math.random() - 0.5) * charSize * 0.08,
+    vx: (Math.random() - 0.5) * 55,
+    vy: 30 + Math.random() * 55,
+    drag: 0.95,
+    gravity: 80,
+    size: baseSize + Math.floor(Math.random() * 4),
+    grow: 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    life: 0.45 + Math.random() * 0.3,
+    maxLife: 0.75,
+  });
+}
+
 function spawnStarSparkles(x, y) {
   const colors = ["#ffd166", "#fff3b0", "#ffffff"];
   for (let i = 0; i < 16; i++) {
@@ -2007,12 +2233,14 @@ function resetGame() {
     targetY: ROCK_TARGET_Y,
     img: pickRandomRock(),
     word: "",
+    gold: false,
   });
 
   currentRockIndex = -1;
   usedWords.clear();
   usedWords.add(daily.start);
   currentWord = daily.start;
+  playerRoute = [daily.start];
   hops = 0;
 
   endIslandX = Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - ISLAND_W);
@@ -2044,6 +2272,14 @@ function resetGame() {
   menuBtnRect = null;
   wonUnderParThisRun = false;
   dailyPayoutThisRun = 0;
+  afkSeconds = 0;
+  jackpotPending = false;
+  jackpotActive = false;
+  jackpotTimer = 0;
+  jackpotLandNotice = false;
+  goalJackpot = false;
+  if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
+  updateSkipBtn();
 
   const totalW = endIslandX + ISLAND_W;
   zoom = canvas.width / totalW;
@@ -2067,6 +2303,7 @@ function resetGame() {
   hintWrap.classList.remove("click-open");
   hintWrap.classList.remove("hover-open");
   canvas.style.cursor = "default";
+  syncStartMusic();
 }
 
 function startPuzzle(index, replayFlag) {
@@ -2082,6 +2319,7 @@ function startPuzzle(index, replayFlag) {
 
 function closeRecapModal() {
   recapModal.classList.add("hidden");
+  syncStartMusic();
 }
 
 function openRecapModal() {
@@ -2124,7 +2362,18 @@ function openRecapModal() {
       const answerBox = document.createElement("div");
       answerBox.className = "recap-answer";
       answerBox.style.display = "none";
-      answerBox.textContent = p.route ? p.route.join(" -> ") : "No route found";
+      const sampleLine = document.createElement("div");
+      sampleLine.textContent = `Sample: ${p.route ? p.route.join(" -> ") : "No route found"}`;
+      answerBox.appendChild(sampleLine);
+      if (Array.isArray(res.playerRoute) && res.playerRoute.length > 1) {
+        const yoursLine = document.createElement("div");
+        yoursLine.textContent = `Yours: ${res.playerRoute.join(" -> ")}`;
+        answerBox.appendChild(yoursLine);
+      } else if (res.skipped) {
+        const yoursLine = document.createElement("div");
+        yoursLine.textContent = "Yours: Skipped";
+        answerBox.appendChild(yoursLine);
+      }
       revealBtn.addEventListener("click", () => {
         const shown = answerBox.style.display !== "none";
         answerBox.style.display = shown ? "none" : "block";
@@ -2148,8 +2397,272 @@ function openRecapModal() {
 
     recapGrid.appendChild(card);
   }
+  recapShare.classList.toggle("hidden", !saveData.results.every(Boolean));
   recapModal.classList.remove("hidden");
+  syncStartMusic();
 }
+
+function buildDailyShareText() {
+  const dayNum = Math.max(1, getDayIndex() - 20783);
+  const lines = [`Hopstone Daily #${dayNum}`];
+  for (let i = 0; i < dailyPuzzles.length; i++) {
+    const p = dailyPuzzles[i];
+    const res = saveData.results[i];
+    const stars = res ? res.stars : 0;
+    const starEmojis = "⭐".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
+    const hopInfo = res ? `${res.hops}/${p.par} hops` : "0 hops";
+    lines.push(`${i + 1}. ${p.start} -> ${p.end} ${starEmojis} (${hopInfo})`);
+  }
+  lines.push(`Streak: ${saveData.streak}`);
+  lines.push(window.location.href);
+  return lines.join("\n");
+}
+
+async function copyShareText() {
+  const text = buildDailyShareText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    shareStatus.textContent = "Copied to clipboard!";
+    return true;
+  } catch {
+    shareStatus.textContent = "Copy failed. Please select and copy the text above.";
+    return false;
+  }
+}
+
+async function shareNativeText() {
+  const text = buildDailyShareText();
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      shareStatus.textContent = "Shared!";
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  await copyShareText();
+}
+
+function drawVectorStar(c, cx, cy, r, filled) {
+  c.save();
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rad = i % 2 === 0 ? r : r * 0.45;
+    const x = cx + Math.cos(a) * rad;
+    const y = cy + Math.sin(a) * rad;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+  c.fillStyle = filled ? "#ffd166" : "#1e293b";
+  c.fill();
+  c.strokeStyle = "#090d12";
+  c.lineWidth = 2;
+  c.stroke();
+  c.restore();
+}
+
+function drawRecapScreenshotCanvas(useSpriteImgs) {
+  const w = 960;
+  const h = 500;
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const c = off.getContext("2d");
+
+  const sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#87CEEB");
+  sky.addColorStop(0.58, "#87CEEB");
+  sky.addColorStop(0.58, "#2b7bb9");
+  sky.addColorStop(1, "#123460");
+  c.fillStyle = sky;
+  c.fillRect(0, 0, w, h);
+
+  const px = 28;
+  const py = 28;
+  const pw = w - 56;
+  const ph = h - 56;
+  c.fillStyle = "rgba(20, 36, 51, 0.96)";
+  c.strokeStyle = "#090d12";
+  c.lineWidth = 5;
+  c.beginPath();
+  c.roundRect(px, py, pw, ph, 16);
+  c.fill();
+  c.stroke();
+
+  c.font = "bold 28px monospace";
+  c.fillStyle = "#f4f8fb";
+  c.textAlign = "left";
+  c.textBaseline = "middle";
+  c.fillText("HOPSTONE DAILY RECAP", px + 26, py + 42);
+
+  c.font = "bold 22px monospace";
+  c.fillStyle = "#ffd166";
+  c.textAlign = "right";
+  c.fillText(`Streak: ${saveData.streak}`, px + pw - 26, py + 42);
+
+  const gap = 16;
+  const cardW = (pw - 52 - gap * 2) / 3;
+  const cardH = 290;
+  const cardY = py + 84;
+
+  for (let i = 0; i < dailyPuzzles.length; i++) {
+    const p = dailyPuzzles[i];
+    const res = saveData.results[i];
+    const cx = px + 26 + i * (cardW + gap);
+
+    c.fillStyle = "rgba(14, 26, 38, 0.95)";
+    c.strokeStyle = "#090d12";
+    c.lineWidth = 4;
+    c.beginPath();
+    c.roundRect(cx, cardY, cardW, cardH, 12);
+    c.fill();
+    c.stroke();
+
+    c.textAlign = "center";
+    c.font = "bold 17px monospace";
+    c.fillStyle = "#94a3b8";
+    c.fillText(`PUZZLE ${i + 1}`, cx + cardW / 2, cardY + 34);
+
+    c.font = "bold 20px monospace";
+    c.fillStyle = "#8ecae6";
+    c.fillText(`${p.start} -> ${p.end}`, cx + cardW / 2, cardY + 74);
+
+    const stars = res ? res.stars : 0;
+    const starY = cardY + 148;
+    const starSize = 42;
+    for (let s = 0; s < 3; s++) {
+      const sx = cx + cardW / 2 + (s - 1) * 54;
+      const img = s < stars ? starImg : emptyStarImg;
+      if (useSpriteImgs && isReady(img)) {
+        c.imageSmoothingEnabled = false;
+        c.drawImage(img, sx - starSize / 2, starY - starSize / 2, starSize, starSize);
+      } else {
+        drawVectorStar(c, sx, starY, starSize * 0.45, s < stars);
+      }
+    }
+
+    c.font = "bold 18px monospace";
+    c.fillStyle = "#f4f8fb";
+    c.fillText(res ? `Hops: ${res.hops} / ${p.par}` : "Not Played", cx + cardW / 2, cardY + 218);
+
+    c.font = "bold 16px monospace";
+    c.fillStyle = res && res.underPar ? "#ffd166" : "#94a3b8";
+    c.fillText(res ? `Time: ${res.time}s` : "", cx + cardW / 2, cardY + 250);
+  }
+
+  c.textAlign = "center";
+  c.font = "bold 15px monospace";
+  c.fillStyle = "#8ecae6";
+  c.fillText(window.location.href, w / 2, py + ph - 26);
+
+  return off;
+}
+
+function renderRecapScreenshotBlob() {
+  return new Promise((resolve) => {
+    try {
+      const c1 = drawRecapScreenshotCanvas(true);
+      c1.toBlob((blob) => {
+        if (blob) {
+          resolve(blob);
+          return;
+        }
+        const c2 = drawRecapScreenshotCanvas(false);
+        c2.toBlob((b2) => resolve(b2), "image/png");
+      }, "image/png");
+    } catch {
+      try {
+        const c2 = drawRecapScreenshotCanvas(false);
+        c2.toBlob((b2) => resolve(b2), "image/png");
+      } catch {
+        resolve(null);
+      }
+    }
+  });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function shareRecapImage() {
+  const blob = await renderRecapScreenshotBlob();
+  if (!blob) {
+    shareStatus.textContent = "Could not create image.";
+    return;
+  }
+  const file = new File([blob], "hopstone-recap.png", { type: "image/png" });
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: buildDailyShareText() });
+      shareStatus.textContent = "Image shared!";
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      shareStatus.textContent = "Image copied to clipboard!";
+      return;
+    } catch {}
+  }
+  downloadBlob(blob, "hopstone-recap.png");
+  shareStatus.textContent = "Image downloaded! Attach it to your post.";
+}
+
+async function downloadRecapImage() {
+  const blob = await renderRecapScreenshotBlob();
+  if (!blob) {
+    shareStatus.textContent = "Could not create image.";
+    return;
+  }
+  downloadBlob(blob, "hopstone-recap.png");
+  shareStatus.textContent = "Saved hopstone-recap.png!";
+}
+
+function openShareModal() {
+  if (!saveData.results.every(Boolean)) return;
+  sharePreview.textContent = buildDailyShareText();
+  shareStatus.textContent = "";
+  shareModal.classList.remove("hidden");
+}
+
+function closeShareModal() {
+  shareModal.classList.add("hidden");
+}
+
+recapShare.addEventListener("click", openShareModal);
+shareClose.addEventListener("click", closeShareModal);
+shareModal.addEventListener("click", (e) => {
+  if (e.target === shareModal) closeShareModal();
+});
+shareCopyBtn.addEventListener("click", copyShareText);
+shareNativeBtn.addEventListener("click", shareNativeText);
+shareImageBtn.addEventListener("click", shareRecapImage);
+shareDownloadBtn.addEventListener("click", downloadRecapImage);
 
 recapClose.addEventListener("click", closeRecapModal);
 recapModal.addEventListener("click", (e) => {
@@ -2184,8 +2697,15 @@ async function startEndlessRound() {
 
 function goToMenu() {
   closeRecapModal();
+  closeShareModal();
   if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
+  if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
   endlessModal.classList.add("hidden");
+  afkSeconds = 0;
+  jackpotPending = false;
+  jackpotActive = false;
+  jackpotTimer = 0;
+  updateSkipBtn();
   state = "menu";
   camPanOffset = 0;
   isDraggingCam = false;
@@ -2202,6 +2722,7 @@ function goToMenu() {
   if (gameMenuBtn) gameMenuBtn.style.display = "none";
   updateStartMenuUI();
   startMenu.classList.remove("hidden");
+  syncStartMusic();
 }
 
 if (gameMenuBtn) {
@@ -2261,17 +2782,91 @@ canvas.addEventListener("click", (e) => {
 function anyModalOpen() {
   return (
     !recapModal.classList.contains("hidden") ||
+    !shareModal.classList.contains("hidden") ||
     !shopModal.classList.contains("hidden") ||
     !charsModal.classList.contains("hidden") ||
     !endlessModal.classList.contains("hidden") ||
-    (confirmQuitModal && !confirmQuitModal.classList.contains("hidden"))
+    (confirmQuitModal && !confirmQuitModal.classList.contains("hidden")) ||
+    (confirmSkipModal && !confirmSkipModal.classList.contains("hidden"))
   );
 }
 
+function skipCurrentPuzzle() {
+  if (state !== "playing" || checkingWord || jeff.jumping || jackpotActive) return;
+  if (gameMode === "tutorial" || saveData.coins < 5) return;
+  saveData.coins -= 5;
+  dailyPayoutThisRun = 0;
+  wonUnderParThisRun = false;
+  if (gameMode === "endless") {
+    persistSaveData();
+    updateStartMenuUI();
+    resetAfk();
+    startEndlessRound();
+    return;
+  }
+  const prev = saveData.results[currentPuzzleIndex];
+  if (!prev) {
+    saveData.results[currentPuzzleIndex] = {
+      start: daily.start,
+      end: daily.end,
+      stars: 0,
+      hops,
+      time: Number(elapsedSeconds.toFixed(1)),
+      underPar: false,
+      skipped: true,
+    };
+  }
+  if (currentPuzzleIndex < 2 && !saveData.results[currentPuzzleIndex + 1]) {
+    saveData.puzzleIdx = currentPuzzleIndex + 1;
+  }
+  persistSaveData();
+  updateStartMenuUI();
+  resetAfk();
+  const allDone = saveData.results.every(Boolean);
+  if (currentPuzzleIndex < 2 && !allDone) {
+    startPuzzle(currentPuzzleIndex + 1, false);
+  } else {
+    showCompletedDailyScreen();
+    openRecapModal();
+  }
+}
+
+skipBtn.addEventListener("click", () => {
+  if (state !== "playing" || checkingWord || jeff.jumping || jackpotActive) return;
+  if (gameMode === "tutorial" || saveData.coins < 5) return;
+  if (isMobileDevice() && document.activeElement === input) input.blur();
+  if (confirmSkipModal) confirmSkipModal.classList.remove("hidden");
+  updateSkipBtn();
+});
+
+if (confirmSkipNoBtn) {
+  confirmSkipNoBtn.addEventListener("click", () => {
+    if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
+    resetAfk();
+  });
+}
+
+if (confirmSkipYesBtn) {
+  confirmSkipYesBtn.addEventListener("click", () => {
+    if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
+    skipCurrentPuzzle();
+  });
+}
+
+if (confirmSkipModal) {
+  confirmSkipModal.addEventListener("click", (e) => {
+    if (e.target === confirmSkipModal) {
+      confirmSkipModal.classList.add("hidden");
+      resetAfk();
+    }
+  });
+}
+
 canvas.addEventListener("pointerdown", (e) => {
-  if (state !== "playing" || anyModalOpen()) return;
+  if (state !== "playing" || anyModalOpen() || jackpotActive || jackpotPending) return;
   if (tutorialActive && tutorialStep !== "playing_free") return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
+  resetAfk();
   if (isMobileDevice() && document.activeElement === input) input.blur();
   isDraggingCam = true;
   dragPointerId = e.pointerId;
@@ -2323,7 +2918,9 @@ canvas.addEventListener("mousemove", (e) => {
   }
 });
 
+input.addEventListener("input", resetAfk);
 input.addEventListener("keydown", (e) => {
+  resetAfk();
   if (e.key === "Enter") {
     submitWord();
   }
@@ -2333,32 +2930,71 @@ linkBtn.addEventListener("click", () => {
 });
 
 function update(dt, rawDt) {
+  const worldDt = jackpotActive ? dt * 0.05 : dt;
   for (const f of fishes) {
-    f.x += f.speed * f.dir * dt;
+    f.x += f.speed * f.dir * worldDt;
     if (f.dir === 1 && f.x > canvas.width + 80) f.x = -80;
     if (f.dir === -1 && f.x < -80) f.x = canvas.width + 80;
   }
 
   for (const r of rocks) {
-    r.y += (r.targetY - r.y) * Math.min(1, dt * 6);
+    r.y += (r.targetY - r.y) * Math.min(1, worldDt * 6);
   }
 
   if (penaltyFlashTimer > 0) penaltyFlashTimer = Math.max(0, penaltyFlashTimer - dt);
   if (noticeTimer > 0) noticeTimer = Math.max(0, noticeTimer - dt);
 
   if (jeff.jumping) {
-    jeff.jumpT = Math.min(1, jeff.jumpT + dt * 1.8);
-    const t = jeff.jumpT;
-    jeff.x = jeff.fromX + (jeff.toX - jeff.fromX) * t;
-    jeff.y = jeff.fromY + (jeff.toY - jeff.fromY) * t - Math.sin(t * Math.PI) * 85;
-    if (t >= 1) {
-      jeff.jumping = false;
-      jeff.x = jeff.toX;
-      jeff.y = jeff.toY;
-      if (tutorialActive && tutorialWaitJump) {
-        const nextStep = tutorialWaitJump;
-        tutorialWaitJump = null;
-        setTutorialStep(nextStep);
+    if (jackpotActive) {
+      jackpotTimer += dt;
+      jeff.jumpT = Math.min(0.54, jeff.jumpT + dt * 0.01);
+      const t = jeff.jumpT;
+      jeff.x = jeff.fromX + (jeff.toX - jeff.fromX) * t;
+      jeff.y = jeff.fromY + (jeff.toY - jeff.fromY) * t - Math.sin(t * Math.PI) * 85;
+      targetCamX = jeff.x + JEFF_W / 2;
+      targetCamY = jeff.y + JEFF_H / 2 - 12;
+      if (jackpotTimer >= JACKPOT_DURATION) {
+        jackpotActive = false;
+        targetZoom = jackpotSavedZoom;
+        targetCamX = jackpotSavedCamX;
+        targetCamY = jackpotSavedCamY;
+      }
+    } else {
+      jeff.jumpT = Math.min(1, jeff.jumpT + dt * 1.8);
+      if (jackpotPending && jeff.jumpT >= 0.5) {
+        jackpotPending = false;
+        jackpotActive = true;
+        jackpotTimer = 0;
+        jeff.jumpT = 0.5;
+        jackpotSavedZoom = targetZoom;
+        jackpotSavedCamX = targetCamX;
+        jackpotSavedCamY = targetCamY;
+        camPanOffset = 0;
+        stopAllMusic();
+        targetZoom = Math.min(2.65, Math.max(1.85, canvas.width / 300));
+        const tMid = jeff.jumpT;
+        jeff.x = jeff.fromX + (jeff.toX - jeff.fromX) * tMid;
+        jeff.y = jeff.fromY + (jeff.toY - jeff.fromY) * tMid - Math.sin(tMid * Math.PI) * 85;
+        targetCamX = jeff.x + JEFF_W / 2;
+        targetCamY = jeff.y + JEFF_H / 2 - 12;
+      } else {
+        const t = jeff.jumpT;
+        jeff.x = jeff.fromX + (jeff.toX - jeff.fromX) * t;
+        jeff.y = jeff.fromY + (jeff.toY - jeff.fromY) * t - Math.sin(t * Math.PI) * 85;
+        if (t >= 1) {
+          jeff.jumping = false;
+          jeff.x = jeff.toX;
+          jeff.y = jeff.toY;
+          if (jackpotLandNotice) {
+            jackpotLandNotice = false;
+            showNotice("+5 Coins!", "#ffd166");
+          }
+          if (tutorialActive && tutorialWaitJump) {
+            const nextStep = tutorialWaitJump;
+            tutorialWaitJump = null;
+            setTutorialStep(nextStep);
+          }
+        }
       }
     }
   }
@@ -2403,7 +3039,13 @@ function update(dt, rawDt) {
     }
   } else if (state === "playing") {
     if (!checkingWord) {
-      elapsedSeconds += rawDt;
+      if (!jackpotActive) {
+        elapsedSeconds += rawDt;
+      }
+      if (!jeff.jumping && !jackpotActive && !anyModalOpen() && gameMode !== "tutorial" && !tutorialActive) {
+        afkSeconds += rawDt;
+      }
+      updateSkipBtn();
     }
   } else if (state === "won") {
     if (!jeff.jumping) {
@@ -2473,6 +3115,24 @@ function update(dt, rawDt) {
           winEffectTimer = 0;
           const casePt = getWinSpritePoint(layout, 0.875, 0.59, charBob);
           spawnCashBill(casePt.x, casePt.y, layout.charSize);
+        }
+      }
+      if (activeChar.name === "Mechanic" && winAnimTimer >= 0.16) {
+        winEffectTimer += dt;
+        if (winEffectTimer >= 0.11) {
+          winEffectTimer = 0;
+          const jawPt = getWinSpritePoint(layout, 0.844, 0.281, charBob);
+          spawnWrenchSpark(jawPt.x, jawPt.y, layout.charSize);
+        }
+      }
+      if (activeChar.name === "Jill Croft" && winAnimTimer >= 1.12 && winAnimTimer <= 1.65) {
+        winEffectTimer += dt;
+        if (winEffectTimer >= 0.07) {
+          winEffectTimer = 0;
+          const pullY = getJillCroftPullY(winAnimTimer, layout.charCy, layout.charSize);
+          const handX = layout.charCx + (26 / 32 - 0.5) * layout.charSize;
+          const handY = layout.charCy + charBob + pullY + (17 / 32 - 0.5) * layout.charSize;
+          spawnRopeDust(handX, handY, layout.charSize);
         }
       }
       if (
@@ -2667,7 +3327,7 @@ function draw() {
 
     if (state !== "playing" && endIslandX !== null && isReady(endIslandImg)) {
       ctx.drawImage(endIslandImg, endIslandX, ISLAND_Y, ISLAND_W, ISLAND_H);
-      drawWordTag(daily.end, endIslandX + ISLAND_W * 0.55, ISLAND_Y + 106);
+      drawWordTag(daily.end, endIslandX + ISLAND_W * 0.55, ISLAND_Y + 106, goalJackpot);
     }
 
     for (let i = 0; i < rocks.length; i++) {
@@ -2678,7 +3338,7 @@ function draw() {
           ctx.fillStyle = "#3b92cf";
           ctx.fillRect(r.x + 32, r.y + ROCK_H - 3, 80, 3);
         }
-        drawWordTag(r.word, r.x + ROCK_W / 2, r.y + ROCK_H + 6);
+        drawWordTag(r.word, r.x + ROCK_W / 2, r.y + ROCK_H + 6, Boolean(r.gold));
       }
     }
 
@@ -2721,6 +3381,61 @@ function draw() {
     ctx.fillText(`${elapsedSeconds.toFixed(1)}s`, canvas.width - 24, 38);
   }
 
+  if (jackpotActive) {
+    const jeffScreenX = canvas.width / 2 + (jeff.x + JEFF_W / 2 - camX) * zoom;
+    const jeffScreenY = canvas.height / 2 + (jeff.y + JEFF_H / 2 - camY) * zoom;
+    const spotR = Math.max(54, JEFF_W * 0.82 * zoom);
+    const fadeIn = Math.min(1, jackpotTimer / 0.45);
+    const fadeOut = jackpotTimer > JACKPOT_DURATION - 0.45
+      ? Math.max(0, (JACKPOT_DURATION - jackpotTimer) / 0.45)
+      : 1;
+    const jpAlpha = Math.min(fadeIn, fadeOut);
+
+    ctx.save();
+    ctx.fillStyle = `rgba(5, 9, 15, ${0.78 * jpAlpha})`;
+    ctx.beginPath();
+    ctx.rect(0, 0, canvas.width, canvas.height);
+    ctx.arc(jeffScreenX, jeffScreenY, spotR, 0, Math.PI * 2, true);
+    ctx.fill("evenodd");
+
+    const glow = ctx.createRadialGradient(
+      jeffScreenX,
+      jeffScreenY,
+      spotR * 0.2,
+      jeffScreenX,
+      jeffScreenY,
+      spotR * 1.15
+    );
+    glow.addColorStop(0, `rgba(255, 224, 130, ${0.22 * jpAlpha})`);
+    glow.addColorStop(0.75, `rgba(255, 209, 102, ${0.08 * jpAlpha})`);
+    glow.addColorStop(1, "rgba(5, 9, 15, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(jeffScreenX, jeffScreenY, spotR * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    const jpFontSize = Math.max(26, Math.min(44, Math.round(canvas.width / 11)));
+    const riseY = (1 - fadeIn) * 14;
+    const textY = Math.max(56, jeffScreenY - JEFF_H * 0.62 * zoom - 16 + riseY);
+    ctx.globalAlpha = jpAlpha;
+    ctx.font = `900 ${jpFontSize}px "Trebuchet MS", "Arial Black", Impact, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const goldGrad = ctx.createLinearGradient(0, textY - jpFontSize * 0.5, 0, textY + jpFontSize * 0.5);
+    goldGrad.addColorStop(0, "#fff8dc");
+    goldGrad.addColorStop(0.45, "#ffd166");
+    goldGrad.addColorStop(1, "#d97706");
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(5, Math.round(jpFontSize * 0.18));
+    ctx.strokeStyle = "#090d12";
+    ctx.shadowColor = "rgba(255, 209, 102, 0.75)";
+    ctx.shadowBlur = 14;
+    ctx.strokeText("JACKPOT", jeffScreenX, textY);
+    ctx.fillStyle = goldGrad;
+    ctx.fillText("JACKPOT", jeffScreenX, textY);
+    ctx.restore();
+  }
+
   if (state === "won" && winLanded) {
     const dimAppear = Math.min(1, winAnimTimer / 0.25);
     ctx.fillStyle = `rgba(9, 13, 18, ${0.42 * dimAppear})`;
@@ -2744,16 +3459,34 @@ function draw() {
     const charPop = Math.min(1, winAnimTimer / 0.28);
     const charScale = charPop < 1 ? easeOutBack(charPop) : 1;
     const charBob = Math.sin(winAnimTimer * 3.2) * 4;
-    const showGiantChar = !(activeChar.name === "Ninja" && winNinjaPoofed);
+    const isJillCroft = activeChar.name === "Jill Croft";
+    const jillPullY = isJillCroft ? getJillCroftPullY(winAnimTimer, charCy, charSize) : 0;
+    const showGiantChar =
+      !(activeChar.name === "Ninja" && winNinjaPoofed) &&
+      !(isJillCroft && winAnimTimer > 1.9);
 
     if (showGiantChar && charScale > 0) {
       const recoilX = activeChar.name === "Soldier" ? -winRecoil * charSize * 0.018 : 0;
       const recoilY = activeChar.name === "Soldier" ? winRecoil * charSize * 0.05 : 0;
       const recoilRot = activeChar.name === "Soldier" ? -winRecoil * 0.14 : 0;
+      const baseRot = isJillCroft ? 0 : rot;
       ctx.save();
-      ctx.translate(charCx + recoilX, charCy + charBob + recoilY);
-      ctx.rotate(rot + recoilRot);
+      ctx.translate(charCx + recoilX, charCy + charBob + recoilY + jillPullY);
+      ctx.rotate(baseRot + recoilRot);
       ctx.scale(charScale, charScale);
+      if (isJillCroft) {
+        const pxUnit = charSize / 32;
+        const ropeLx = (25 / 32 - 0.5) * charSize;
+        const ropeW = (2 / 32) * charSize;
+        const rowsNeeded = Math.max(
+          1,
+          Math.ceil((charCy + charBob + jillPullY) / Math.max(0.1, charScale) / pxUnit) + 2
+        );
+        for (let row = 1; row <= rowsNeeded; row++) {
+          ctx.fillStyle = row % 2 === 1 ? "#8f563b" : "#663931";
+          ctx.fillRect(ropeLx, -charSize / 2 - row * pxUnit, ropeW + 0.5, pxUnit + 0.5);
+        }
+      }
       const winImg = activeChar.win && isReady(activeChar.win) ? activeChar.win : activeChar.idle;
       if (isReady(winImg)) {
         ctx.drawImage(winImg, -charSize / 2, -charSize / 2, charSize, charSize);
@@ -3230,7 +3963,16 @@ function drawWheelFlash() {
   wheelCtx.fillRect(0, 0, 340, 340);
 }
 
+function getCharsGridCols(count) {
+  if (count <= 1) return 1;
+  if (count % 3 === 0) return Math.max(3, count / 3);
+  if (count % 2 === 0 && count / 2 <= 7) return Math.max(2, count / 2);
+  return Math.max(3, Math.ceil(count / 3));
+}
+
 function renderCharsModal() {
+  const cols = getCharsGridCols(CHARACTERS.length);
+  charsModal.style.setProperty("--chars-cols", String(cols));
   charsGrid.replaceChildren();
   const rarityOrder = { Common: 0, Rare: 1, Epic: 2 };
   const displayOrder = CHARACTERS.map((_, i) => i).sort(
@@ -3778,12 +4520,14 @@ function openShopModal() {
   wheelTicker.textContent = saveData.coins >= 10 ? "Ready to spin!" : "Finish all 3 dailies for +10 coins!";
   spinBtn.disabled = wheelSpinning || wheelRevealActive || saveData.coins < 10;
   shopModal.classList.remove("hidden");
+  syncStartMusic();
   drawWheel();
 }
 
 function closeShopModal() {
   if (wheelSpinning || wheelRevealActive) return;
   shopModal.classList.add("hidden");
+  syncStartMusic();
 }
 
 shopBtn.addEventListener("click", () => {
@@ -3821,6 +4565,7 @@ charsBtn.addEventListener("click", () => {
   if (tutorialActive && tutorialStep !== "open_chars") return;
   renderCharsModal();
   charsModal.classList.remove("hidden");
+  syncStartMusic();
   if (tutorialActive && tutorialStep === "open_chars") {
     const canEquip = CHARACTERS.some((_, idx) => saveData.unlocked[idx] && idx !== selectedSkin);
     setTutorialStep(canEquip ? "equip_char" : "close_chars");
@@ -3829,13 +4574,17 @@ charsBtn.addEventListener("click", () => {
 charsClose.addEventListener("click", () => {
   if (tutorialActive && tutorialStep !== "close_chars") return;
   charsModal.classList.add("hidden");
+  syncStartMusic();
   if (tutorialActive && tutorialStep === "close_chars") {
     setTutorialStep("finish");
   }
 });
 charsModal.addEventListener("click", (e) => {
   if (tutorialActive) return;
-  if (e.target === charsModal) charsModal.classList.add("hidden");
+  if (e.target === charsModal) {
+    charsModal.classList.add("hidden");
+    syncStartMusic();
+  }
 });
 
 recapMenu.addEventListener("click", goToMenu);
@@ -3859,6 +4608,13 @@ function showCompletedDailyScreen() {
   winRecoil = 0;
   wonUnderParThisRun = false;
   dailyPayoutThisRun = 0;
+  afkSeconds = 0;
+  jackpotPending = false;
+  jackpotActive = false;
+  jackpotTimer = 0;
+  jackpotLandNotice = false;
+  goalJackpot = false;
+  updateSkipBtn();
   hops = res3.hops;
   elapsedSeconds = res3.time;
   jeff.x = endIslandX + 28;
@@ -3934,17 +4690,25 @@ modeEndlessBtn.addEventListener("click", () => {
   closeModeDropup();
   renderEndlessModal();
   endlessModal.classList.remove("hidden");
+  syncStartMusic();
 });
 
 endlessPlayBtn.addEventListener("click", () => {
   endlessModal.classList.add("hidden");
   startMenu.classList.add("hidden");
+  syncStartMusic();
   startEndlessRound();
 });
 
-endlessClose.addEventListener("click", () => endlessModal.classList.add("hidden"));
+endlessClose.addEventListener("click", () => {
+  endlessModal.classList.add("hidden");
+  syncStartMusic();
+});
 endlessModal.addEventListener("click", (e) => {
-  if (e.target === endlessModal) endlessModal.classList.add("hidden");
+  if (e.target === endlessModal) {
+    endlessModal.classList.add("hidden");
+    syncStartMusic();
+  }
 });
 
 const TUTORIAL_PUZZLE = {
@@ -3967,7 +4731,7 @@ const TUTORIAL_STEPS = {
   },
   start_island: {
     mode: "tap",
-    text: "You start on ocean. Type a word connected to your current stone to hop forward!",
+    text: "You start on ocean. Each word you type must connect directly to your last word! Type a word linked to ocean to hop forward.",
     hint: "Tap anywhere to continue",
   },
   try_water: {
@@ -3990,18 +4754,18 @@ const TUTORIAL_STEPS = {
   try_land: {
     mode: "input",
     expected: "land",
-    text: "Nice! Now let's pivot toward solid ground type land and press Link.",
+    text: "Nice! Always connect to your last word (sea). Let's pivot toward solid ground: type land and press Link.",
     hint: "Type: land",
   },
   try_mineral: {
     mode: "input",
     expected: "mineral",
-    text: "One more guide hop! Type mineral and press Link.",
+    text: "Remember, link from your last word (land). One more guide hop: type mineral and press Link.",
     hint: "Type: mineral",
   },
   free_play: {
     mode: "tap",
-    text: "Okay! emerald is only 1 hop away! Good luck!",
+    text: "Okay! Connect to your last word (mineral) to reach emerald in 1 hop! Good luck!",
     hint: "Tap anywhere to finish the puzzle",
   },
   win_continue: {
@@ -4250,6 +5014,7 @@ function launchDailyFromMenu() {
 
 tutorialYesBtn.addEventListener("click", () => {
   tutorialPromptModal.classList.add("hidden");
+  syncStartMusic();
   startTutorial();
 });
 
@@ -4257,6 +5022,7 @@ tutorialNoBtn.addEventListener("click", () => {
   tutorialPromptModal.classList.add("hidden");
   saveData.tutorialDone = true;
   persistSaveData();
+  syncStartMusic();
   launchDailyFromMenu();
 });
 
@@ -4269,6 +5035,7 @@ startPlayBtn.addEventListener("click", () => {
   }
   if (!saveData.tutorialDone) {
     tutorialPromptModal.classList.remove("hidden");
+    syncStartMusic();
     return;
   }
   launchDailyFromMenu();
@@ -4280,6 +5047,10 @@ hintWrap.style.display = "none";
 if (gameMenuBtn) gameMenuBtn.style.display = "none";
 input.disabled = true;
 updateStartMenuUI();
+window.addEventListener("pointerdown", syncStartMusic);
+window.addEventListener("keydown", syncStartMusic);
+document.addEventListener("visibilitychange", syncStartMusic);
+syncStartMusic();
 
 let lastTime = performance.now();
 function loop(now) {

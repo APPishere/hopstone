@@ -24,7 +24,7 @@ const ALLOWED_RELATIONS = new Set([
   'CapableOf', 'HasProperty', 'MadeOf', 'SymbolOf', 'CreatedBy', 'HasPrerequisite'
 ]);
 
-const MIN_WEIGHT = 2.0;
+const MIN_WEIGHT = 1.0;
 const csvUrl = 'https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz';
 
 console.log(`Downloading ConceptNet...`);

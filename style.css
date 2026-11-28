@@ -526,7 +526,7 @@ body {
 }
 
 #chars-panel {
-  width: min(680px, 100%);
+  width: min(calc(var(--chars-cols, 3) * 195px + 70px), 100%);
 }
 
 .modal-head {
@@ -689,7 +689,13 @@ body {
 
 @media (min-width: 600px) {
   #chars-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 720px) {
+  #chars-grid {
+    grid-template-columns: repeat(var(--chars-cols, 4), minmax(0, 1fr));
   }
 }
 
@@ -785,10 +791,36 @@ body {
   position: fixed;
   top: 56px;
   right: 20px;
-  z-index: 20;
+  z-index: 21;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+}
+
+#skip-btn {
+  position: fixed;
+  top: 94px;
+  right: 20px;
+  z-index: 19;
+  background-color: rgba(20, 36, 51, 0.94);
+  border: 2.5px solid #ffd166;
+  border-radius: 7px;
+  color: #ffd166;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 6px 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090d12;
+}
+
+#skip-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090d12;
+}
+
+#skip-btn.hidden {
+  display: none;
 }
 
 #hint-btn {
@@ -895,6 +927,22 @@ body {
   gap: 8px;
 }
 
+#recap-share {
+  background-color: #ffd166;
+  border: 2.5px solid #090d12;
+  border-radius: 6px;
+  color: #142433;
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+
+#recap-share.hidden {
+  display: none;
+}
+
 #recap-menu {
   background-color: #2b7bb9;
   border: 2.5px solid #090d12;
@@ -905,6 +953,76 @@ body {
   font-weight: bold;
   padding: 6px 11px;
   cursor: pointer;
+}
+
+#share-panel {
+  margin: auto;
+  width: min(440px, 100%);
+  background-color: rgba(20, 36, 51, 0.98);
+  border: 4px solid #090d12;
+  border-radius: 14px;
+  padding: 18px;
+  box-sizing: border-box;
+  font-family: monospace;
+  color: #f4f8fb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#share-preview {
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  background-color: rgba(14, 26, 38, 0.95);
+  border: 3px solid #090d12;
+  border-radius: 10px;
+  color: #f4f8fb;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#share-status {
+  min-height: 18px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ffd166;
+  text-align: center;
+}
+
+#share-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.share-action-btn {
+  background-color: #1c3347;
+  border: 3px solid #090d12;
+  border-radius: 9px;
+  color: #f4f8fb;
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 11px 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090d12;
+}
+
+.share-action-btn.share-primary {
+  background-color: #ffd166;
+  color: #142433;
+}
+
+.share-action-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090d12;
 }
 
 #recap-close {
@@ -1018,7 +1136,8 @@ body {
   padding: 10px 0;
 }
 
-#confirm-quit-panel {
+#confirm-quit-panel,
+#confirm-skip-panel {
   margin: auto;
   width: min(360px, 100%);
   background-color: rgba(20, 36, 51, 0.97);
@@ -1035,26 +1154,30 @@ body {
   gap: 14px;
 }
 
-#confirm-quit-text {
+#confirm-quit-text,
+#confirm-skip-text {
   font-size: 15px;
   font-weight: bold;
   line-height: 1.45;
   color: #f4f8fb;
 }
 
-#confirm-quit-btns {
+#confirm-quit-btns,
+#confirm-skip-btns {
   width: 100%;
   display: flex;
   gap: 10px;
 }
 
 #confirm-quit-yes-btn,
-#confirm-quit-no-btn {
+#confirm-quit-no-btn,
+#confirm-skip-yes-btn,
+#confirm-skip-no-btn {
   flex: 1;
   border: 3px solid #090d12;
   border-radius: 9px;
   font-family: monospace;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: bold;
   padding: 11px 12px;
   cursor: pointer;
@@ -1066,13 +1189,21 @@ body {
   color: #f4f8fb;
 }
 
-#confirm-quit-no-btn {
+#confirm-skip-yes-btn {
+  background-color: #ffd166;
+  color: #142433;
+}
+
+#confirm-quit-no-btn,
+#confirm-skip-no-btn {
   background-color: #3b92cf;
   color: #f4f8fb;
 }
 
 #confirm-quit-yes-btn:active,
-#confirm-quit-no-btn:active {
+#confirm-quit-no-btn:active,
+#confirm-skip-yes-btn:active,
+#confirm-skip-no-btn:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #090d12;
 }

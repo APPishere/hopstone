@@ -110,11 +110,28 @@
       <div id="recap-header">
         <span id="recap-title">DAILY RECAP</span>
         <div id="recap-header-btns">
+          <button id="recap-share" class="hidden" type="button">Share</button>
           <button id="recap-menu" type="button">Menu</button>
           <button id="recap-close" type="button">X</button>
         </div>
       </div>
       <div id="recap-grid"></div>
+    </div>
+  </div>
+  <div id="share-modal" class="overlay-modal hidden">
+    <div id="share-panel">
+      <div class="modal-head">
+        <span class="modal-title">SHARE RECAP</span>
+        <button id="share-close" class="modal-close" type="button">X</button>
+      </div>
+      <pre id="share-preview"></pre>
+      <div id="share-status"></div>
+      <div id="share-btns">
+        <button id="share-copy-btn" class="share-action-btn" type="button">Copy Text</button>
+        <button id="share-native-btn" class="share-action-btn share-primary" type="button">Share Text</button>
+        <button id="share-image-btn" class="share-action-btn" type="button">Share Image</button>
+        <button id="share-download-btn" class="share-action-btn" type="button">Save Image</button>
+      </div>
     </div>
   </div>
   <div id="confirm-quit-modal" class="overlay-modal hidden">
@@ -124,6 +141,16 @@
       <div id="confirm-quit-btns">
         <button id="confirm-quit-yes-btn" type="button">Exit</button>
         <button id="confirm-quit-no-btn" type="button">Stay</button>
+      </div>
+    </div>
+  </div>
+  <div id="confirm-skip-modal" class="overlay-modal hidden">
+    <div id="confirm-skip-panel">
+      <div class="modal-title">SKIP PUZZLE?</div>
+      <div id="confirm-skip-text">Spend 5 coins to skip this puzzle? Skipping awards 0 coins.</div>
+      <div id="confirm-skip-btns">
+        <button id="confirm-skip-yes-btn" type="button">Skip (5 Coins)</button>
+        <button id="confirm-skip-no-btn" type="button">Stay</button>
       </div>
     </div>
   </div>
@@ -144,6 +171,7 @@
       <div id="tutorial-hint"></div>
     </div>
   </div>
+  <button id="skip-btn" class="hidden" type="button">Skip</button>
   <button id="center-cam-btn" class="hidden" type="button">Center &#9656;</button>
   <div id="input-bar">
   <input id="wordInput" type="text" placeholder="Type a linked word..." />
