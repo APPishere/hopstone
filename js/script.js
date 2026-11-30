@@ -95,6 +95,12 @@ const dayNightGrid = document.getElementById("daynight-grid");
 const startMenuMusic = new Audio("assets/hopstonestartmusic.mp3");
 startMenuMusic.loop = true;
 
+const beachSound = new Audio("assets/beachsound.mp3");
+beachSound.loop = true;
+
+const seagulSfx = new Audio("assets/seagulsfx.mp3");
+let seagulTimer = 10 + Math.random() * 25;
+
 const DAY_NIGHT_THEMES = {
   morning: {
     skyTop: "#a8dcf2",
@@ -215,6 +221,8 @@ function drawNightSky(waterScreenY) {
 function applyAudioVolume() {
   const vol = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.volume ?? 1)) : 1;
   startMenuMusic.volume = vol;
+  beachSound.volume = vol;
+  seagulSfx.volume = vol;
   const media = document.querySelectorAll("audio, video");
   for (const el of media) {
     if ("volume" in el) el.volume = vol;
@@ -2029,6 +2037,38 @@ function shouldPlayStartMusic() {
   );
 }
 
+function shouldPlayBeachSound() {
+  return (
+    !document.hidden &&
+    !jackpotActive &&
+    (state === "cutscene" || state === "playing" || state === "won")
+  );
+}
+
+function syncGameAudio() {
+  try {
+    if (shouldPlayBeachSound()) {
+      if (beachSound.paused) {
+        beachSound.play().catch(() => {});
+      }
+    } else {
+      if (!beachSound.paused) {
+        beachSound.pause();
+      }
+      if (state === "menu") {
+        beachSound.currentTime = 0;
+      }
+    }
+
+    if (document.hidden || jackpotActive || state !== "playing") {
+      if (!seagulSfx.paused) {
+        seagulSfx.pause();
+        seagulSfx.currentTime = 0;
+      }
+    }
+  } catch {}
+}
+
 function syncStartMusic() {
   try {
     if (shouldPlayStartMusic()) {
@@ -2043,12 +2083,16 @@ function syncStartMusic() {
         startMenuMusic.currentTime = 0;
       }
     }
+    syncGameAudio();
   } catch {}
 }
 
 function stopAllMusic() {
   try {
     startMenuMusic.pause();
+    beachSound.pause();
+    seagulSfx.pause();
+    seagulSfx.currentTime = 0;
     const media = document.querySelectorAll("audio, video");
     for (const el of media) {
       if (typeof el.pause === "function") el.pause();
@@ -2296,6 +2340,7 @@ async function submitWord() {
     targetZoom = canvas.width / totalW;
     targetCamX = totalW / 2;
     targetCamY = -45;
+    syncGameAudio();
     return;
   }
 
@@ -2658,6 +2703,7 @@ function resetGame() {
   wonUnderParThisRun = false;
   dailyPayoutThisRun = 0;
   afkSeconds = 0;
+  seagulTimer = 10 + Math.random() * 25;
   jackpotPending = false;
   jackpotActive = false;
   jackpotTimer = 0;
@@ -3348,6 +3394,7 @@ function update(dt, rawDt) {
         targetZoom = jackpotSavedZoom;
         targetCamX = jackpotSavedCamX;
         targetCamY = jackpotSavedCamY;
+        syncGameAudio();
       }
     } else {
       jeff.jumpT = Math.min(1, jeff.jumpT + dt * 1.8);
@@ -3429,6 +3476,14 @@ function update(dt, rawDt) {
       }
     }
   } else if (state === "playing") {
+    if (!document.hidden && !jackpotActive) {
+      seagulTimer -= rawDt;
+      if (seagulTimer <= 0) {
+        seagulTimer = 10 + Math.random() * 25;
+        seagulSfx.currentTime = 0;
+        seagulSfx.play().catch(() => {});
+      }
+    }
     if (!checkingWord) {
       if (!jackpotActive) {
         elapsedSeconds += rawDt;
