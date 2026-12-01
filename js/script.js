@@ -460,7 +460,8 @@ const BANNED_HUBS = new Set([
   "world", "place", "person", "people", "way", "day", "make", "use",
   "work", "move", "change", "feel", "mind", "body", "power", "force",
   "a", "an", "the", "all", "also", "and", "or", "to", "of", "in", "is", "it", "this", "that",
-  "something", "nothing", "everything", "word", "words",
+  "something", "nothing", "everything", "word", "words","item","dictonary",
+  "piece", "doohickey", "whatchamacallit", "somewhat", "fairly", "rather", "quite", "moderately",
 
   // Spanish 
   "agua", "tierra", "aire", "fuego", "energia", "vida", "tiempo", "espacio",
