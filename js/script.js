@@ -454,38 +454,58 @@ resize();
 
 const BANNED_HUBS = new Set([
   //English
-  "water", "earth", "air", "fire", "energy", "life", "time", "space",
+  "water", "earth", "air", "energy", "life", "time", "space",
   "sound", "light", "heat", "cold", "hot", "human", "nature", "matter",
-  "thing", "stuff", "object", "part", "whole", "good", "bad",
+  "thing", "stuff", "object", "whole", "good", "bad",
   "world", "place", "person", "people", "way", "day", "make", "use",
   "work", "move", "change", "feel", "mind", "body", "power", "force",
   "a", "an", "the", "all", "also", "and", "or", "to", "of", "in", "is", "it", "this", "that",
+  "something", "nothing", "everything", "word", "words",
 
   // Spanish 
   "agua", "tierra", "aire", "fuego", "energia", "vida", "tiempo", "espacio",
-  "sonido", "luz", "calor", "frio", "humano", "naturaleza", "materia",
-  "cosa", "objeto", "parte", "todo", "bueno", "malo", "mundo", "lugar",
-  "persona", "gente", "dia", "hacer", "usar", "trabajo", "mover", "cambio",
+  "sonido", "luz", "calor", "frio", "caliente", "humano", "naturaleza", "materia",
+  "cosa", "cosas", "objeto", "parte", "todo", "bueno", "malo",
+  "mundo", "lugar", "persona", "gente", "manera", "forma", "dia", "hacer", "usar",
+  "trabajo", "mover", "cambio", "sentir", "mente", "cuerpo", "poder", "fuerza",
+  "un", "una", "el", "la", "los", "las", "todos", "tambien", "y", "o", "a", "de", "en", "es", "lo", "esto", "eso",
+  "algo", "nada", "palabra", "palabras",
 
   // French
   "eau", "terre", "air", "feu", "energie", "vie", "temps", "espace",
-  "son", "lumiere", "chaleur", "froid", "humain", "nature", "matiere",
-  "chose", "objet", "partie", "tout", "bon", "mauvais", "monde", "lieu",
-  "personne", "gens", "jour", "faire", "utiliser", "travail", "bouger", "changement",
+  "son", "lumiere", "chaleur", "froid", "chaud", "humain", "nature", "matiere",
+  "chose", "choses", "truc", "objet", "partie", "tout", "bon", "mauvais",
+  "monde", "lieu", "personne", "gens", "facon", "maniere", "jour", "faire", "utiliser",
+  "travail", "bouger", "changement", "sentir", "esprit", "corps", "pouvoir", "force",
+  "un", "une", "le", "la", "les", "tous", "aussi", "et", "ou", "a", "de", "en", "dans", "est", "il", "ce", "ca", "cela",
+  "quelque", "rien", "mot", "mots",
 
   // German
   "wasser", "erde", "luft", "feuer", "energie", "leben", "zeit", "raum",
-  "klang", "licht", "warme", "kalte", "mensch", "natur", "materie",
-  "ding", "objekt", "teil", "ganze", "gut", "schlecht", "welt", "ort",
-  "person", "leute", "tag", "machen", "benutzen", "arbeit", "bewegen", "veranderung",
+  "klang", "licht", "warme", "kalte", "heiss", "heiß", "mensch", "natur", "materie",
+  "ding", "dinge", "zeug", "objekt", "teil", "ganze", "gut", "schlecht",
+  "welt", "ort", "person", "leute", "weg", "weise", "tag", "machen", "benutzen",
+  "arbeit", "bewegen", "veranderung", "fuhlen", "geist", "verstand", "korper", "macht", "kraft",
+  "ein", "eine", "der", "die", "das", "alle", "alles", "auch", "und", "oder", "zu", "von", "in", "ist", "es", "dies",
+  "etwas", "nichts", "wort", "worter",
 
   //Portuguse 
   "agua", "terra", "ar", "fogo", "energia", "vida", "tempo", "espaco",
-  "som", "luz", "calor", "frio", "humano", "natureza", "materia",
-  "coisa", "objeto", "parte", "todo", "bom", "ruim", "mundo", "lugar",
-  "pessoa", "pessoas", "dia", "fazer", "usar", "trabalho", "mover", "mudanca",
+  "som", "luz", "calor", "frio", "quente", "humano", "natureza", "materia",
+  "coisa", "coisas", "objeto", "parte", "todo", "bom", "ruim",
+  "mundo", "lugar", "pessoa", "pessoas", "jeito", "forma", "maneira", "dia", "fazer", "usar",
+  "trabalho", "mover", "mudanca", "sentir", "mente", "corpo", "poder", "forca",
+  "um", "uma", "o", "a", "os", "as", "todos", "tudo", "tambem", "e", "ou", "para", "de", "em", "isso", "isto", "aquilo",
+  "algo", "nada", "palavra", "palavras",
 
-
+  //italian
+  "acqua", "terra", "aria", "fuoco", "energia", "vita", "tempo", "spazio",
+  "suono", "luce", "calore", "freddo", "caldo", "umano", "natura", "materia",
+  "cosa", "cose", "roba", "oggetto", "parte", "tutto", "buono", "cattivo",
+  "mondo", "posto", "luogo", "persona", "persone", "gente", "modo", "maniera", "giorno", "fare", "usare",
+  "lavoro", "muovere", "cambio", "cambiamento", "sentire", "mente", "corpo", "potere", "forza",
+  "un", "uno", "una", "il", "lo", "la", "i", "gli", "le", "tutti", "anche", "e", "o", "a", "di", "in", "questo", "quello",
+  "qualcosa", "niente", "nulla", "parola", "parole",
 ]);
 // stuff not allowed to be used as words for the game
 // ignore this if your a player
@@ -2150,7 +2170,7 @@ async function submitWord() {
     const suggestion = maybeAutocorrect(word);
     if (suggestion === "__UNKNOWN__") {
       bypassedAutocorrectWord = word;
-      showNotice("Unknown word, press Enter again to try anyway", "#8ecae6");
+      showNotice("Auto correct does not know this word, press Enter again to try anyway", "#8ecae6");
       input.focus();
       return;
     }
@@ -2297,9 +2317,10 @@ async function submitWord() {
     } else {
       const earned = getEarnedStars();
       const prev = saveData.results[currentPuzzleIndex];
-      const gainedUnderPar = !prev && !isReplaying && hops < daily.par;
-      const keepUnderPar = prev ? Boolean(prev.underPar) : gainedUnderPar;
-      wonUnderParThisRun = gainedUnderPar;
+      const alreadyGotBonus = Boolean(prev && prev.underPar);
+      const gainedThreeStar = !alreadyGotBonus && earned === 3;
+      const keepUnderPar = alreadyGotBonus || gainedThreeStar;
+      wonUnderParThisRun = gainedThreeStar;
       if (!prev || earned > prev.stars || (earned === prev.stars && elapsedSeconds < prev.time)) {
         saveData.results[currentPuzzleIndex] = {
           start: daily.start,
@@ -2329,6 +2350,13 @@ async function submitWord() {
         const underParBonus = saveData.results.filter((r) => r && r.underPar).length * 2;
         dailyPayoutThisRun = 10 + underParBonus;
         saveData.coins += dailyPayoutThisRun;
+      } else if (
+        saveData.lastCompletedDay === today &&
+        !saveData.results.some((r) => r && r.skipped) &&
+        gainedThreeStar
+      ) {
+        dailyPayoutThisRun = 2;
+        saveData.coins += 2;
       }
       if (!isReplaying && currentPuzzleIndex < 2 && !saveData.results[currentPuzzleIndex + 1]) {
         saveData.puzzleIdx = currentPuzzleIndex + 1;
@@ -4093,8 +4121,8 @@ function draw() {
 
       const ratingText = wonUnderParThisRun
         ? dailyPayoutThisRun > 0
-          ? "Under Par! (+2 Bonus)"
-          : "Under Par! (+2 at 3/3)"
+          ? "3 Stars! (+2 Bonus)"
+          : "3 Stars! (+2 at 3/3)"
         : earned === 3
           ? "Hop Master"
           : earned === 2
