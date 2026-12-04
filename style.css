@@ -445,6 +445,7 @@ body {
 #shop-panel,
 #chars-panel,
 #endless-panel,
+#tide-panel,
 #settings-panel {
   margin: auto;
   width: min(440px, 100%);
@@ -461,7 +462,8 @@ body {
   gap: 12px;
 }
 
-#endless-sub {
+#endless-sub,
+#tide-sub {
   width: 100%;
   font-size: 13px;
   font-weight: bold;
@@ -469,7 +471,8 @@ body {
   text-align: left;
 }
 
-#endless-grid {
+#endless-grid,
+#tide-grid {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -522,7 +525,8 @@ body {
   color: #8ecae6;
 }
 
-#endless-play-btn {
+#endless-play-btn,
+#tide-play-btn {
   width: 100%;
   background-color: #3b92cf;
   border: 3px solid #090d12;
@@ -536,7 +540,63 @@ body {
   box-shadow: 0 4px 0 #090d12;
 }
 
-#endless-play-btn:active {
+#endless-play-btn:active,
+#tide-play-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #090d12;
+}
+
+#lucky-panel {
+  margin: auto;
+  width: min(380px, 100%);
+  background-color: rgba(20, 36, 51, 0.98);
+  border: 4px solid #ffd166;
+  border-radius: 14px;
+  padding: 20px 18px;
+  box-sizing: border-box;
+  font-family: monospace;
+  color: #f4f8fb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.25);
+}
+
+#lucky-badge {
+  background-color: #ffd166;
+  color: #142433;
+  border: 2.5px solid #090d12;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+#lucky-text {
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.45;
+  color: #8ecae6;
+}
+
+#lucky-ok-btn {
+  width: 100%;
+  background-color: #ffd166;
+  border: 3px solid #090d12;
+  border-radius: 10px;
+  color: #142433;
+  font-family: monospace;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 11px 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #090d12;
+}
+
+#lucky-ok-btn:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #090d12;
 }

@@ -41,7 +41,7 @@
         <div id="mode-dropup" class="hidden">
         <button type="button" id="mode-tide-btn" class="mode-option-btn">
         <span class="mode-option-title">Rising Tides</span>
-        <span class="mode-option-sub">Sinking Stones</span>
+        <span id="mode-tide-sub" class="mode-option-sub">Standard (25s)</span>
       </button>
         <button id="mode-chain-btn" class="mode-option" type="button">
           <span class="mode-option-title">Endless</span>
@@ -106,6 +106,25 @@
       <div id="endless-sub">Pick a word pool for Endless Mode</div>
       <div id="endless-grid"></div>
       <button id="endless-play-btn" type="button">PLAY ENDLESS</button>
+    </div>
+  </div>
+  <div id="tide-modal" class="overlay-modal hidden">
+    <div id="tide-panel">
+      <div class="modal-head">
+        <span class="modal-title">RISING TIDES MODIFIERS</span>
+        <button id="tide-close" class="modal-close" type="button">X</button>
+      </div>
+      <div id="tide-sub">Pick a modifier for Rising Tides</div>
+      <div id="tide-grid"></div>
+      <button id="tide-play-btn" type="button">PLAY RISING TIDES</button>
+    </div>
+  </div>
+  <div id="lucky-modal" class="overlay-modal hidden">
+    <div id="lucky-panel">
+      <div id="lucky-badge">JACKPOT BOOST</div>
+      <div id="lucky-title" class="modal-title"></div>
+      <div id="lucky-text"></div>
+      <button id="lucky-ok-btn" type="button">AWESOME!</button>
     </div>
   </div>
   <div id="settings-modal" class="overlay-modal hidden">
