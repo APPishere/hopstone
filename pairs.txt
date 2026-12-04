@@ -27963,11 +27963,12 @@ billhook||tool
 machete||tool
 secateurs||tool
 loppers||tool
-Pruners||tool
+pruners||tool
 pizza||party
-Animal||farmer
-Farm||regulation
-Mine||self
-Flamingo||hot pink
-Quadrapadel||cow
-Riemann||hypothesis
+animal||farmer
+farm||regulation
+mine||self
+flamingo||hot pink
+quadrapadel||cow
+riemann||hypothesis
+chest||container

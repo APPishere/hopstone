@@ -333,7 +333,8 @@ body {
   display: none;
 }
 
-.mode-option {
+.mode-option,
+.mode-option-btn {
   width: 100%;
   background-color: rgba(14, 26, 38, 0.95);
   border: 3px solid #090d12;
@@ -349,7 +350,8 @@ body {
   transition: border-color 0.12s ease, transform 0.1s ease;
 }
 
-.mode-option:hover {
+.mode-option:hover,
+.mode-option-btn:hover {
   border-color: #ffd166;
   transform: translateY(-1px);
 }

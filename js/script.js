@@ -56,6 +56,7 @@ const startModeToggle = document.getElementById("start-mode-toggle");
 const modeDropup = document.getElementById("mode-dropup");
 const modeChainBtn = document.getElementById("mode-chain-btn");
 const modeChainSub = document.getElementById("mode-chain-sub");
+const modeTideBtn = document.getElementById("mode-tide-btn");
 const modeSandboxBtn = document.getElementById("mode-endless-btn");
 const modeSandboxSub = document.getElementById("mode-endless-sub");
 const endlessModal = document.getElementById("endless-modal");
@@ -392,6 +393,7 @@ const CHARACTERS = [
   },
 ];
 const startIslandImg = loadImg("assets/startingisland.png");
+const midIslandImg = loadImg("assets/midisland.png");
 const endIslandImg = loadImg("assets/endisland.png");
 const rockImgs = [
   loadImg("assets/ROCK.png"),
@@ -406,6 +408,7 @@ const emptyStarImg = loadImg("assets/emptystar.png");
 const musicNoteImg = loadImg("assets/musicnote.png");
 const redXImg = loadImg("assets/redX.png");
 const openXImg = loadImg("assets/openX.png");
+const timerSpriteImg = loadImg("assets/timersprite.png");
 
 function isReady(img) {
   return img.complete && img.naturalWidth > 0;
@@ -651,6 +654,71 @@ function shortestPathRoute(start, end, adj, maxDepth) {
   }
   return null;
 }
+const DAILY_MID_FALLBACKS = [
+  { start: "ocean", mid: "knight", end: "rocket", par: 6, route: ["ocean", "ship", "castle", "knight", "armor", "metal", "rocket"] },
+  { start: "coffee", mid: "winter", end: "diamond", par: 6, route: ["coffee", "morning", "frost", "winter", "ice", "crystal", "diamond"] },
+  { start: "music", mid: "river", end: "volcano", par: 6, route: ["music", "flute", "reed", "river", "steam", "lava", "volcano"] },
+];
+
+function collectFrontierAtDepth(start, adj, targetDepth) {
+  const visited = new Set([start]);
+  let queue = [start];
+  for (let depth = 1; depth <= targetDepth && queue.length > 0; depth++) {
+    const nextQueue = [];
+    for (let i = 0; i < queue.length; i++) {
+      const neighbors = adj.get(queue[i]);
+      if (!neighbors) continue;
+      for (let j = 0; j < neighbors.length; j++) {
+        const next = neighbors[j];
+        if (visited.has(next) || BANNED_HUBS.has(next) || isProfane(next) || !/^[a-z]+$/.test(next)) continue;
+        visited.add(next);
+        nextQueue.push(next);
+      }
+    }
+    queue = nextQueue;
+  }
+  return queue;
+}
+
+function pickSeededMidPuzzle(rng, candidates, adj, usedPairs) {
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const start = candidates[Math.floor(rng() * candidates.length)];
+    const dist1 = rng() < 0.5 ? 3 : 4;
+    const midFrontier = collectFrontierAtDepth(start, adj, dist1);
+    if (midFrontier.length === 0) continue;
+    const mid = midFrontier[Math.floor(rng() * midFrontier.length)];
+    if (start === mid || usedPairs.has(makePairKey(start, mid))) continue;
+
+    const dist2 = rng() < 0.5 ? 3 : 4;
+    const endFrontier = collectFrontierAtDepth(mid, adj, dist2);
+    if (endFrontier.length === 0) continue;
+    const route1 = shortestPathRoute(start, mid, adj, dist1);
+    if (!route1) continue;
+    const route1Set = new Set(route1);
+
+    for (let k = 0; k < 12; k++) {
+      const end = endFrontier[Math.floor(rng() * endFrontier.length)];
+      if (end === start || end === mid || route1Set.has(end)) continue;
+      if (usedPairs.has(makePairKey(mid, end)) || usedPairs.has(makePairKey(start, end))) continue;
+      if (shortestPathLength(start, end, adj, 2) !== -1) continue;
+      const route2 = shortestPathRoute(mid, end, adj, dist2);
+      if (!route2) continue;
+      if (route2.some((w) => w !== mid && route1Set.has(w))) continue;
+      usedPairs.add(makePairKey(start, end));
+      usedPairs.add(makePairKey(start, mid));
+      usedPairs.add(makePairKey(mid, end));
+      return {
+        start,
+        mid,
+        end,
+        par: dist1 + dist2,
+        route: [...route1, ...route2.slice(1)],
+      };
+    }
+  }
+  return null;
+}
+
 function pickSeededDailyPuzzles(dayIndex, adj, count = 3) {
   const candidates = Array.from(adj.keys())
     .filter((w) => !BANNED_HUBS.has(w) && !isProfane(w) && /^[a-z]+$/.test(w) && adj.get(w).length >= 10)
@@ -660,7 +728,8 @@ function pickSeededDailyPuzzles(dayIndex, adj, count = 3) {
   const puzzles = [];
   const usedPairs = new Set();
   const rng = mulberry32(dayIndex >>> 0);
-  for (let attempt = 0; attempt < 1200 && puzzles.length < count; attempt++) {
+  const normalCount = Math.max(0, count - 1);
+  for (let attempt = 0; attempt < 1200 && puzzles.length < normalCount; attempt++) {
     const start = candidates[Math.floor(rng() * candidates.length)];
     const end = candidates[Math.floor(rng() * candidates.length)];
     if (start === end) continue;
@@ -673,6 +742,10 @@ function pickSeededDailyPuzzles(dayIndex, adj, count = 3) {
       usedPairs.add(pairKey);
       puzzles.push({ start, end, par: dist, route });
     }
+  }
+  if (puzzles.length === normalCount && count >= 3) {
+    const midPuzzle = pickSeededMidPuzzle(rng, candidates, adj, usedPairs);
+    if (midPuzzle) puzzles.push(midPuzzle);
   }
   return puzzles;
 }
@@ -781,7 +854,7 @@ function maybeAutocorrect(word) {
   if (gameMode === "sandbox" && sandboxMod !== "en") return null;
   if (!/^[a-z]+$/.test(word) || word.length < 3) return null;
   if (isProfane(word)) return null;
-  if (word === daily.start || word === daily.end || knownWords.has(word)) return null;
+  if (word === daily.start || word === daily.mid || word === daily.end || knownWords.has(word)) return null;
   if (dictWords.size > 0 && dictWords.has(word)) return null;
   const maxDist = dictWords.size > 0 ? (word.length <= 4 ? 1 : 2) : 1;
   const fromKnown = findClosestInSet(word, [knownWords], maxDist);
@@ -1005,6 +1078,9 @@ function aphleionDecode(str) {
     if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
       parsed.dayNightMode = "auto";
     }
+    if (!parsed.midCheckpoint || typeof parsed.midCheckpoint !== "object") {
+      parsed.midCheckpoint = null;
+    }
     return parsed;
   } catch {
     return null;
@@ -1028,6 +1104,7 @@ function createDefaultSave(dayIndex) {
     dailyJackpots: 0,
     volume: 1,
     dayNightMode: "auto",
+    midCheckpoint: null,
   };
 }
 
@@ -1108,6 +1185,7 @@ function loadSaveData(today) {
       dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
         ? decoded.dayNightMode
         : "auto",
+      midCheckpoint: null,
     };
     try {
       localStorage.setItem(SAVE_KEY, aphleionEncode(rolled));
@@ -1148,7 +1226,7 @@ async function loadDailyPuzzles() {
   const puzzles = pickSeededDailyPuzzles(dayIndex, adj, 3);
   const usedPairs = new Set(puzzles.map((p) => makePairKey(p.start, p.end)));
   let offset = 0;
-  while (puzzles.length < 3 && offset < DAILY_PUZZLES.length * 2) {
+  while (puzzles.length < 2 && offset < DAILY_PUZZLES.length * 2) {
     const idx = (((dayIndex + offset) % DAILY_PUZZLES.length) + DAILY_PUZZLES.length) % DAILY_PUZZLES.length;
     const candidate = DAILY_PUZZLES[idx];
     const key = makePairKey(candidate.start, candidate.end);
@@ -1157,6 +1235,10 @@ async function loadDailyPuzzles() {
       puzzles.push(candidate);
     }
     offset++;
+  }
+  if (puzzles.length < 3) {
+    const midFb = DAILY_MID_FALLBACKS[((dayIndex % DAILY_MID_FALLBACKS.length) + DAILY_MID_FALLBACKS.length) % DAILY_MID_FALLBACKS.length];
+    puzzles.push(midFb);
   }
   return puzzles;
 }
@@ -1169,7 +1251,7 @@ const dailyPuzzles = await loadDailyPuzzles();
 let resultsChanged = false;
 for (let i = 0; i < dailyPuzzles.length; i++) {
   const res = saveData.results[i];
-  if (res && (res.start !== dailyPuzzles[i].start || res.end !== dailyPuzzles[i].end)) {
+  if (res && (res.start !== dailyPuzzles[i].start || res.end !== dailyPuzzles[i].end || (res.mid || null) !== (dailyPuzzles[i].mid || null))) {
     saveData.results[i] = null;
     resultsChanged = true;
   }
@@ -1185,6 +1267,9 @@ let isReplaying = Boolean(saveData.results[currentPuzzleIndex]);
 let gameMode = "daily";
 let sandboxMod = getSandboxModObj(saveData.sandboxMod).id;
 let sandboxSolved = 0;
+let risingTidesRound = 0;
+let risingTidesSolved = 0;
+let startingRisingTides = false;
 let startingSandbox = false;
 let endlessStrikes = 0;
 let strikePopTimers = [0, 0, 0];
@@ -1299,8 +1384,64 @@ async function pickSandboxPair() {
       if (end !== start) return { start, end, par: 0, startLang: langA.id, endLang: langB.id };
     }
   } else {
+    if (sandboxMod === "en" && Math.random() < 0.1) {
+      const { words, adj } = await loadLangGraph("en");
+      if (words.length >= 10) {
+        const hubs = words.filter((w) => !BANNED_HUBS.has(w) && !isProfane(w) && /^[a-z]+$/.test(w) && (adj.get(w)?.length || 0) >= 8);
+        const pool = hubs.length >= 10 ? hubs : words;
+        const midSandbox = pickSeededMidPuzzle(Math.random, pool, adj, new Set());
+        if (midSandbox) {
+          return {
+            start: midSandbox.start,
+            mid: midSandbox.mid,
+            end: midSandbox.end,
+            par: midSandbox.par,
+            startLang: "en",
+            endLang: "en",
+          };
+        }
+      }
+    }
     const pair = await pickBfsPair(sandboxMod);
     if (pair) return pair;
+  }
+  const enPair = await pickBfsPair("en");
+  if (enPair) return enPair;
+  const fb = DAILY_PUZZLES[Math.floor(Math.random() * DAILY_PUZZLES.length)];
+  return { start: fb.start, end: fb.end, par: fb.par, startLang: "en", endLang: "en" };
+}
+
+async function pickRisingTidesPair(requireMid) {
+  if (requireMid) {
+    const { words, adj } = await loadLangGraph("en");
+    if (words.length >= 10) {
+      const hubs = words.filter(
+        (w) => !BANNED_HUBS.has(w) && !isProfane(w) && /^[a-z]+$/.test(w) && (adj.get(w)?.length || 0) >= 8
+      );
+      const pool = hubs.length >= 10 ? hubs : words;
+      for (let i = 0; i < 8; i++) {
+        const midPuzzle = pickSeededMidPuzzle(Math.random, pool, adj, new Set());
+        if (midPuzzle) {
+          return {
+            start: midPuzzle.start,
+            mid: midPuzzle.mid,
+            end: midPuzzle.end,
+            par: midPuzzle.par,
+            startLang: "en",
+            endLang: "en",
+          };
+        }
+      }
+    }
+    const midFb = DAILY_MID_FALLBACKS[Math.floor(Math.random() * DAILY_MID_FALLBACKS.length)];
+    return {
+      start: midFb.start,
+      mid: midFb.mid,
+      end: midFb.end,
+      par: midFb.par,
+      startLang: "en",
+      endLang: "en",
+    };
   }
   const enPair = await pickBfsPair("en");
   if (enPair) return enPair;
@@ -1393,16 +1534,18 @@ async function loadHintMeanings() {
     }
     return;
   }
-  const sWord = daily.start;
-  const eWord = daily.end;
-  const sLang = daily.startLang || "en";
-  const eLang = daily.endLang || "en";
+  const sWord = daily.mid && midReached ? daily.mid : daily.start;
+  const eWord = daily.mid && !midReached ? daily.mid : daily.end;
+  const sLang = daily.mid && midReached ? "en" : (daily.startLang || "en");
+  const eLang = daily.mid && !midReached ? "en" : (daily.endLang || "en");
   renderHintRows(sWord, "Loading...", eWord, "Loading...");
   const [sDef, eDef] = await Promise.all([
     lookupMeaning(sWord, sLang),
     lookupMeaning(eWord, eLang),
   ]);
-  if (daily.start === sWord && daily.end === eWord) {
+  const curS = daily.mid && midReached ? daily.mid : daily.start;
+  const curE = daily.mid && !midReached ? daily.mid : daily.end;
+  if (curS === sWord && curE === eWord) {
     renderHintRows(sWord, sDef, eWord, eDef);
   }
 }
@@ -1724,6 +1867,10 @@ const ISLAND_Y = -172;
 const ROCK_W = 144;
 const ROCK_H = 72;
 const ROCK_TARGET_Y = -44;
+const TIDE_ROCK_TIME = 25;
+let tideTimer = TIDE_ROCK_TIME;
+let tideSinking = false;
+let tideSinkTimer = 0;
 const ROCK_SPACING = 230;
 const FIRST_ROCK_X = START_ISLAND_X + ISLAND_W + 90;
 
@@ -1750,6 +1897,31 @@ let currentRockIndex = -1;
 const usedWords = new Set([daily.start]);
 let currentWord = daily.start;
 
+const MID_ISLAND_W = 420;
+function getMidIslandH() {
+  return isReady(midIslandImg)
+    ? Math.round(MID_ISLAND_W * (midIslandImg.naturalHeight / midIslandImg.naturalWidth))
+    : 168;
+}
+function getMidIslandY() {
+  return 20 - getMidIslandH();
+}
+function getMidStandY() {
+  return -96;
+}
+function getPlayZoom() {
+  const minPlayZoom = Math.min(1.05, (canvas.width - 36) / (ROCK_SPACING + ROCK_W));
+  return Math.min(1.45, Math.max(minPlayZoom, canvas.width / 820));
+}
+
+let midIslandX = null;
+let midReached = false;
+let midJackpot = false;
+let midCutscenePhase = 0;
+let midCutsceneTimer = 0;
+let midWalkStartX = 0;
+let midWalkEndX = 0;
+let midLeg2RockIdx = -1;
 let endIslandX = Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - ISLAND_W);
 
 const jeff = {
@@ -2109,8 +2281,8 @@ const fishes = [
 ];
 
 function spawnNextRock() {
-  const idx = rocks.length;
-  const x = FIRST_ROCK_X + idx * ROCK_SPACING;
+  const prev = rocks[rocks.length - 1];
+  const x = prev ? prev.x + ROCK_SPACING : FIRST_ROCK_X;
   rocks.push({
     x,
     y: 45,
@@ -2154,7 +2326,7 @@ function shouldPlayBeachSound() {
   return (
     !document.hidden &&
     !jackpotActive &&
-    (state === "cutscene" || state === "playing" || state === "won" || state === "gameover")
+    (state === "cutscene" || state === "midcutscene" || state === "playing" || state === "won" || state === "gameover")
   );
 }
 
@@ -2225,6 +2397,7 @@ function updateSkipBtn() {
     state === "playing" &&
     gameMode !== "tutorial" &&
     gameMode !== "endless" &&
+    gameMode !== "risingtides" &&
     !tutorialActive &&
     !checkingWord &&
     !jeff.jumping &&
@@ -2233,6 +2406,57 @@ function updateSkipBtn() {
     saveData.coins >= 5 &&
     afkSeconds >= 10;
   skipBtn.classList.toggle("hidden", !show);
+}
+
+function startTideSink() {
+  if (tideSinking) return;
+  tideSinking = true;
+  tideSinkTimer = 0;
+  input.disabled = true;
+  if (isMobileDevice()) input.blur();
+  if (currentRockIndex >= 0) {
+    rocks[currentRockIndex].targetY = 34;
+  }
+  const wx = canvas.width / 2 + (jeff.x + JEFF_W / 2 - camX) * zoom;
+  const wy = canvas.height / 2 + (0 - camY) * zoom;
+  for (let i = 0; i < 18; i++) {
+    winParticles.push({
+      x: wx + (Math.random() - 0.5) * 36,
+      y: wy,
+      vx: (Math.random() - 0.5) * 180,
+      vy: -90 - Math.random() * 140,
+      size: 4 + Math.floor(Math.random() * 4),
+      color: i % 2 === 0 ? "#f4f8fb" : "#8ecae6",
+      life: 0.45 + Math.random() * 0.25,
+      maxLife: 0.7,
+    });
+  }
+}
+
+function triggerTideGameOver() {
+  state = "gameover";
+  winLanded = true;
+  winAnimTimer = 0;
+  winParticles = [];
+  winBgParticles = [];
+  winNinjaPoofed = false;
+  winSmokeTimer = 0;
+  winEffectTimer = 0;
+  winNextShotTime = 0.32;
+  winRecoil = 0;
+  replayBtnRect = null;
+  menuBtnRect = null;
+  sandboxWinModRect = null;
+  if (isMobileDevice()) input.blur();
+  input.style.display = "none";
+  linkBtn.style.display = "none";
+  hintWrap.style.display = "none";
+  if (gameMenuBtn) gameMenuBtn.style.display = "none";
+  hintWrap.classList.remove("click-open");
+  hintWrap.classList.remove("hover-open");
+  updateSkipBtn();
+  updateSettingsBtn();
+  syncGameAudio();
 }
 
 function getEndlessMinLength(stoneCount) {
@@ -2279,7 +2503,7 @@ function resetAfk() {
 }
 
 async function submitWord() {
-  if (state !== "playing" || jeff.jumping || checkingWord || jackpotActive) return;
+  if (state !== "playing" || jeff.jumping || checkingWord || jackpotActive || tideSinking) return;
   resetAfk();
   const word = input.value.trim().toLowerCase();
   if (!word) return;
@@ -2328,13 +2552,20 @@ async function submitWord() {
     return;
   }
 
-  if (usedWords.has(word)) {
+  const hasMidIsland = gameMode !== "endless" && Boolean(daily.mid);
+  const isFinalGoalCheck =
+    gameMode !== "endless" &&
+    (!hasMidIsland || midReached) &&
+    (word === daily.end ||
+      (gameMode === "sandbox" && normalizeForHub(word) === normalizeForHub(daily.end)));
+
+  if (!isFinalGoalCheck && usedWords.has(word)) {
     showNotice("Already used");
     return;
   }
 
   const currentTokens = currentWord.split(/\s+/);
-  if (word.split(/\s+/).some((t) => currentTokens.includes(t))) {
+  if (!isFinalGoalCheck && word.split(/\s+/).some((t) => currentTokens.includes(t))) {
     showNotice("Can't reuse current word");
     return;
   }
@@ -2387,6 +2618,24 @@ async function submitWord() {
   }
 
   if (!ok) {
+    if (gameMode === "risingtides") {
+      tideTimer = Math.max(0, tideTimer - 4);
+      penaltyFlashTimer = 1.1;
+      if (currentRockIndex >= 0) {
+        const sinkP = 1 - Math.max(0, tideTimer / TIDE_ROCK_TIME);
+        rocks[currentRockIndex].targetY = ROCK_TARGET_Y + sinkP * 58;
+      }
+      if (tideTimer <= 0) {
+        startTideSink();
+        return;
+      }
+      showNotice(
+        profaneRoast
+          ? `${profaneRoast} (-4s!)`
+          : `${word} doesn't correlate with ${currentWord} (-4s!)`
+      );
+      return;
+    }
     if (gameMode === "endless") {
       endlessStrikes++;
       if (endlessStrikes >= 1 && endlessStrikes <= 3) {
@@ -2426,8 +2675,58 @@ async function submitWord() {
   dragPointerId = null;
   updateCenterCamBtn();
 
+  const reachedMid =
+    hasMidIsland &&
+    !midReached &&
+    (word === daily.mid ||
+      (gameMode === "sandbox" && normalizeForHub(word) === normalizeForHub(daily.mid)));
+
+  if (reachedMid) {
+    midJackpot = isJackpot;
+    jackpotPending = isJackpot;
+    jackpotActive = false;
+    jackpotTimer = 0;
+    jackpotLandNotice = isJackpot;
+    const lastRock = rocks[currentRockIndex];
+    midIslandX = lastRock.x + ROCK_SPACING;
+    rocks.pop();
+    midWalkStartX = midIslandX + 36;
+    midWalkEndX = midIslandX + MID_ISLAND_W - JEFF_W - 28;
+    startJumpTo(midWalkStartX, getMidStandY());
+    state = "midcutscene";
+    midCutscenePhase = 0;
+    midCutsceneTimer = 0;
+    if (isMobileDevice()) input.blur();
+    input.disabled = true;
+    hintWrap.classList.remove("click-open");
+    hintWrap.classList.remove("hover-open");
+    updateSkipBtn();
+    targetZoom = getPlayZoom();
+    targetCamX = midIslandX + MID_ISLAND_W * 0.35;
+    targetCamY = -45;
+    canvas.style.cursor = "default";
+    if (gameMode === "daily" && currentPuzzleIndex === 2 && !isReplaying) {
+      saveData.midCheckpoint = {
+        start: daily.start,
+        mid: daily.mid,
+        end: daily.end,
+        hops,
+        elapsedSeconds: Number(elapsedSeconds.toFixed(1)),
+        usedWords: Array.from(usedWords),
+        playerRoute: [...playerRoute],
+        rocks: rocks.map((r) => ({ x: r.x, word: r.word, gold: Boolean(r.gold) })),
+        midIslandX,
+        midJackpot: Boolean(midJackpot),
+      };
+      persistSaveData();
+    }
+    syncGameAudio();
+    return;
+  }
+
   const reachedGoal =
     gameMode !== "endless" &&
+    (!hasMidIsland || midReached) &&
     (word === daily.end ||
       (gameMode === "sandbox" && normalizeForHub(word) === normalizeForHub(daily.end)));
 
@@ -2472,6 +2771,8 @@ async function submitWord() {
       setTutorialStep(null);
     } else if (gameMode === "sandbox") {
       sandboxSolved++;
+    } else if (gameMode === "risingtides") {
+      risingTidesSolved++;
     } else {
       const earned = getEarnedStars();
       const prev = saveData.results[currentPuzzleIndex];
@@ -2482,6 +2783,7 @@ async function submitWord() {
       if (!prev || earned > prev.stars || (earned === prev.stars && elapsedSeconds < prev.time)) {
         saveData.results[currentPuzzleIndex] = {
           start: daily.start,
+          mid: daily.mid || null,
           end: daily.end,
           stars: earned,
           hops,
@@ -2491,6 +2793,7 @@ async function submitWord() {
         };
       } else if (prev) {
         prev.start = daily.start;
+        prev.mid = daily.mid || null;
         prev.end = daily.end;
         prev.underPar = keepUnderPar;
         if (!Array.isArray(prev.playerRoute) || prev.playerRoute.length === 0) {
@@ -2516,6 +2819,9 @@ async function submitWord() {
         dailyPayoutThisRun = 2;
         saveData.coins += 2;
       }
+      if (!isReplaying && currentPuzzleIndex === 2) {
+        saveData.midCheckpoint = null;
+      }
       if (!isReplaying && currentPuzzleIndex < 2 && !saveData.results[currentPuzzleIndex + 1]) {
         saveData.puzzleIdx = currentPuzzleIndex + 1;
       }
@@ -2534,6 +2840,7 @@ async function submitWord() {
   rocks[currentRockIndex].gold = isJackpot;
   currentRockIndex++;
   const landedRock = rocks[currentRockIndex];
+  tideTimer = TIDE_ROCK_TIME;
   jackpotPending = isJackpot;
   jackpotActive = false;
   jackpotTimer = 0;
@@ -2598,11 +2905,12 @@ function spawnWinConfetti() {
 function getWinCardLayout() {
   const isSandbox = gameMode === "sandbox";
   const isEndless = gameMode === "endless";
+  const isRisingTides = gameMode === "risingtides";
   const isTutorialWin = gameMode === "tutorial";
-  const allDone = !isSandbox && !isEndless && !isTutorialWin && saveData.results.every(Boolean);
-  const showMenuBtn = !isTutorialWin && (isSandbox || isEndless || !(currentPuzzleIndex < 2 && !allDone));
+  const allDone = !isSandbox && !isEndless && !isRisingTides && !isTutorialWin && saveData.results.every(Boolean);
+  const showMenuBtn = !isTutorialWin && (isSandbox || isEndless || isRisingTides || !(currentPuzzleIndex < 2 && !allDone));
   const cardW = Math.min(350, canvas.width - 32);
-  const cardH = isSandbox ? 306 : isEndless ? 300 : showMenuBtn ? 388 : 338;
+  const cardH = isSandbox ? 306 : isEndless || isRisingTides ? 300 : showMenuBtn ? 388 : 338;
   const cardX = (canvas.width - cardW) / 2;
   const cardY = Math.max(64, (canvas.height - cardH) / 2 - 10);
   const sideSpace = cardX >= 140;
@@ -2619,6 +2927,7 @@ function getWinCardLayout() {
   return {
     isSandbox,
     isEndless,
+    isRisingTides,
     isTutorialWin,
     allDone,
     showMenuBtn,
@@ -2848,44 +3157,12 @@ function spawnStarSparkles(x, y) {
 }
 
 function resetGame() {
-  state = "cutscene";
-  cutsceneTimer = 0;
-  cutscenePhase = 0;
   checkingWord = false;
-
-  rocks.length = 0;
-  rocks.push({
-    x: FIRST_ROCK_X,
-    y: 45,
-    targetY: ROCK_TARGET_Y,
-    img: pickRandomRock(),
-    word: "",
-    gold: false,
-  });
-
-  currentRockIndex = -1;
-  usedWords.clear();
-  usedWords.add(daily.start);
-  currentWord = daily.start;
-  playerRoute = [daily.start];
-  hops = 0;
   endlessStrikes = 0;
   strikePopTimers = [0, 0, 0];
-
-  endIslandX = gameMode === "endless"
-    ? null
-    : Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - ISLAND_W);
-
-  jeff.x = JEFF_START_X;
-  jeff.y = JEFF_START_Y;
-  jeff.jumping = false;
-  jeff.jumpT = 0;
-  jeff.fromX = JEFF_START_X;
-  jeff.fromY = JEFF_START_Y;
-  jeff.toX = JEFF_START_X;
-  jeff.toY = JEFF_START_Y;
-
-  elapsedSeconds = 0;
+  tideTimer = TIDE_ROCK_TIME;
+  tideSinking = false;
+  tideSinkTimer = 0;
   penaltyFlashTimer = 0;
   noticeText = "";
   noticeTimer = 0;
@@ -2912,15 +3189,131 @@ function resetGame() {
   goalJackpot = false;
   jackpotCoinAnim.active = false;
   if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
-  updateSkipBtn();
 
-  const totalW = endIslandX !== null ? endIslandX + ISLAND_W : FIRST_ROCK_X + ROCK_SPACING * 2.2;
-  zoom = canvas.width / totalW;
-  targetZoom = zoom;
-  camX = totalW / 2;
-  targetCamX = camX;
-  camY = -45;
-  targetCamY = camY;
+  const cp = gameMode === "daily" && currentPuzzleIndex === 2 && !isReplaying && !saveData.results[2]
+    ? saveData.midCheckpoint
+    : null;
+  const validCp =
+    cp &&
+    daily.mid &&
+    cp.start === daily.start &&
+    cp.mid === daily.mid &&
+    cp.end === daily.end &&
+    Array.isArray(cp.rocks) &&
+    Array.isArray(cp.usedWords) &&
+    Array.isArray(cp.playerRoute) &&
+    typeof cp.midIslandX === "number";
+
+  if (validCp) {
+    rocks.length = 0;
+    for (let i = 0; i < cp.rocks.length; i++) {
+      const cr = cp.rocks[i];
+      rocks.push({
+        x: cr.x,
+        y: ROCK_TARGET_Y,
+        targetY: ROCK_TARGET_Y,
+        img: pickRandomRock(),
+        word: cr.word || "",
+        gold: Boolean(cr.gold),
+      });
+    }
+    usedWords.clear();
+    for (const uw of cp.usedWords) usedWords.add(uw);
+    playerRoute = [...cp.playerRoute];
+    currentWord = daily.mid;
+    hops = cp.hops || 0;
+    elapsedSeconds = cp.elapsedSeconds || 0;
+    midReached = true;
+    midJackpot = Boolean(cp.midJackpot);
+    midIslandX = cp.midIslandX;
+    rocks.push({
+      x: midIslandX + MID_ISLAND_W + 90,
+      y: 45,
+      targetY: ROCK_TARGET_Y,
+      img: pickRandomRock(),
+      word: "",
+      gold: false,
+    });
+    midLeg2RockIdx = rocks.length - 1;
+    currentRockIndex = midLeg2RockIdx - 1;
+    endIslandX = Math.max(
+      rocks[midLeg2RockIdx].x + ROCK_SPACING * 1.5,
+      midIslandX + Math.ceil(canvas.width * 1.18) - ISLAND_W
+    );
+    midWalkStartX = midIslandX + 36;
+    midWalkEndX = midIslandX + MID_ISLAND_W - JEFF_W - 28;
+    jeff.x = midWalkEndX;
+    jeff.y = getMidStandY();
+    jeff.jumping = false;
+    jeff.jumpT = 0;
+    jeff.fromX = jeff.x;
+    jeff.fromY = jeff.y;
+    jeff.toX = jeff.x;
+    jeff.toY = jeff.y;
+    state = "midcutscene";
+    midCutscenePhase = 2;
+    midCutsceneTimer = 0;
+    const leg2Span = endIslandX + ISLAND_W - midIslandX;
+    zoom = canvas.width / leg2Span;
+    targetZoom = zoom;
+    camX = midIslandX + leg2Span / 2;
+    targetCamX = camX;
+    camY = -45;
+    targetCamY = camY;
+  } else {
+    state = "cutscene";
+    cutsceneTimer = 0;
+    cutscenePhase = 0;
+    rocks.length = 0;
+    rocks.push({
+      x: FIRST_ROCK_X,
+      y: 45,
+      targetY: ROCK_TARGET_Y,
+      img: pickRandomRock(),
+      word: "",
+      gold: false,
+    });
+    currentRockIndex = -1;
+    usedWords.clear();
+    usedWords.add(daily.start);
+    currentWord = daily.start;
+    playerRoute = [daily.start];
+    hops = 0;
+    elapsedSeconds = 0;
+    midReached = false;
+    midJackpot = false;
+    midCutscenePhase = 0;
+    midCutsceneTimer = 0;
+    midLeg2RockIdx = -1;
+    midIslandX = daily.mid
+      ? Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - MID_ISLAND_W)
+      : null;
+    endIslandX = gameMode === "endless" || daily.mid
+      ? null
+      : Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - ISLAND_W);
+
+    jeff.x = JEFF_START_X;
+    jeff.y = JEFF_START_Y;
+    jeff.jumping = false;
+    jeff.jumpT = 0;
+    jeff.fromX = JEFF_START_X;
+    jeff.fromY = JEFF_START_Y;
+    jeff.toX = JEFF_START_X;
+    jeff.toY = JEFF_START_Y;
+
+    const totalW = endIslandX !== null
+      ? endIslandX + ISLAND_W
+      : midIslandX !== null
+        ? midIslandX + MID_ISLAND_W
+        : FIRST_ROCK_X + ROCK_SPACING * 2.2;
+    zoom = canvas.width / totalW;
+    targetZoom = zoom;
+    camX = totalW / 2;
+    targetCamX = camX;
+    camY = -45;
+    targetCamY = camY;
+  }
+  updateSkipBtn();
 
   input.value = "";
   input.disabled = true;
@@ -2966,7 +3359,7 @@ function openRecapModal() {
 
     const pairEl = document.createElement("div");
     pairEl.className = "recap-pair";
-    pairEl.textContent = `${p.start} -> ${p.end}`;
+    pairEl.textContent = p.mid ? `${p.start} -> ${p.mid} -> ${p.end}` : `${p.start} -> ${p.end}`;
     card.appendChild(pairEl);
 
     const starsWrap = document.createElement("div");
@@ -3045,7 +3438,8 @@ function buildDailyShareText() {
     const stars = res ? res.stars : 0;
     const starEmojis = "⭐".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
     const hopInfo = res ? `${res.hops}/${p.par} hops` : "0 hops";
-    lines.push(`${i + 1}. ${p.start} -> ${p.end} ${starEmojis} (${hopInfo})`);
+    const pairLabel = p.mid ? `${p.start} -> ${p.mid} -> ${p.end}` : `${p.start} -> ${p.end}`;
+    lines.push(`${i + 1}. ${pairLabel} ${starEmojis} (${hopInfo})`);
   }
   lines.push(`Streak: ${saveData.streak}`);
   lines.push(window.location.href);
@@ -3171,9 +3565,10 @@ function drawRecapScreenshotCanvas(useSpriteImgs) {
     c.fillStyle = "#94a3b8";
     c.fillText(`PUZZLE ${i + 1}`, cx + cardW / 2, cardY + 34);
 
-    c.font = "bold 20px monospace";
+    const shotLabel = p.mid ? `${p.start} -> ${p.mid} -> ${p.end}` : `${p.start} -> ${p.end}`;
+    c.font = p.mid ? "bold 15px monospace" : "bold 20px monospace";
     c.fillStyle = "#8ecae6";
-    c.fillText(`${p.start} -> ${p.end}`, cx + cardW / 2, cardY + 74);
+    c.fillText(shotLabel, cx + cardW / 2, cardY + 74);
 
     const stars = res ? res.stars : 0;
     const starY = cardY + 148;
@@ -3347,6 +3742,20 @@ async function startSandboxRound() {
   }
 }
 
+async function startRisingTidesRound() {
+  if (startingRisingTides) return;
+  startingRisingTides = true;
+  gameMode = "risingtides";
+  try {
+    const requireMid = risingTidesRound > 0 && risingTidesRound % 3 === 0;
+    daily = await pickRisingTidesPair(requireMid);
+    resetGame();
+    loadHintMeanings();
+  } finally {
+    startingRisingTides = false;
+  }
+}
+
 function goToMenu() {
   closeRecapModal();
   closeShareModal();
@@ -3360,6 +3769,9 @@ function goToMenu() {
   jackpotCoinAnim.active = false;
   updateSkipBtn();
   state = "menu";
+  midIslandX = null;
+  midReached = false;
+  midJackpot = false;
   camPanOffset = 0;
   isDraggingCam = false;
   dragPointerId = null;
@@ -3381,8 +3793,12 @@ function goToMenu() {
 
 if (gameMenuBtn) {
   gameMenuBtn.addEventListener("click", () => {
-    if (state === "playing" || state === "cutscene") {
+    if (state === "playing" || state === "cutscene" || state === "midcutscene") {
       if (isMobileDevice() && document.activeElement === input) input.blur();
+      const quitTextEl = document.getElementById("confirm-quit-text");
+      if (quitTextEl) {
+        quitTextEl.textContent = "Are you sure? Your current progression will not save once you exit.";
+      }
       if (confirmQuitModal) confirmQuitModal.classList.remove("hidden");
     }
   });
@@ -3397,6 +3813,10 @@ if (confirmQuitNoBtn) {
 if (confirmQuitYesBtn) {
   confirmQuitYesBtn.addEventListener("click", () => {
     if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
+    if (gameMode === "daily" && currentPuzzleIndex === 2 && !isReplaying && saveData.midCheckpoint) {
+      saveData.midCheckpoint = null;
+      persistSaveData();
+    }
     goToMenu();
   });
 }
@@ -3419,6 +3839,14 @@ canvas.addEventListener("click", (e) => {
       startEndlessRound();
     } else if (gameMode === "sandbox") {
       startSandboxRound();
+    } else if (gameMode === "risingtides") {
+      if (state === "gameover") {
+        risingTidesRound = 1;
+        risingTidesSolved = 0;
+      } else {
+        risingTidesRound++;
+      }
+      startRisingTidesRound();
     } else {
       const allDone = saveData.results.every(Boolean);
       if (currentPuzzleIndex < 2 && !allDone) {
@@ -3465,6 +3893,7 @@ function skipCurrentPuzzle() {
   if (!prev) {
     saveData.results[currentPuzzleIndex] = {
       start: daily.start,
+      mid: daily.mid || null,
       end: daily.end,
       stars: 0,
       hops,
@@ -3472,6 +3901,9 @@ function skipCurrentPuzzle() {
       underPar: false,
       skipped: true,
     };
+  }
+  if (currentPuzzleIndex === 2) {
+    saveData.midCheckpoint = null;
   }
   if (currentPuzzleIndex < 2 && !saveData.results[currentPuzzleIndex + 1]) {
     saveData.puzzleIdx = currentPuzzleIndex + 1;
@@ -3686,17 +4118,89 @@ function update(dt, rawDt) {
     } else if (cutscenePhase === 1 && !jeff.jumping) {
       cutscenePhase = 2;
       spawnNextRock();
-      const minPlayZoom = Math.min(1.05, (canvas.width - 36) / (ROCK_SPACING + ROCK_W));
-      targetZoom = Math.min(1.45, Math.max(minPlayZoom, canvas.width / 820));
+      targetZoom = getPlayZoom();
       targetCamX = (rocks[0].x + ROCK_W / 2 + rocks[1].x + ROCK_W / 2) / 2;
       targetCamY = -45;
     } else if (cutscenePhase === 2 && cutsceneTimer > 2.6) {
+      if (daily.mid && !midReached) {
+        midIslandX = null;
+      }
       state = "playing";
       canvas.style.cursor = "grab";
       if (gameMode === "tutorial" && tutorialActive) {
         input.disabled = true;
         setTutorialStep("hud_goal");
       } else {
+        input.disabled = false;
+        if (!isMobileDevice()) input.focus();
+      }
+    }
+  } else if (state === "midcutscene") {
+    if (midCutscenePhase === 0) {
+      if (!jeff.jumping && !jackpotActive) {
+        midCutscenePhase = 1;
+        midCutsceneTimer = 0;
+        targetZoom = getPlayZoom();
+        targetCamX = jeff.x + JEFF_W / 2;
+        targetCamY = -45;
+      }
+    } else if (midCutscenePhase === 1) {
+      midCutsceneTimer += dt;
+      const walkDur = 1.35;
+      const wp = Math.min(1, midCutsceneTimer / walkDur);
+      jeff.x = midWalkStartX + (midWalkEndX - midWalkStartX) * wp;
+      jeff.y = getMidStandY() - Math.abs(Math.sin(wp * Math.PI * 5)) * 5;
+      targetZoom = getPlayZoom();
+      targetCamX = jeff.x + JEFF_W / 2;
+      targetCamY = -45;
+      if (wp >= 1) {
+        jeff.x = midWalkEndX;
+        jeff.y = getMidStandY();
+        midReached = true;
+        loadHintMeanings();
+        rocks.push({
+          x: midIslandX + MID_ISLAND_W + 90,
+          y: 45,
+          targetY: ROCK_TARGET_Y,
+          img: pickRandomRock(),
+          word: "",
+          gold: false,
+        });
+        midLeg2RockIdx = rocks.length - 1;
+        endIslandX = Math.max(
+          rocks[midLeg2RockIdx].x + ROCK_SPACING * 1.5,
+          midIslandX + Math.ceil(canvas.width * 1.18) - ISLAND_W
+        );
+        const leg2Span = endIslandX + ISLAND_W - midIslandX;
+        targetZoom = canvas.width / leg2Span;
+        targetCamX = midIslandX + leg2Span / 2;
+        targetCamY = -45;
+        midCutscenePhase = 2;
+        midCutsceneTimer = 0;
+      }
+    } else if (midCutscenePhase === 2) {
+      midCutsceneTimer += dt;
+      if (midCutsceneTimer > 0.9) {
+        midCutscenePhase = 3;
+        currentRockIndex = midLeg2RockIdx;
+        startJumpTo(rocks[currentRockIndex].x + 24, rocks[currentRockIndex].targetY - 84);
+      }
+    } else if (midCutscenePhase === 3) {
+      if (!jeff.jumping) {
+        midCutscenePhase = 4;
+        midCutsceneTimer = 0;
+        spawnNextRock();
+        targetZoom = getPlayZoom();
+        targetCamX = (rocks[currentRockIndex].x + ROCK_W / 2 + rocks[currentRockIndex + 1].x + ROCK_W / 2) / 2;
+        targetCamY = -45;
+      }
+    } else if (midCutscenePhase === 4) {
+      midCutsceneTimer += dt;
+      if (midCutsceneTimer > 0.75) {
+        endIslandX = null;
+        tideTimer = TIDE_ROCK_TIME;
+        state = "playing";
+        canvas.style.cursor = "grab";
         input.disabled = false;
         if (!isMobileDevice()) input.focus();
       }
@@ -3711,8 +4215,29 @@ function update(dt, rawDt) {
       }
     }
     if (!checkingWord) {
-      if (!jackpotActive) {
+      if (!jackpotActive && !tideSinking) {
         elapsedSeconds += rawDt;
+      }
+      if (gameMode === "risingtides") {
+        if (tideSinking) {
+          tideSinkTimer += rawDt;
+          if (currentRockIndex >= 0) {
+            rocks[currentRockIndex].targetY = 34;
+            jeff.y = rocks[currentRockIndex].y - 84;
+          }
+          if (tideSinkTimer >= 0.5) {
+            tideSinking = false;
+            triggerTideGameOver();
+          }
+        } else if (!jeff.jumping && !jackpotActive && !anyModalOpen() && currentRockIndex >= 0) {
+          tideTimer = Math.max(0, tideTimer - rawDt);
+          const sinkP = 1 - Math.max(0, tideTimer / TIDE_ROCK_TIME);
+          rocks[currentRockIndex].targetY = ROCK_TARGET_Y + sinkP * 58;
+          jeff.y = rocks[currentRockIndex].y - 84;
+          if (tideTimer <= 0) {
+            startTideSink();
+          }
+        }
       }
       if (!jeff.jumping && !jackpotActive && !anyModalOpen() && gameMode !== "tutorial" && !tutorialActive) {
         afkSeconds += rawDt;
@@ -4007,6 +4532,13 @@ function draw() {
       ctx.drawImage(startIslandImg, START_ISLAND_X, ISLAND_Y, ISLAND_W, ISLAND_H);
     }
 
+    if (midIslandX !== null && isReady(midIslandImg)) {
+      const mh = getMidIslandH();
+      const my = getMidIslandY();
+      ctx.drawImage(midIslandImg, midIslandX, my, MID_ISLAND_W, mh);
+      drawWordTag(daily.mid, midIslandX + MID_ISLAND_W / 2, my - 8, midJackpot);
+    }
+
     if (state !== "playing" && endIslandX !== null && isReady(endIslandImg)) {
       ctx.drawImage(endIslandImg, endIslandX, ISLAND_Y, ISLAND_W, ISLAND_H);
       drawWordTag(daily.end, endIslandX + ISLAND_W * 0.55, ISLAND_Y + 106, goalJackpot);
@@ -4043,7 +4575,7 @@ function draw() {
     ctx.fillStyle = "#ff5c5c";
     ctx.textAlign = "center";
     ctx.fillText(
-      gameMode === "endless" ? `STRIKE ${endlessStrikes}/3!` : "+5s!",
+      gameMode === "endless" ? `STRIKE ${endlessStrikes}/3!` : gameMode === "risingtides" ? "-4s!" : "+5s!",
       jeff.x + JEFF_W / 2,
       jeff.y - 10 - (1 - penaltyFlashTimer) * 28
     );
@@ -4093,13 +4625,40 @@ function draw() {
       } else {
         ctx.fillText(`Hops: ${hops}  Target: ${daily.par}`, 20, 38);
       }
-      ctx.fillText(`Reach: ${daily.end}`, 20, 38 + hudFont + 8);
+      const activeGoal = daily.mid && !midReached ? daily.mid : daily.end;
+      ctx.fillText(`Reach: ${activeGoal}`, 20, 38 + hudFont + 8);
     }
 
     ctx.font = `bold ${hudFont}px monospace`;
     ctx.fillStyle = penaltyFlashTimer > 0 ? "#ff6b6b" : theme.hudText;
     ctx.textAlign = "right";
     ctx.fillText(`${elapsedSeconds.toFixed(1)}s`, canvas.width - 24, 38);
+
+    if (gameMode === "risingtides" && (state === "playing" || state === "cutscene" || state === "midcutscene")) {
+      const spriteSize = isReady(timerSpriteImg) ? timerSpriteImg.naturalWidth * 3 : 96;
+      const barRect = inputBar ? inputBar.getBoundingClientRect() : null;
+      const canPlaceLeft = barRect && barRect.width > 0 && barRect.left >= spriteSize + 22;
+      const tx = canPlaceLeft ? barRect.left - spriteSize / 2 - 14 : canvas.width / 2;
+      const ty = canPlaceLeft ? barRect.top + barRect.height / 2 : 124;
+
+      if (isReady(timerSpriteImg)) {
+        ctx.save();
+        if (checkingWord) ctx.globalAlpha = 0.72;
+        ctx.drawImage(timerSpriteImg, tx - spriteSize / 2, ty - spriteSize / 2, spriteSize, spriteSize);
+        ctx.restore();
+      }
+
+      const secsLeft = Math.max(0, Math.ceil(tideTimer));
+      ctx.font = "bold 28px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#090d12";
+      ctx.strokeText(`${secsLeft}`, tx, ty + 1);
+      ctx.fillStyle = checkingWord ? "#8ecae6" : secsLeft <= 5 ? "#ff5c5c" : "#f4f8fb";
+      ctx.fillText(`${secsLeft}`, tx, ty + 1);
+      ctx.textBaseline = "alphabetic";
+    }
   }
 
   if (jackpotActive) {
@@ -4166,6 +4725,7 @@ function draw() {
     const {
       isSandbox,
       isEndless,
+      isRisingTides,
       isTutorialWin,
       showMenuBtn,
       cardW,
@@ -4287,15 +4847,21 @@ function draw() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "bold 26px monospace";
-    ctx.fillStyle = isEndless ? "#ff5c5c" : "#f4f8fb";
-    ctx.fillText(isEndless ? "STRUCK OUT!" : "CROSSED!", canvas.width / 2, cardY + 38);
+    ctx.fillStyle = isEndless || (isRisingTides && state === "gameover") ? "#ff5c5c" : "#f4f8fb";
+    ctx.fillText(
+      isEndless ? "STRUCK OUT!" : isRisingTides && state === "gameover" ? "SUNKEN!" : "CROSSED!",
+      canvas.width / 2,
+      cardY + 38
+    );
 
     const pairLabel = isEndless
       ? `Started: ${daily.start}`
       : isSandbox && sandboxMod === "random" && daily.startLang && daily.endLang
         ? `${daily.start} (${daily.startLang.toUpperCase()}) -> ${daily.end} (${daily.endLang.toUpperCase()})`
-        : `${daily.start} -> ${daily.end}`;
-    ctx.font = "bold 15px monospace";
+        : daily.mid
+          ? `${daily.start} -> ${daily.mid} -> ${daily.end}`
+          : `${daily.start} -> ${daily.end}`;
+    ctx.font = daily.mid ? "bold 13px monospace" : "bold 15px monospace";
     ctx.fillStyle = "#8ecae6";
     ctx.fillText(pairLabel, canvas.width / 2, cardY + 66);
 
@@ -4342,6 +4908,24 @@ function draw() {
       ctx.font = "bold 15px monospace";
       ctx.fillStyle = "#94a3b8";
       ctx.fillText(`Time: ${elapsedSeconds.toFixed(1)}s`, canvas.width / 2, cardY + 178);
+
+      btnY = cardY + 196;
+    } else if (isRisingTides) {
+      ctx.font = "bold 16px monospace";
+      ctx.fillStyle = "#ffd166";
+      ctx.fillText(`Rising Tides (Round ${risingTidesRound})`, canvas.width / 2, cardY + 100);
+
+      ctx.font = "bold 16px monospace";
+      ctx.fillStyle = "#f4f8fb";
+      ctx.fillText(`Hops: ${hops}   Target: ${daily.par}`, canvas.width / 2, cardY + 130);
+
+      ctx.font = "bold 15px monospace";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(`Time: ${elapsedSeconds.toFixed(1)}s`, canvas.width / 2, cardY + 154);
+
+      ctx.font = "bold 15px monospace";
+      ctx.fillStyle = "#8ecae6";
+      ctx.fillText(`Solved: ${risingTidesSolved}`, canvas.width / 2, cardY + 178);
 
       btnY = cardY + 196;
     } else {
@@ -4425,9 +5009,9 @@ function draw() {
     ctx.fill();
     ctx.stroke();
 
-    const btnLabel = isEndless
+    const btnLabel = isEndless || (isRisingTides && state === "gameover")
       ? "Play Again"
-      : isSandbox || isTutorialWin || !showMenuBtn
+      : isSandbox || isRisingTides || isTutorialWin || !showMenuBtn
         ? "Continue"
         : "Recap";
     ctx.font = "bold 18px monospace";
@@ -5344,6 +5928,9 @@ function showCompletedDailyScreen() {
   const res3 = saveData.results[2];
   currentPuzzleIndex = 2;
   daily = dailyPuzzles[2];
+  midIslandX = null;
+  midReached = false;
+  midJackpot = false;
   endIslandX = Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - ISLAND_W);
   rocks.length = 0;
   state = "won";
@@ -5445,6 +6032,17 @@ if (modeChainBtn) {
     startMenu.classList.add("hidden");
     syncStartMusic();
     startEndlessRound();
+  });
+}
+
+if (modeTideBtn) {
+  modeTideBtn.addEventListener("click", () => {
+    closeModeDropup();
+    startMenu.classList.add("hidden");
+    syncStartMusic();
+    risingTidesRound = 1;
+    risingTidesSolved = 0;
+    startRisingTidesRound();
   });
 }
 
