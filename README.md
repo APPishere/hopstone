@@ -42,6 +42,23 @@ Please open an [Issue](https://github.com/appishere/hopstone/issues) or leave fe
 <center><img width="1507" height="749" alt="Screenshot 2026-11-22 at 4 04 10 PM" src="https://github.com/user-attachments/assets/4da8e2ec-3785-43b1-ae85-955524212be7" /></center>
 
 ---
+
+## Copyright / Licensing
+Copyright © 2026 Team Aphelion. All rights reserved.
+
+I understand that this is an open repo! Feel free to **fork** the project and build your own version. 
+
+**The one rule:** If you use my code or assets to make a public version of the game, you **must** include visible credit to me in the game itself. 
+**Do's and donts:**
+* **Do:** Add a "Credits" screen, a mention on the start menu, or a footer link.
+* **Don't:** Only put the credit in a hidden code comment or a README file.
+
+*(Note: The pixel art, music, and character designs are original assets and are not free to use in commercial projects without permission.)*
+*(Note: things like pair.txt / profanity_en.txt (and their equivalents) are not my assets and are open source assets)*
+
+---
+
 ### OTHER LINKS (not recommended but serve as backups)
 * **[Play Hopstone on Vercel](https://hopstone-amber.vercel.app/)**
 * **[Play Hopstone on Cloudflare Pages](https://hopstone.pages.dev/)**
+
