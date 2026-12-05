@@ -27973,4 +27973,15 @@ quadrapadel||cow
 riemann||hypothesis
 chest||container
 roots||land
-roots|ground
+roots||ground
+meditation||rest
+Traveling||plane
+meditation||peace
+zen||meditation
+mammoth||meat
+Medium tank||vehicle
+hormones||chemicals
+purse||accessory 
+subject||english
+field of study||archeology
+transform||dilate

@@ -1108,6 +1108,7 @@ function aphleionDecode(str) {
     parsed.unlocked[0] = true;
     if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
     if (typeof parsed.dailyJackpots !== "number") parsed.dailyJackpots = 0;
+    if (typeof parsed.dailyFogCoins !== "number") parsed.dailyFogCoins = 0;
     if (typeof parsed.volume !== "number") parsed.volume = 1;
     parsed.volume = Math.max(0, Math.min(1, parsed.volume));
     if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
@@ -1138,6 +1139,7 @@ function createDefaultSave(dayIndex) {
     tutorialDone: false,
     jackpots: [],
     dailyJackpots: 0,
+    dailyFogCoins: 0,
     volume: 1,
     dayNightMode: "auto",
     midCheckpoint: null,
@@ -1218,6 +1220,7 @@ function loadSaveData(today) {
       tutorialDone: Boolean(decoded.tutorialDone),
       jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
       dailyJackpots: 0,
+      dailyFogCoins: 0,
       volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
       dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
         ? decoded.dayNightMode
@@ -1608,9 +1611,24 @@ document.addEventListener("click", (e) => {
 });
 loadHintMeanings();
 
-const AI_MODEL_EN = "Xenova/all-MiniLM-L6-v2";
+const AI_MODEL_EN = "Xenova/bge-small-en-v1.5";
 const AI_MODEL_MULTI = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
+const BGE_MEAN_KEY = "hopstone_bge_mean_v1";
+const BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
+const BGE_ANCHOR_WORDS = [
+  "apple", "ocean", "mountain", "coffee", "music", "knight", "doctor", "hammer",
+  "forest", "rocket", "window", "shadow", "river", "winter", "diamond", "garden",
+  "bridge", "castle", "desert", "engine", "feather", "galaxy", "harbor", "island",
+  "jacket", "kitchen", "lantern", "mirror", "needle", "orange", "palace", "quartz",
+  "ribbon", "saddle", "temple", "umbrella", "valley", "whale", "yellow", "zebra",
+  "anchor", "bakery", "candle", "dragon", "emerald", "falcon", "glacier", "helmet",
+  "insect", "jungle", "kettle", "lizard", "magnet", "nectar", "orchard", "penguin",
+  "quiver", "radish", "silver", "thunder", "uniform", "velvet", "walnut", "xylophone",
+  "horizon", "sleep", "run", "build", "bright", "heavy", "silent", "ancient"
+];
 let aiState = "loading";
+let bgeMeanVec = null;
+let bgeMeanPromise = null;
 const classifierPromises = new Map();
 
 function needsMultilingualModel() {
@@ -1619,6 +1637,72 @@ function needsMultilingualModel() {
 
 function getActiveAiModel() {
   return needsMultilingualModel() ? AI_MODEL_MULTI : AI_MODEL_EN;
+}
+
+function centerAndNormalize(vec, meanVec) {
+  const out = new Float32Array(vec.length);
+  let normSq = 0;
+  for (let i = 0; i < vec.length; i++) {
+    const d = vec[i] - meanVec[i];
+    out[i] = d;
+    normSq += d * d;
+  }
+  const invNorm = 1 / Math.sqrt(normSq || 1);
+  for (let i = 0; i < out.length; i++) {
+    out[i] *= invNorm;
+  }
+  return out;
+}
+
+async function getBgeMeanVec(extractor) {
+  if (bgeMeanVec) return bgeMeanVec;
+  if (bgeMeanPromise) return bgeMeanPromise;
+  bgeMeanPromise = (async () => {
+    try {
+      const raw = localStorage.getItem(BGE_MEAN_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length > 0 &&
+          parsed.every((n) => typeof n === "number" && Number.isFinite(n))
+        ) {
+          bgeMeanVec = new Float32Array(parsed);
+          return bgeMeanVec;
+        }
+      }
+    } catch {}
+    try {
+      let sum = null;
+      let count = 0;
+      for (let i = 0; i < BGE_ANCHOR_WORDS.length; i += 24) {
+        const batch = BGE_ANCHOR_WORDS.slice(i, i + 24);
+        const output = await extractor(batch, { pooling: "cls", normalize: true });
+        const dim = output.dims[output.dims.length - 1];
+        if (!sum) sum = new Float32Array(dim);
+        for (let r = 0; r < batch.length; r++) {
+          const offset = r * dim;
+          for (let d = 0; d < dim; d++) {
+            sum[d] += output.data[offset + d];
+          }
+          count++;
+        }
+      }
+      if (sum && count > 0) {
+        for (let d = 0; d < sum.length; d++) {
+          sum[d] /= count;
+        }
+        bgeMeanVec = sum;
+        try {
+          localStorage.setItem(BGE_MEAN_KEY, JSON.stringify(Array.from(sum)));
+        } catch {}
+        return bgeMeanVec;
+      }
+    } catch {}
+    bgeMeanPromise = null;
+    return null;
+  })();
+  return bgeMeanPromise;
 }
 
 async function loadPipelineWithFallback(modelId) {
@@ -1642,7 +1726,10 @@ function getClassifier(modelId = getActiveAiModel()) {
   if (!classifierPromises.has(modelId)) {
     aiState = "loading";
     const p = loadPipelineWithFallback(modelId)
-      .then((ex) => {
+      .then(async (ex) => {
+        if (modelId === AI_MODEL_EN) {
+          await getBgeMeanVec(ex);
+        }
         aiState = "ready";
         console.log(`AI ready (${modelId})`);
         return ex;
@@ -1738,25 +1825,40 @@ async function getWiktDefs(word, lang = "en", timeoutMs = 1500) {
 
 const datamuseCache = new Map();
 async function getDatamuseWords(word, lang = "en", timeoutMs = 1500) {
-  if (lang !== "en" && lang !== "es") return new Set();
+  const empty = new Set();
+  if (lang !== "en" && lang !== "es") return empty;
   const key = `${lang}|${word}`;
   if (datamuseCache.has(key)) return datamuseCache.get(key);
   const set = new Set();
   const vParam = lang === "es" ? "&v=es" : "";
+  const urls = lang === "en"
+    ? [
+        `https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=60`,
+        `https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=60`,
+        `https://api.datamuse.com/words?rel_bga=${encodeURIComponent(word)}&max=30`,
+        `https://api.datamuse.com/words?rel_bgb=${encodeURIComponent(word)}&max=30`,
+        `https://api.datamuse.com/words?rel_spc=${encodeURIComponent(word)}&max=25`,
+        `https://api.datamuse.com/words?rel_par=${encodeURIComponent(word)}&max=25`,
+      ]
+    : [
+        `https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=80${vParam}`,
+        `https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=80${vParam}`,
+      ];
   try {
-    const [mlRes, trgRes] = await Promise.all([
-      fetchWithTimeout(`https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=80${vParam}`, timeoutMs),
-      fetchWithTimeout(`https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=80${vParam}`, timeoutMs),
-    ]);
+    const responses = await Promise.all(
+      urls.map((u) => fetchWithTimeout(u, timeoutMs).catch(() => null))
+    );
     let allOk = true;
-    for (const res of [mlRes, trgRes]) {
-      if (!res.ok) {
+    for (let idx = 0; idx < responses.length; idx++) {
+      const res = responses[idx];
+      if (!res || !res.ok) {
         allOk = false;
         continue;
       }
       const items = await res.json();
-      for (const item of items) {
-        if (item.word) set.add(item.word.toLowerCase());
+      for (let j = 0; j < items.length; j++) {
+        const w = items[j]?.word?.toLowerCase();
+        if (w) set.add(w);
       }
     }
     if (allOk) datamuseCache.set(key, set);
@@ -1767,8 +1869,20 @@ async function getDatamuseWords(word, lang = "en", timeoutMs = 1500) {
 function mentionsWord(text, target) {
   if (!text || !target || target.length < 3) return false;
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`(^|[^\\p{L}])${esc(target)}(s|es|ed|ing|er|n|an|ian|ians)?([^\\p{L}]|$)`, "iu").test(text)) {
+  if (new RegExp(`(^|[^\\p{L}])${esc(target)}(s|es|ed|ing|er|ers|y|ey|ly|lly|n|an|ian|ians)?([^\\p{L}]|$)`, "iu").test(text)) {
     return true;
+  }
+  if (target.length >= 3) {
+    const last = target[target.length - 1];
+    if (last === "e" && target.length >= 4) {
+      if (new RegExp(`(^|[^\\p{L}])${esc(target.slice(0, -1))}y([^\\p{L}]|$)`, "iu").test(text)) {
+        return true;
+      }
+    } else if (/^[bcdfghjklmnpqrstvwxyz]$/i.test(last)) {
+      if (new RegExp(`(^|[^\\p{L}])${esc(target + last)}y([^\\p{L}]|$)`, "iu").test(text)) {
+        return true;
+      }
+    }
   }
   if (target.length >= 7 && /(?:tion|sion|ment|ness)$/.test(target)) {
     const stem = target.slice(0, -4);
@@ -1784,18 +1898,160 @@ function matchesWiki(wiki, target) {
 }
 
 const embeddingCache = new Map();
+const passageVecCache = new Map();
+
+function getWordForms(word) {
+  const forms = [word];
+  if (!/^[a-z]+$/.test(word) || word.length < 4) return forms;
+  if (word.endsWith("ies") && word.length > 4) {
+    forms.push(word.slice(0, -3) + "y");
+  }
+  if (/(?:ches|shes|xes|zes|sses|oes)$/.test(word) && word.length > 4) {
+    forms.push(word.slice(0, -2));
+  }
+  if (word.endsWith("s") && !/(?:ss|us|is|as|os)$/.test(word) && word.length > 3) {
+    forms.push(word.slice(0, -1));
+  }
+  return forms;
+}
+
+function hasGraphLink(fromWord, toWord) {
+  const fromForms = getWordForms(fromWord);
+  const toForms = getWordForms(toWord);
+  for (const ff of fromForms) {
+    const enNeighbors = englishAdj.get(ff);
+    if (enNeighbors && toForms.some((tf) => enNeighbors.includes(tf))) {
+      return true;
+    }
+    for (const data of langGraphCache.values()) {
+      const neighbors = data.adj.get(ff);
+      if (neighbors && toForms.some((tf) => neighbors.includes(tf))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 async function getEmbedding(word, modelId = getActiveAiModel()) {
   const key = `${modelId}|${word}`;
   if (embeddingCache.has(key)) return embeddingCache.get(key);
   const extractor = await getClassifier(modelId);
-  const output = await extractor([word], { pooling: "mean", normalize: true });
-  const vec = output.data.slice();
+  const pooling = modelId === AI_MODEL_EN ? "cls" : "mean";
+  const output = await extractor([word], { pooling, normalize: true });
+  let vec = output.data.slice();
+  if (modelId === AI_MODEL_EN) {
+    const meanVec = await getBgeMeanVec(extractor);
+    if (meanVec) {
+      vec = centerAndNormalize(vec, meanVec);
+    }
+  }
   embeddingCache.set(key, vec);
   return vec;
 }
 
-async function checkApisSequential(fromWord, toWord, lang, deadline) {
+async function textPassageMatches(queryWord, passageText, modelId, thresh, timeoutMs) {
+  if (!passageText || aiState !== "ready" || timeoutMs <= 100) return false;
+  try {
+    const extractor = await getClassifier(modelId);
+    const pooling = modelId === AI_MODEL_EN ? "cls" : "mean";
+    const queryInput = modelId === AI_MODEL_EN ? BGE_QUERY_PREFIX + queryWord : queryWord;
+    const passageInput = passageText.slice(0, 420);
+    const qKey = `q|${modelId}|${queryInput}`;
+    const pKey = `p|${modelId}|${passageInput}`;
+    const tasks = Promise.all([
+      passageVecCache.has(qKey)
+        ? Promise.resolve(passageVecCache.get(qKey))
+        : extractor([queryInput], { pooling, normalize: true }).then((out) => {
+            const v = out.data.slice();
+            passageVecCache.set(qKey, v);
+            return v;
+          }),
+      passageVecCache.has(pKey)
+        ? Promise.resolve(passageVecCache.get(pKey))
+        : extractor([passageInput], { pooling, normalize: true }).then((out) => {
+            const v = out.data.slice();
+            passageVecCache.set(pKey, v);
+            return v;
+          }),
+    ]);
+    const [qVec, pVec] = await Promise.race([
+      tasks,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("passage_timeout")), timeoutMs)),
+    ]);
+    return cos_sim(qVec, pVec) >= thresh;
+  } catch {
+    return false;
+  }
+}
+
+const WIKI_GENERIC_WORDS = new Set([
+  "year", "years", "century", "million", "species", "example", "form", "type",
+  "group", "part", "state", "united", "north", "south", "east", "west",
+  "first", "second", "early", "late", "modern", "large", "small", "long",
+  "short", "high", "low", "many", "most", "some", "other", "same", "such",
+  "different", "several", "various", "known", "called", "used", "made",
+  "found", "including", "area", "region", "name", "term", "system", "number"
+]);
+const wikiSearchCache = new Map();
+
+async function wikiBodyQuery(titleWord, otherWord, lang, timeoutMs) {
+  if (timeoutMs <= 100) return false;
+  try {
+    const q = `intitle:${titleWord} "${otherWord}"`;
+    const url =
+      `https://${lang}.wikipedia.org/w/api.php?action=query&origin=*&format=json` +
+      `&list=search&srlimit=3&srsearch=${encodeURIComponent(q)}`;
+    const res = await fetchWithTimeout(url, timeoutMs);
+    if (!res.ok) return false;
+    const data = await res.json();
+    const hits = data?.query?.search || [];
+    for (let i = 0; i < hits.length; i++) {
+      const titleLower = (hits[i].title || "").toLowerCase();
+      if (
+        !titleLower ||
+        titleLower.includes("(disambiguation)") ||
+        titleLower.startsWith("list of ")
+      ) {
+        continue;
+      }
+      const titleTokens = titleLower.split(/[\s\-()]+/).filter(Boolean);
+      if (titleTokens.length > 3 || !titleTokens.includes(titleWord)) {
+        continue;
+      }
+      const snippet = (hits[i].snippet || "").replace(/<[^>]*>/g, " ").toLowerCase();
+      if (mentionsWord(snippet, otherWord)) {
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+async function wikiBodyMatches(fromWord, toWord, lang, timeoutMs) {
+  if (
+    fromWord.length < 4 ||
+    toWord.length < 4 ||
+    WIKI_GENERIC_WORDS.has(fromWord) ||
+    WIKI_GENERIC_WORDS.has(toWord) ||
+    timeoutMs <= 100
+  ) {
+    return false;
+  }
+  const key = `${lang}|${makePairKey(fromWord, toWord)}`;
+  if (wikiSearchCache.has(key)) return wikiSearchCache.get(key);
+  const [a, b] = await Promise.all([
+    wikiBodyQuery(fromWord, toWord, lang, timeoutMs),
+    wikiBodyQuery(toWord, fromWord, lang, timeoutMs),
+  ]);
+  const hit = a || b;
+  wikiSearchCache.set(key, hit);
+  return hit;
+}
+
+async function checkApisSequential(fromWord, toWord, lang, deadline, allowWiki, allowBodySearch, modelId) {
   if (lang === "en" || lang === "es") {
     const t1 = Math.min(1500, deadline - Date.now());
     if (t1 <= 100) return "unverified";
@@ -1819,8 +2075,22 @@ async function checkApisSequential(fromWord, toWord, lang, deadline) {
     console.log(`${fromWord} -> ${toWord}: Matched via Wiktionary!`);
     return true;
   }
+  const wiktAiTime = Math.min(1200, deadline - Date.now());
+  if (wiktAiTime > 120 && aiState === "ready") {
+    const wiktThresh = modelId === AI_MODEL_EN ? 0.61 : 0.56;
+    const [wHitA, wHitB] = await Promise.all([
+      textPassageMatches(toWord, fromWikt, modelId, wiktThresh, wiktAiTime),
+      textPassageMatches(fromWord, toWikt, modelId, wiktThresh, wiktAiTime),
+    ]);
+    if (wHitA || wHitB) {
+      console.log(`${fromWord} -> ${toWord}: Matched via Wiktionary AI!`);
+      return true;
+    }
+  }
 
-  const t3 = Math.min(2000, deadline - Date.now());
+  if (!allowWiki) return false;
+
+  const t3 = Math.min(1800, deadline - Date.now());
   if (t3 <= 100) return "unverified";
   const [fromWiki, toWiki] = await Promise.all([
     getWikiData(fromWord, lang, t3),
@@ -1829,6 +2099,26 @@ async function checkApisSequential(fromWord, toWord, lang, deadline) {
   if (matchesWiki(fromWiki, toWord) || matchesWiki(toWiki, fromWord)) {
     console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia!`);
     return "jackpot";
+  }
+  const wikiAiTime = Math.min(1200, deadline - Date.now());
+  if (wikiAiTime > 120 && aiState === "ready") {
+    const wikiThresh = modelId === AI_MODEL_EN ? 0.60 : 0.55;
+    const [kHitA, kHitB] = await Promise.all([
+      textPassageMatches(toWord, fromWiki.text, modelId, wikiThresh, wikiAiTime),
+      textPassageMatches(fromWord, toWiki.text, modelId, wikiThresh, wikiAiTime),
+    ]);
+    if (kHitA || kHitB) {
+      console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia AI!`);
+      return true;
+    }
+  }
+
+  if (allowBodySearch) {
+    const t4 = Math.min(1200, deadline - Date.now());
+    if (await wikiBodyMatches(fromWord, toWord, lang, t4)) {
+      console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia Search!`);
+      return true;
+    }
   }
 
   if (Date.now() >= deadline) return "unverified";
@@ -1840,24 +2130,18 @@ async function isLinked(fromWord, toWord) {
     return true;
   }
 
-  const enNeighbors = englishAdj.get(fromWord);
-  if (enNeighbors && enNeighbors.includes(toWord)) {
+  if (hasGraphLink(fromWord, toWord)) {
     return true;
-  }
-
-  for (const data of langGraphCache.values()) {
-    const neighbors = data.adj.get(fromWord);
-    if (neighbors && neighbors.includes(toWord)) {
-      return true;
-    }
   }
 
   const lang = gameMode === "sandbox" && sandboxMod !== "random"
     ? sandboxMod
     : (daily.endLang || "en");
   const modelId = getActiveAiModel();
-  const highThresh = modelId === AI_MODEL_EN ? 0.48 : 0.52;
-  const lowThresh = modelId === AI_MODEL_EN ? 0.24 : 0.26;
+  const highThresh = modelId === AI_MODEL_EN ? 0.34 : 0.52;
+  const lowThresh = modelId === AI_MODEL_EN ? 0.02 : 0.26;
+  const bodySearchThresh = modelId === AI_MODEL_EN ? 0.08 : 0.28;
+  const jackpotMaxScore = modelId === AI_MODEL_EN ? 0.32 : 0.38;
 
   let score = null;
   let aiUnavailable = false;
@@ -1875,29 +2159,28 @@ async function isLinked(fromWord, toWord) {
 
   if (score !== null && score >= highThresh) return true;
 
-  if (aiUnavailable || score >= lowThresh) {
-    const apiRes = await checkApisSequential(fromWord, toWord, lang, Date.now() + 5000);
-    if (apiRes === "jackpot") {
-      const notDailyReplay =
-        gameMode !== "daily" ||
-        (!isReplaying && !saveData.results[currentPuzzleIndex]);
-      const maxDailyJackpots = getLuckyWeekendInfo().active ? 8 : 5;
-      const eligible =
-        gameMode !== "tutorial" &&
-        notDailyReplay &&
-        score !== null &&
-        score < 0.38 &&
-        (saveData.dailyJackpots || 0) < maxDailyJackpots &&
-        !hasClaimedJackpot(fromWord, toWord);
-      return eligible ? "jackpot" : true;
-    }
-    if (aiUnavailable && !apiRes) {
-      return aiState === "loading" ? "unverified" : false;
-    }
-    return apiRes;
+  const allowWiki = aiUnavailable || score >= lowThresh;
+  const allowBodySearch = aiUnavailable || score >= bodySearchThresh;
+  const apiRes = await checkApisSequential(fromWord, toWord, lang, Date.now() + 6000, allowWiki, allowBodySearch, modelId);
+  if (apiRes === "jackpot") {
+    const notDailyReplay =
+      gameMode !== "daily" ||
+      (!isReplaying && !saveData.results[currentPuzzleIndex]);
+    const maxDailyJackpots = getLuckyWeekendInfo().active ? 8 : 5;
+    const eligible =
+      gameMode !== "tutorial" &&
+      notDailyReplay &&
+      score !== null &&
+      score >= lowThresh &&
+      score < jackpotMaxScore &&
+      (saveData.dailyJackpots || 0) < maxDailyJackpots &&
+      !hasClaimedJackpot(fromWord, toWord);
+    return eligible ? "jackpot" : true;
   }
-
-  return false;
+  if (aiUnavailable && !apiRes) {
+    return aiState === "loading" ? "unverified" : false;
+  }
+  return apiRes;
 }
 
 const ISLAND_W = 288;
@@ -2839,10 +3122,15 @@ async function submitWord() {
     } else if (gameMode === "risingtides") {
       risingTidesSolved++;
       if (tideMod === "fog" && hops <= daily.par) {
-        risingTidesBonusThisRun = 2;
-        saveData.coins += 2;
-        persistSaveData();
-        updateStartMenuUI();
+        const fogRemaining = Math.max(0, 14 - (saveData.dailyFogCoins || 0));
+        const fogAward = Math.min(2, fogRemaining);
+        risingTidesBonusThisRun = fogAward;
+        if (fogAward > 0) {
+          saveData.dailyFogCoins = (saveData.dailyFogCoins || 0) + fogAward;
+          saveData.coins += fogAward;
+          persistSaveData();
+          updateStartMenuUI();
+        }
       }
     } else {
       const earned = getEarnedStars();
@@ -5030,6 +5318,9 @@ function draw() {
       if (risingTidesBonusThisRun > 0) {
         ctx.fillStyle = "#ffd166";
         ctx.fillText(`Solved: ${risingTidesSolved}  +${risingTidesBonusThisRun} Coins!`, canvas.width / 2, cardY + 178);
+      } else if (tideMod === "fog" && hops <= daily.par && (saveData.dailyFogCoins || 0) >= 14) {
+        ctx.fillStyle = "#8ecae6";
+        ctx.fillText(`Solved: ${risingTidesSolved}  (Fog Cap 14/14)`, canvas.width / 2, cardY + 178);
       } else {
         ctx.fillStyle = "#8ecae6";
         ctx.fillText(`Solved: ${risingTidesSolved}`, canvas.width / 2, cardY + 178);
