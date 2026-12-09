@@ -1,5 +1,5 @@
 import { pipeline, env, cos_sim } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
-
+// GITHUBWORK _PLEASEEAEASE
 env.allowLocalModels = false;
 env.allowRemoteModels = true;
 if (typeof caches === "undefined") {
