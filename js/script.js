@@ -530,6 +530,23 @@ const BANNED_HUBS = new Set([
   "lavoro", "muovere", "cambio", "cambiamento", "sentire", "mente", "corpo", "potere", "forza",
   "un", "uno", "una", "il", "lo", "la", "i", "gli", "le", "tutti", "anche", "e", "o", "a", "di", "in", "questo", "quello",
   "qualcosa", "niente", "nulla", "parola", "parole",
+
+  //math slop (gross)
+  "math", "maths", "mathematics", "arithmetic", "algebra", "calculus", "trigonometry", "geometry",
+  "add", "adding", "addition", "plus", "sum", "subtract", "subtracting", "subtraction", "minus",
+  "multiply", "multiplying", "multiplication", "times", "divide", "dividing", "division",
+  "quotient", "modulo", "equals", "equation", "formula", "calculate", "calculating",
+  "calculation", "calculator", "compute", "exponent", "factorial", "fraction", "decimal",
+  "percent", "percentage", "squared", "cubed",
+  "matematicas", "aritmetica", "sumar", "suma", "mas", "restar", "resta", "menos",
+  "multiplicar", "multiplicacion", "por", "dividir", "division", "igual", "ecuacion", "calcular", "calculadora",
+  "mathematiques", "arithmetique", "ajouter", "soustraire", "soustraction", "multiplier",
+  "fois", "diviser", "egal", "calculer", "calculatrice",
+  "mathematik", "mathe", "arithmetik", "addieren", "summe", "subtrahieren", "subtraktion",
+  "multiplizieren", "multiplikation", "mal", "dividieren", "gleich", "gleichung", "rechnen", "taschenrechner",
+  "matematica", "somar", "soma", "adicao", "mais", "subtrair", "subtracao", "vezes", "equacao",
+  "sommare", "somma", "addizione", "piu", "sottrarre", "sottrazione", "moltiplicare",
+  "moltiplicazione", "per", "dividere", "uguale", "equazione", "calcolare", "calcolatrice",
 ]);
 // stuff not allowed to be used as words for the game
 // ignore this if your a player
@@ -560,7 +577,7 @@ function getSandboxModObj(id) {
 const TIDE_MODS = [
   { id: "calm", label: "Calm Waters", time: 35, desc: "35s per stone" },
   { id: "standard", label: "Standard", time: 25, desc: "25s per stone" },
-  { id: "fog", label: "Fog", time: 10, desc: "10s per stone, Reward for 3 stars: 2 coins" },
+  { id: "fog", label: "Fog", time: 5, desc: "5s per stone, Reward for 3 stars: 2 coins" },
 ];
 
 function getTideModObj(id) {
@@ -2808,10 +2825,18 @@ function triggerTideGameOver() {
 }
 
 function getEndlessMinLength(stoneCount) {
+  if (stoneCount >= 40) return 7;
   if (stoneCount >= 30) return 6;
   if (stoneCount >= 20) return 5;
   if (stoneCount >= 10) return 4;
   return 0;
+}
+
+function getEndlessMaxLength(stoneCount) {
+  if (stoneCount >= 35) return 9;
+  if (stoneCount >= 25) return 10;
+  if (stoneCount >= 15) return 11;
+  return 12;
 }
 
 function triggerEndlessGameOver() {
@@ -2850,11 +2875,56 @@ function resetAfk() {
   updateSkipBtn();
 }
 
+function hasSubstrExploit(word) {
+  if (knownWords.has(word)) return false;
+  if ((gameMode !== "sandbox" || sandboxMod === "en") && dictWords.size > 0 && dictWords.has(word)) {
+    return false;
+  }
+  if (gameMode === "sandbox" && sandboxMod !== "en") {
+    for (const data of langGraphCache.values()) {
+      if (data.adj.has(word)) return false;
+    }
+  }
+  const targets = [currentWord, daily.mid, daily.end].filter((t) => t && t.length >= 3);
+  for (let i = 0; i < targets.length; i++) {
+    const t = targets[i];
+    if (word !== t && (word.includes(t) || (word.length >= 5 && t.includes(word)))) {
+      return true;
+    }
+  }
+  if (currentWord.length >= 5 && damerauLevenshtein(word, currentWord) <= 2) {
+    return true;
+  }
+  return false;
+}
+
+async function isRecognizedEnglishWord(word) {
+  if (knownWords.has(word) || dictWords.has(word)) return true;
+  if (word === daily.start || word === daily.mid || word === daily.end) return true;
+  if (dictWords.size === 0) return true;
+  const [wikt, wiki] = await Promise.all([
+    getWiktDefs(word, "en", 1500),
+    getWikiData(word, "en", 1500),
+  ]);
+  return Boolean(wikt || wiki.text);
+}
+
 async function submitWord() {
   if (state !== "playing" || jeff.jumping || checkingWord || jackpotActive || tideSinking) return;
   resetAfk();
-  const word = input.value.trim().toLowerCase();
-  if (!word) return;
+  const rawInput = input.value.trim().toLowerCase();
+  if (!rawInput) return;
+  const word = rawInput.replace(/[^\p{L}]/gu, "");
+  if (!word || word !== rawInput) {
+    input.value = word;
+    showNotice("Letters only! No spaces, numbers, or special characters.");
+    return;
+  }
+  if (word.length > 32) {
+    input.value = word.slice(0, 32);
+    showNotice("Word is too long!");
+    return;
+  }
 
   if (tutorialActive && tutorialStep && tutorialStep !== "playing_free") {
     const def = TUTORIAL_STEPS[tutorialStep];
@@ -2920,10 +2990,20 @@ async function submitWord() {
 
   if (gameMode === "endless") {
     const minLen = getEndlessMinLength(hops);
+    const maxLen = getEndlessMaxLength(hops);
     if (minLen > 0 && word.length < minLen) {
-      showNotice(`Rule: ${minLen}+ letter words required!`, "#ffd166");
+      showNotice(`Rule: ${minLen}-${maxLen} letter words required!`, "#ffd166");
       return;
     }
+    if (word.length > maxLen) {
+      showNotice(`Rule: Max ${maxLen} letters allowed!`, "#ffd166");
+      return;
+    }
+  }
+
+  if (gameMode !== "tutorial" && !isFinalGoalCheck && hasSubstrExploit(word)) {
+    showNotice("Not a recognized word!");
+    return;
   }
 
   const PROFANE_ROASTS = [
@@ -2940,15 +3020,29 @@ async function submitWord() {
   checkingWord = true;
   let ok = false;
   try {
-    const timeoutMs = aiState === "ready" ? 8000 : 18000;
-    ok = await Promise.race([
-      isLinked(currentWord, word),
-      new Promise((resolve) => setTimeout(() => resolve("unverified"), timeoutMs)),
-    ]);
+    const isEnglishMode = gameMode !== "sandbox" || sandboxMod === "en";
+    if (gameMode !== "tutorial" && !isFinalGoalCheck && isEnglishMode) {
+      const realWord = await isRecognizedEnglishWord(word);
+      if (!realWord) {
+        ok = "unrecognized";
+      }
+    }
+    if (ok !== "unrecognized") {
+      const timeoutMs = aiState === "ready" ? 8000 : 18000;
+      ok = await Promise.race([
+        isLinked(currentWord, word),
+        new Promise((resolve) => setTimeout(() => resolve("unverified"), timeoutMs)),
+      ]);
+    }
   } catch {
     ok = "failed";
   } finally {
     checkingWord = false;
+  }
+
+  if (ok === "unrecognized") {
+    showNotice("Not a recognized word!");
+    return;
   }
 
   if (ok === "failed") {
@@ -3214,8 +3308,14 @@ async function submitWord() {
     loadHintMeanings();
     const prevMin = getEndlessMinLength(hops - 1);
     const nextMin = getEndlessMinLength(hops);
-    if (!isJackpot && !profaneRoast && nextMin > prevMin) {
-      showNotice(`Escalating Rule: ${nextMin}+ letter words from now on!`, "#ffd166");
+    const prevMax = getEndlessMaxLength(hops - 1);
+    const nextMax = getEndlessMaxLength(hops);
+    if (!isJackpot && !profaneRoast && (nextMin > prevMin || nextMax < prevMax)) {
+      if (nextMin > 0) {
+        showNotice(`Escalating Rule: ${nextMin}-${nextMax} letter words!`, "#ffd166");
+      } else {
+        showNotice(`Escalating Rule: Max ${nextMax} letters!`, "#ffd166");
+      }
     }
   }
 
@@ -4375,8 +4475,46 @@ canvas.addEventListener("mousemove", (e) => {
   }
 });
 
-input.addEventListener("input", resetAfk);
+for (const evtName of ["paste", "copy", "cut", "drop", "dragover", "contextmenu"]) {
+  input.addEventListener(evtName, (e) => {
+    e.preventDefault();
+  });
+}
+
+input.addEventListener("beforeinput", (e) => {
+  if (
+    !e.isTrusted ||
+    e.inputType === "insertFromPaste" ||
+    e.inputType === "insertFromPasteAsQuotation" ||
+    e.inputType === "insertFromDrop"
+  ) {
+    e.preventDefault();
+    return;
+  }
+  if (e.isComposing) return;
+  if (e.data && /[^\p{L}]/u.test(e.data)) {
+    e.preventDefault();
+  }
+});
+
+input.addEventListener("input", (e) => {
+  if (!e.isTrusted) {
+    input.value = "";
+    return;
+  }
+  resetAfk();
+  if (e.isComposing) return;
+  const cleaned = input.value.replace(/[^\p{L}]/gu, "").slice(0, 32);
+  if (cleaned !== input.value) {
+    input.value = cleaned;
+  }
+});
+
 input.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && ["v", "c", "x"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    return;
+  }
   resetAfk();
   if (e.key === "Enter") {
     submitWord();
@@ -4981,12 +5119,13 @@ function draw() {
     if (gameMode === "endless") {
       ctx.fillText(`Stones: ${hops}`, 20, 38);
       const minLen = getEndlessMinLength(hops);
+      const maxLen = getEndlessMaxLength(hops);
       ctx.font = `bold ${canvas.width < 480 ? 15 : 18}px monospace`;
       if (minLen > 0) {
         ctx.fillStyle = "#ffd166";
-        ctx.fillText(`Rule: ${minLen}+ letters`, 20, 38 + hudFont + 6);
+        ctx.fillText(`Rule: ${minLen}-${maxLen} letters`, 20, 38 + hudFont + 6);
       } else {
-        ctx.fillText(`Best: ${saveData.endlessBest || 0}`, 20, 38 + hudFont + 6);
+        ctx.fillText(`Best: ${saveData.endlessBest || 0} (Max ${maxLen})`, 20, 38 + hudFont + 6);
       }
 
       const narrow = canvas.width < 760;
