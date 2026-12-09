@@ -877,7 +877,7 @@ function findClosestInSet(word, wordGroups, maxDist) {
   let bestLenDiff = Infinity;
   for (const group of wordGroups) {
     for (const candidate of group) {
-      if (BANNED_HUBS.has(candidate) || isProfane(candidate)) continue;
+      if (!/^[a-z]+$/.test(candidate) || BANNED_HUBS.has(candidate) || isProfane(candidate)) continue;
       const lenDiff = Math.abs(candidate.length - word.length);
       if (lenDiff > maxDist) continue;
       if (popcount32(targetMask ^ wordMask(candidate)) > maxMaskDiff) continue;
