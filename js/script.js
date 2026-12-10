@@ -2905,6 +2905,12 @@ async function isRecognizedEnglishWord(word) {
   if (knownWords.has(word) || dictWords.has(word)) return true;
   if (word === daily.start || word === daily.mid || word === daily.end) return true;
   if (dictWords.size === 0) return true;
+  if (word.includes(" ")) {
+    const parts = word.split(" ").filter(Boolean);
+    if (parts.length > 1 && parts.every((p) => knownWords.has(p) || dictWords.has(p))) {
+      return true;
+    }
+  }
   const [wikt, wiki] = await Promise.all([
     getWiktDefs(word, "en", 1500),
     getWikiData(word, "en", 1500),
@@ -2915,12 +2921,12 @@ async function isRecognizedEnglishWord(word) {
 async function submitWord() {
   if (state !== "playing" || jeff.jumping || checkingWord || jackpotActive || tideSinking) return;
   resetAfk();
-  const rawInput = input.value.trim().toLowerCase();
+  const rawInput = input.value.trim().toLowerCase().replace(/\s+/g, " ");
   if (!rawInput) return;
-  const word = rawInput.replace(/[^\p{L}]/gu, "");
+  const word = rawInput.replace(/[^\p{L} ]/gu, "");
   if (!word || word !== rawInput) {
     input.value = word;
-    showNotice("Letters only! No spaces, numbers, or special characters.");
+    showNotice("Letters and spaces only! No numbers or special characters.");
     return;
   }
   if (word.length > 32) {
@@ -4495,7 +4501,7 @@ input.addEventListener("beforeinput", (e) => {
     return;
   }
   if (e.isComposing) return;
-  if (e.data && /[^\p{L}]/u.test(e.data)) {
+  if (e.data && /[^\p{L} ]/u.test(e.data)) {
     e.preventDefault();
   }
 });
@@ -4507,7 +4513,7 @@ input.addEventListener("input", (e) => {
   }
   resetAfk();
   if (e.isComposing) return;
-  const cleaned = input.value.replace(/[^\p{L}]/gu, "").slice(0, 32);
+  const cleaned = input.value.replace(/[^\p{L} ]/gu, "").replace(/ {2,}/g, " ").trimStart().slice(0, 32);
   if (cleaned !== input.value) {
     input.value = cleaned;
   }
