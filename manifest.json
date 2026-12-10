@@ -1,0 +1,23 @@
+{
+  "name": "Hopstone",
+  "short_name": "Hopstone",
+  "description": "Link words across the stones",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0b1528",
+  "theme_color": "#142433",
+    "icons": [
+        {
+      "src": "assets/hopstoneicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/hopstoneicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
