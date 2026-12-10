@@ -243,5 +243,13 @@
   <button id="linkBtn" type="button">Link</button>
 </div>
   <script type="module" src="js/script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+    //OMG WHAT WAS THAT?? OFFLINE???? no way not hopstone pfft what
+  </script>
 </body>
 </html>
