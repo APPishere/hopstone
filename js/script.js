@@ -1,3 +1,4 @@
+//©2026 Team Aphelion
 import { pipeline, env, cos_sim } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 // GITHUBWORK _PLEASEEAEASE
 env.allowLocalModels = false;
@@ -431,9 +432,11 @@ function isMobileDevice() {
 }
 
 let keyboardOffset = 0;
+let safeTop = 0;
 
 function resize() {
   window.scrollTo(0, 0);
+  safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
   const w = canvas.clientWidth || window.innerWidth;
   const h = canvas.clientHeight || window.innerHeight;
   if (canvas.width !== w) canvas.width = w;
@@ -5116,16 +5119,17 @@ function draw() {
     ctx.font = `bold ${hudFont}px monospace`;
     ctx.fillStyle = theme.hudText;
     ctx.textAlign = "left";
+    const hudY = 38 + safeTop;
     if (gameMode === "endless") {
-      ctx.fillText(`Stones: ${hops}`, 20, 38);
+      ctx.fillText(`Stones: ${hops}`, 20, hudY);
       const minLen = getEndlessMinLength(hops);
       const maxLen = getEndlessMaxLength(hops);
       ctx.font = `bold ${canvas.width < 480 ? 15 : 18}px monospace`;
       if (minLen > 0) {
         ctx.fillStyle = "#ffd166";
-        ctx.fillText(`Rule: ${minLen}-${maxLen} letters`, 20, 38 + hudFont + 6);
+        ctx.fillText(`Rule: ${minLen}-${maxLen} letters`, 20, hudY + hudFont + 6);
       } else {
-        ctx.fillText(`Best: ${saveData.endlessBest || 0} (Max ${maxLen})`, 20, 38 + hudFont + 6);
+        ctx.fillText(`Best: ${saveData.endlessBest || 0} (Max ${maxLen})`, 20, hudY + hudFont + 6);
       }
 
       const narrow = canvas.width < 760;
@@ -5151,18 +5155,18 @@ function draw() {
       }
     } else {
       if (gameMode === "sandbox" && !daily.par) {
-        ctx.fillText(`Hops: ${hops}  Sandbox`, 20, 38);
+        ctx.fillText(`Hops: ${hops}  Sandbox`, 20, hudY);
       } else {
-        ctx.fillText(`Hops: ${hops}  Target: ${daily.par}`, 20, 38);
+        ctx.fillText(`Hops: ${hops}  Target: ${daily.par}`, 20, hudY);
       }
       const activeGoal = daily.mid && !midReached ? daily.mid : daily.end;
-      ctx.fillText(`Reach: ${activeGoal}`, 20, 38 + hudFont + 8);
+      ctx.fillText(`Reach: ${activeGoal}`, 20, hudY + hudFont + 8);
     }
 
     ctx.font = `bold ${hudFont}px monospace`;
     ctx.fillStyle = penaltyFlashTimer > 0 ? "#ff6b6b" : theme.hudText;
     ctx.textAlign = "right";
-    ctx.fillText(`${elapsedSeconds.toFixed(1)}s`, canvas.width - 24, 38);
+    ctx.fillText(`${elapsedSeconds.toFixed(1)}s`, canvas.width - 24, hudY);
 
     if (gameMode === "risingtides" && (state === "playing" || state === "cutscene" || state === "midcutscene")) {
       const spriteSize = isReady(timerSpriteImg) ? timerSpriteImg.naturalWidth * 3 : 96;

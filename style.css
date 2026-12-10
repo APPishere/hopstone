@@ -1,3 +1,7 @@
+/* ©2026 Team Aphelion */
+:root {
+    --sat: env(safe-area-inset-top, 0px);
+}
 html, body {
     position: fixed;
     width: 100%;
@@ -7,6 +11,11 @@ html, body {
     padding: 0;
     overflow: hidden;
     touch-action: none;
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+    html, body, #canvas {
+        height: 100vh;
+    }
 }
 body {
     display: flex;
@@ -95,9 +104,9 @@ body {
 
 #start-top {
   position: absolute;
-  top: 18px;
-  left: 20px;
-  right: 20px;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  left: calc(20px + env(safe-area-inset-left, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -256,7 +265,7 @@ body {
 #start-bottom-cta {
   position: absolute;
   left: 50%;
-  bottom: 30px;
+  bottom: calc(30px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   width: min(360px, calc(100vw - 28px));
   display: flex;
@@ -843,8 +852,8 @@ body {
 
 #game-menu-btn {
   position: fixed;
-  top: 56px;
-  right: 58px;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  right: calc(58px + env(safe-area-inset-right, 0px));
   height: 30px;
   z-index: 20;
   background-color: rgba(20, 36, 51, 0.92);
@@ -867,8 +876,8 @@ body {
 
 #hint-wrap {
   position: fixed;
-  top: 56px;
-  right: 20px;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   z-index: 21;
   display: flex;
   flex-direction: column;
@@ -877,8 +886,8 @@ body {
 
 #skip-btn {
   position: fixed;
-  top: 94px;
-  right: 20px;
+  top: calc(94px + env(safe-area-inset-top, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   z-index: 19;
   background-color: rgba(20, 36, 51, 0.94);
   border: 2.5px solid #ffd166;
@@ -1411,8 +1420,8 @@ body {
 
 #settings-btn {
   position: fixed;
-  top: 14px;
-  right: 14px;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
   width: 36px;
   height: 36px;
   z-index: 28;
@@ -1429,8 +1438,8 @@ body {
 }
 
 #settings-btn.on-win {
-  top: 56px;
-  right: 20px;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
 }
 
 #settings-btn:active {

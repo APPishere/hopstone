@@ -1,0 +1,926 @@
+©2026 Team Aphelion
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hopstone</title>
+  <style>
+    html, body {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      touch-action: none;
+      background-color: #0b1528;
+      font-family: monospace;
+      color: #f4f8fb;
+    }
+
+    #canvas {
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body, #canvas {
+        height: 100vh;
+      }
+    }
+
+    #top-bar {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background-color: rgba(20, 36, 51, 0.94);
+      border: 3px solid #090d12;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #f4f8fb;
+    }
+
+    .gold {
+      color: #ffd166;
+    }
+
+    .top-btn {
+      background-color: rgba(20, 36, 51, 0.94);
+      border: 3px solid #090d12;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: bold;
+      color: #8ecae6;
+      cursor: pointer;
+    }
+
+    .top-btn.ready {
+      background-color: #2b7bb9;
+      color: #f4f8fb;
+      border-color: #ffd166;
+    }
+
+    #prompt-panel {
+      position: fixed;
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    #prompt-card {
+      background-color: rgba(20, 36, 51, 0.94);
+      border: 4px solid #090d12;
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: 0 5px 0 #090d12;
+      pointer-events: auto;
+      min-width: 220px;
+      max-width: min(340px, calc(100vw - 28px));
+      box-sizing: border-box;
+    }
+
+    #prompt-tag {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #8ecae6;
+      margin-bottom: 4px;
+    }
+
+    #prompt-word-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #prompt-word {
+      font-size: clamp(22px, 4.5vw, 30px);
+      font-weight: bold;
+      color: #f4f8fb;
+      word-break: break-word;
+    }
+
+    #clue-btn {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      background-color: #182c3e;
+      border: 2.5px solid #090d12;
+      border-radius: 6px;
+      color: #8ecae6;
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    #clue-text {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(142, 202, 230, 0.25);
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffd166;
+    }
+
+    #clue-text.hidden {
+      display: none;
+    }
+
+    #status-line {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 18px;
+      color: #cbd5e1;
+    }
+
+    #skip-btn {
+      margin-top: 8px;
+      background-color: #182c3e;
+      border: 2.5px solid #090d12;
+      border-radius: 7px;
+      color: #cbd5e1;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    #input-bar {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+    }
+
+    #wordInput,
+    #hitBtn {
+      background-color: #142433;
+      border: 3px solid #090d12;
+      border-radius: 8px;
+      color: #e6edf3;
+      font-family: monospace;
+      font-size: 18px;
+      padding: 10px 14px;
+      outline: none;
+    }
+
+    #wordInput {
+      min-width: 0;
+      flex: 1;
+    }
+
+    #wordInput::placeholder {
+      color: #7d8b99;
+    }
+
+    #hitBtn {
+      background-color: #3b92cf;
+      color: #f4f8fb;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #hitBtn:disabled {
+      background-color: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="top-bar">
+    <div class="pill-group">
+      <div class="hud-pill" id="score-pill">Signal: 0</div>
+      <div class="hud-pill gold" id="best-pill">Best: 0</div>
+    </div>
+    <div class="pill-group">
+      <button id="reconnect-btn" class="top-btn" type="button">Reload Page</button>
+    </div>
+  </div>
+
+  <div id="prompt-panel">
+    <div id="prompt-card">
+      <div id="prompt-tag">Your offline!</div>
+      <div id="prompt-word-row">
+        <div id="prompt-word"></div>
+        <button id="clue-btn" type="button" aria-label="Word clue">?</button>
+      </div>
+      <div id="clue-text" class="hidden"></div>
+      <div id="status-line">Type a linked word to swing!</div>
+      <button id="skip-btn" type="button">Next Word</button>
+    </div>
+  </div>
+
+  <div id="input-bar">
+    <input id="wordInput" type="text" placeholder="Type linked word..." maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+    <button id="hitBtn" type="button">Strike</button>
+  </div>
+
+  <script>
+    const WORDS = [{"w":"nudiustertian","h":"the day before yesterday","y":"time,past,history,memory,calendar,date,week,month,day,days,ago,former,previous,prior,recent,earlier,night,evening,morning,clock,era,ancient,old,back,behind","o":"yesterday,yesteryear,foreday,ereyesterday,before,two,pair,bygone,last,preceding,antecedent,retrospect,reminisce,flashback,chronology,timeline,archaic,obsolete,vintage,yore","r":"overmorrow,twodays,daybeforeyesterday,rare,latin,antiquated,sesquipedalian,dictionary,lexical,obscure,vocabulary,etymology,glossary,logophile"},{"w":"ballyrag","h":"to harass, bully, or scold","y":"speak,talk,voice,loud,noise,anger,angry,mean,rude,cruel,argue,fight,conflict,crowd,school,boss,hurt,upset,sad,fear,trouble,drama,mess,annoy,bother","o":"bully,harass,tease,taunt,mock,scold,yell,shout,scream,nag,pester,pick,ridicule,insult,provoke,hassle,intimidate,hound,torment,abuse,belittle","r":"heckle,berate,harangue,badger,browbeat,lambaste,upbraid,chastise,reprimand,vilify,jeer,deride,goad,needle,rag,slang,british,victorian"},{"w":"petrichor","h":"the earthy smell after rain","y":"weather,sky,cloud,clouds,wet,water,drop,drops,forest,woods,garden,park,grass,lawn,plant,plants,tree,trees,nature,season,spring,summer,air,wind,outside","o":"rain,rainstorm,drizzle,shower,downpour,storm,thunder,puddle,mud,dirt,soil,earth,ground,clay,rock,stone,moss,smell,scent,aroma,odor,fresh,damp,humid","r":"geosmin,ozone,fragrance,perfume,olfactory,nostalgia,aftermath,pavement,loam,terracotta,parched,raindrop,sprinkle,mist,dew,mineral,essential,oil"},{"w":"defenestrate","h":"to throw someone out a window","y":"building,house,room,wall,floor,fall,falling,drop,hurt,crash,break,crime,fight,anger,push,shove,air,sky,street,sidewalk,high,tall,story","o":"window,glass,pane,sill,frame,throw,toss,hurl,fling,launch,eject,heave,pitch,chuck,expel,oust,remove,banish,plummet,tumble","r":"prague,bohemia,rebellion,castle,casement,shatter,yeet,catapult,evict,depose,dethrone,outcast,assassination,history,latin,fenestra,unfenestrated"},{"w":"aphelion","h":"point in orbit farthest from the sun","y":"space,sky,night,star,stars,moon,world,earth,round,circle,spin,move,travel,high,wide,cold,winter,dark,light,science,astronomy,physics,math,distance,time","o":"sun,solar,orbit,planet,planets,mars,jupiter,comet,asteroid,ellipse,gravity,path,furthest,far,distant,remote,outer,apogee,season,year,tilt","r":"perihelion,eccentricity,kepler,focus,majoraxis,semimajor,solstice,albedo,insolation,zenith,nadir,celestial,trajectory,revolution,heliocentric,greek"},{"w":"palimpsest","h":"a manuscript erased and written over","y":"book,books,paper,page,pages,word,words,read,reading,pen,ink,pencil,story,history,old,past,mark,trace,layer,layers,art,paint,canvas,school,library","o":"write,writing,manuscript,scroll,parchment,erase,erased,scrape,scratch,overwrite,rewrite,reuse,text,script,letter,letters,hidden,faint,ghost,ancient","r":"archimedes,codex,folio,undertext,xray,ultraviolet,revision,draft,scribble,epigraphy,paleography,monk,abbey,vellum,scraped,residue"},{"w":"liminal","h":"a transitional threshold or in-between state","y":"room,house,building,night,dark,quiet,alone,empty,weird,strange,creepy,dream,sleep,awake,walk,wait,waiting,time,place,moment,feel,mood,echo,shadow,light","o":"hallway,corridor,door,doorway,threshold,stairs,stairwell,lobby,elevator,airport,mall,hotel,motel,tunnel,bridge,border,edge,between,transition,shift,limbo","r":"backrooms,nostalgia,uncanny,eerie,twilight,dusk,dawn,intermediate,interstitial,rite,passage,subliminal,portal,boundary,crossing,station,underpass"},{"w":"ephemeral","h":"lasting for a very short time","y":"time,clock,watch,hour,minute,second,day,life,youth,young,beauty,pretty,art,nature,cloud,wind,smoke,fire,spark,ice,snow,dream,memory,gone,lost","o":"short,brief,quick,fast,fleet,fleeting,moment,momentary,temporary,transient,fade,fading,vanish,disappear,melt,evaporate,mayfly,bubble,bloom,petal,sunset","r":"impermanent,evanescent,fugacious,transience,blossom,sakura,rainbow,firefly,shootingstar,sandcastle,whisper,blink,snap,flash,wisp,echo,dewdrop"},{"w":"labyrinth","h":"an intricate, confusing maze","y":"path,road,walk,turn,left,right,wall,walls,stone,dark,torch,monster,hero,myth,greek,story,escape,find,seek,hidden,deep,underground,cave,quest,adventure","o":"maze,puzzle,riddle,trap,traps,lost,confused,twist,twists,winding,corridor,tunnel,deadend,exit,center,yarn,string,king,beast,horns","r":"minotaur,theseus,ariadne,daedalus,crete,knossos,minos,thread,ball,spool,meander,intricate,convoluted,perplex,tangle,nexus,catacomb"},{"w":"mirage","h":"an optical illusion caused by hot air","y":"sun,hot,heat,summer,day,sky,blue,light,eye,eyes,see,look,travel,walk,lost,thirst,dry,sand,dune,dunes,beach,road,highway,car,far","o":"desert,oasis,palm,water,lake,pond,pool,illusion,fake,false,trick,vision,dream,ghost,shimmer,wavy,ripple,blur,vanish,disappear,hallucination","r":"refraction,fata,morgana,atmospheric,thermal,optics,deception,phantom,delusion,chimera,horizon,asphalt,glare,distortion,spectral,sahara"},{"w":"alibi","h":"proof you were elsewhere during a crime","y":"law,rule,rules,police,cop,cops,judge,jury,room,talk,story,say,tell,friend,friends,place,time,clock,night,truth,lie,lies,wrong,right,jail","o":"crime,criminal,suspect,detective,mystery,clue,clues,court,trial,lawyer,attorney,witness,testify,proof,evidence,excuse,innocent,guilty,elsewhere,receipt,ticket","r":"corroborate,exculpatory,affidavit,perjury,interrogation,examination,culprit,whodunit,timestamp,camera,footage,defendant,prosecutor,verdict,acquit,solid"},{"w":"alchemy","h":"ancient chemistry aiming to turn lead into gold","y":"science,magic,spell,wizard,witch,book,fire,heat,smoke,jar,bottle,glass,metal,rock,old,ancient,secret,lab,room,power,king,rich,money,wealth","o":"gold,lead,silver,mercury,potion,elixir,transmute,transform,turn,brew,mix,cauldron,flask,beaker,chemistry,elements,copper,iron,sulfur,salt,crystal","r":"philosopher,philosophers,stone,immortality,panacea,crucible,alembic,retort,hermetic,paracelsus,flamel,aurum,chrysopoeia,quintessence,arcane,occult,metallurgy"},{"w":"eclipse","h":"one celestial body blocking another's light","y":"sky,space,star,stars,night,day,dark,black,light,bright,round,circle,eye,eyes,look,watch,crowd,park,cool,cold,wind,birds,quiet,rare,event","o":"sun,moon,earth,shadow,block,cover,hide,orbit,align,solar,lunar,ring,glasses,red,blood,halo,glow,shine,crescent,half,full","r":"totality,umbra,penumbra,antumbra,corona,syzygy,diamond,bailey,beads,occultation,path,celestial,alignment,node,saros,twilight"},{"w":"obsidian","h":"dark volcanic glass formed from cooled lava","y":"rock,rocks,stone,earth,ground,mountain,hot,fire,burn,heat,cool,cold,hard,dark,color,mine,mining,cave,deep,tool,weapon,art,craft,game,blocks","o":"volcano,lava,magma,volcanic,glass,black,shiny,glossy,sharp,blade,knife,arrow,spear,dagger,edge,cut,slice,crystal,mineral,ash,crater","r":"igneous,amorphous,conchoidal,fracture,scalpel,aztec,macuahuitl,dragon,dragonglass,nether,portal,diamond,pickaxe,rhyolite,quench,vitreous,flint"},{"w":"pendulum","h":"a hanging weight that swings back and forth","y":"move,moving,motion,side,left,right,back,forth,up,down,string,rope,chain,metal,brass,heavy,round,ball,gravity,physics,science,sleep,tired,mind,focus","o":"swing,swinging,sway,tick,tock,clock,grandfather,watch,time,rhythm,beat,tempo,hypnosis,hypnotize,trance,weight,bob,hang,hanging,arc,balance","r":"oscillation,oscillate,harmonic,period,frequency,amplitude,foucault,isochronous,escapement,metronome,galileo,inertia,momentum,equilibrium,pivot,fulcrum,periodic"},{"w":"quicksilver","h":"liquid metal mercury, or fast and unpredictable","y":"metal,silver,gray,shiny,shine,water,wet,drop,drops,move,fast,quick,speed,change,magic,wizard,science,lab,glass,tube,hot,cold,heat,heavy,poison","o":"mercury,liquid,fluid,thermometer,barometer,temperature,melt,flow,slippery,elusive,agile,nimble,swift,rapid,fleet,toxic,element,periodic,bead,roll,pool","r":"hydrargyrum,hg,amalgam,hatter,madhatter,cinnabar,mercurial,volatile,capricious,meniscus,density,neurotoxin,superconductor,alloy,alchemical,mirror"},{"w":"paradox","h":"a self-contradictory statement that seems true","y":"mind,brain,think,thought,idea,hard,weird,strange,question,answer,wrong,right,true,false,word,words,book,math,science,space,time,story,movie,twist,game","o":"contradiction,contradict,opposite,logic,logical,riddle,puzzle,loop,impossible,confuse,confusion,twin,twins,travel,grandfather,chicken,egg,liar,catch,truth,dilemma","r":"oxymoron,zeno,schrodinger,fermi,russell,barber,ship,theseus,bootstrap,causality,antinomy,tautology,recursion,selfreference,enigma,conundrum,epimenides"},{"w":"crescendo","h":"a gradual increase in loudness or intensity","y":"music,song,songs,band,concert,stage,instrument,piano,violin,guitar,horn,drums,listen,hear,ear,ears,big,high,up,rise,grow,strong,feel,mood,end","o":"loud,louder,volume,noise,sound,swell,build,buildup,peak,orchestra,symphony,choir,sing,singing,note,notes,sheet,tempo,drama,dramatic","r":"decrescendo,diminuendo,forte,fortissimo,pianissimo,dynamics,italian,symphonic,conductor,baton,allegro,bolero,ravel,timpani,brass,fermata,climax"},{"w":"solstice","h":"longest or shortest day of the year","y":"sun,sky,day,night,light,dark,time,clock,year,month,weather,warm,hot,cold,snow,beach,nature,earth,world,turn,circle,party,festival,celebrate,fire","o":"summer,winter,season,seasons,longest,shortest,june,december,tilt,axis,orbit,noon,sunlight,daylight,shadow,stone,stones,pagan,ritual,bonfire","r":"equinox,stonehenge,newgrange,tropic,cancer,capricorn,hemisphere,arctic,midnight,zenith,declination,astronomical,axial,midsummer,yule,heliostat,druid"},{"w":"cipher","h":"a secret code or way of writing","y":"word,words,letter,letters,number,numbers,write,read,book,paper,pen,secret,hide,hidden,lock,key,safe,spy,game,puzzle,brain,smart,computer,math,war","o":"code,decode,encode,encrypt,decrypt,encryption,message,scramble,symbol,symbols,agent,detective,clue,crack,solve,pattern,shift,password,pin,lockbox,mystery","r":"cryptography,caesar,enigma,turing,bletchley,vigenere,substitution,transposition,plaintext,ciphertext,morse,steganography,rot13,semaphore,glyph,runes,zero"},{"w":"phantom","h":"a ghost or ghostly illusion","y":"scary,spooky,fear,dark,night,house,old,room,castle,grave,death,dead,die,white,smoke,mist,fog,see,look,hide,quiet,whisper,cold,wind,dream","o":"ghost,spirit,specter,spectre,haunt,haunted,haunting,apparition,shadow,opera,mask,cape,vanish,disappear,invisible,illusion,limb,pain,poltergeist,wraith,spook","r":"ectoplasm,revenant,banshee,geist,phantasm,spectral,ethereal,incorporeal,chandelier,christine,erik,supernatural,paranormal,seance,ouija,ghoul,shade"},{"w":"vortex","h":"a whirling mass of fluid or air","y":"water,air,wind,weather,sky,ocean,sea,river,lake,bath,tub,sink,drain,fast,move,round,circle,center,middle,pull,fall,trap,lost,space,scifi","o":"spin,spinning,swirl,whirl,whirlpool,tornado,cyclone,hurricane,twister,funnel,spiral,suck,vacuum,eddy,current,storm,maelstrom,cloud,windy,rotate","r":"coriolis,centripetal,centrifugal,turbulence,aerodynamic,polar,charybdis,karman,singularity,wormhole,blackhole,angular,momentum,fluid,dynamics,gyre,eye"},{"w":"chronicle","h":"a detailed written record of events in order","y":"book,books,story,stories,read,write,paper,page,pages,pen,ink,library,school,class,old,past,time,year,years,king,queen,war,hero,adventure,world","o":"history,historical,record,journal,diary,log,logs,annals,timeline,order,events,tale,saga,epic,biography,memoir,archive,narrate,narrative,author,report","r":"historiography,chronology,chronological,scroll,tome,narnia,chronicler,scribe,herodotus,thucydides,bede,plutarch,folklore,parchment,ledger,codex,compendium"},{"w":"cartography","h":"the art and science of making maps","y":"world,earth,land,sea,ocean,island,mountain,river,city,country,travel,trip,ship,boat,sail,explore,find,way,road,street,north,south,east,west,paper","o":"map,maps,atlas,globe,compass,chart,navigation,navigate,explorer,drawn,draw,drawing,scale,legend,key,grid,route,coast,border,terrain,treasure","r":"mercator,projection,latitude,longitude,meridian,equator,topography,contour,sextant,astrolabe,portolan,ptolemy,geodesy,gis,surveyor,isoline,rose"},{"w":"sonder","h":"realizing every passerby has a complex inner life","y":"people,person,human,humans,man,woman,kid,friend,friends,family,city,street,town,walk,car,bus,train,window,light,home,house,life,mind,feel,world","o":"stranger,strangers,crowd,passerby,empathy,perspective,story,stories,secret,thoughts,feelings,memories,busy,alone,lonely,observe,wonder,reflection,parallel,unseen,each","r":"dictionary,obscure,sorrows,koenig,empathic,introspection,existential,protagonist,backdrop,extra,vignette,epiphany,solipsism,humanity,unbeknownst,intertwined,anonymous"}];
+
+    const PARSED = WORDS.map((item) => ({
+      w: item.w,
+      h: item.h,
+      y: new Set(item.y.split(",")),
+      o: new Set(item.o.split(",")),
+      r: new Set(item.r.split(",")),
+    }));
+
+    const NIGHT_MOON_GRID = [
+      "....1111...",
+      "..11111....",
+      ".1111......",
+      ".111.......",
+      "111........",
+      "111........",
+      "111........",
+      ".111.......",
+      ".1111......",
+      "..11111....",
+      "....1111...",
+    ];
+
+    function loadImg(src) {
+      const img = new Image();
+      img.src = src;
+      return img;
+    }
+
+    function isReady(img) {
+      return img.complete && img.naturalWidth > 0;
+    }
+
+    const hammerImg = loadImg("assets/hammer.png");
+    const wifiFullImg = loadImg("assets/wififull.png");
+    const wifiEmptyImg = loadImg("assets/wifiempty.png");
+    const buttonImg = loadImg("assets/button.png");
+    const coralImg = loadImg("assets/coralreef.png");
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const scorePill = document.getElementById("score-pill");
+    const bestPill = document.getElementById("best-pill");
+    const reconnectBtn = document.getElementById("reconnect-btn");
+    const promptPanel = document.getElementById("prompt-panel");
+    const promptWordEl = document.getElementById("prompt-word");
+    const clueBtn = document.getElementById("clue-btn");
+    const clueTextEl = document.getElementById("clue-text");
+    const statusLine = document.getElementById("status-line");
+    const skipBtn = document.getElementById("skip-btn");
+    const inputBar = document.getElementById("input-bar");
+    const wordInput = document.getElementById("wordInput");
+    const hitBtn = document.getElementById("hitBtn");
+
+    const OFFLINE_SAVE_KEY = "hopstone_offline_v1";
+    let score = 0;
+    let bestScore = 0;
+    try {
+      bestScore = Math.max(0, Number(localStorage.getItem(OFFLINE_SAVE_KEY)) || 0);
+    } catch {}
+
+    function updateScoreUI() {
+      scorePill.textContent = `Signal: ${score}`;
+      bestPill.textContent = `Best: ${bestScore}`;
+    }
+    updateScoreUI();
+
+    const stars = [];
+    for (let i = 0; i < 48; i++) {
+      stars.push({
+        nx: ((i * 73 + 19) % 100) / 100,
+        ny: 0.04 + ((i * 41 + 7) % 80) / 100,
+        size: i % 4 === 0 ? 3 : 2,
+        phase: i * 1.17,
+        speed: 1.3 + (i % 5) * 0.45,
+      });
+    }
+
+    let bag = [];
+    let currentEntry = null;
+    let triedWords = new Set();
+
+    function pickNextWord() {
+      if (bag.length === 0) {
+        bag = PARSED.map((_, i) => i);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = bag[i];
+          bag[i] = bag[j];
+          bag[j] = tmp;
+        }
+        if (currentEntry && PARSED[bag[bag.length - 1]].w === currentEntry.w && bag.length > 1) {
+          const tmp = bag[0];
+          bag[0] = bag[bag.length - 1];
+          bag[bag.length - 1] = tmp;
+        }
+      }
+      currentEntry = PARSED[bag.pop()];
+      triedWords.clear();
+      promptWordEl.textContent = currentEntry.w;
+      clueTextEl.textContent = currentEntry.h;
+      clueTextEl.classList.add("hidden");
+      statusLine.style.color = "#cbd5e1";
+      statusLine.textContent = "Type a linked word to swing!";
+    }
+
+    function getForms(word) {
+      const forms = [word];
+      if (word.length < 4) return forms;
+      if (word.endsWith("ies") && word.length > 4) forms.push(word.slice(0, -3) + "y");
+      if (word.endsWith("es") && word.length > 4) forms.push(word.slice(0, -2));
+      if (word.endsWith("s") && !word.endsWith("ss")) forms.push(word.slice(0, -1));
+      if (word.endsWith("ed") && word.length > 4) {
+        forms.push(word.slice(0, -2));
+        forms.push(word.slice(0, -1));
+      }
+      if (word.endsWith("ing") && word.length > 5) {
+        forms.push(word.slice(0, -3));
+        forms.push(word.slice(0, -3) + "e");
+      }
+      if (word.endsWith("ly") && word.length > 4) forms.push(word.slice(0, -2));
+      return forms;
+    }
+
+    function evaluateGuess(word) {
+      const forms = getForms(word);
+      for (const f of forms) {
+        if (currentEntry.r.has(f)) return 3;
+      }
+      for (const f of forms) {
+        if (currentEntry.o.has(f)) return 2;
+      }
+      for (const f of forms) {
+        if (currentEntry.y.has(f)) return 1;
+      }
+      return 0;
+    }
+
+    const TIER_LEVELS = [0, 0.31, 0.64, 1.0];
+    let animPhase = "idle";
+    let animTimer = 0;
+    let targetTier = 0;
+    let fillProgress = 0;
+    let hammerAngle = 0.38;
+    let buttonSquash = 0;
+    let shakeTimer = 0;
+    let particles = [];
+    let animTime = 0;
+    let keyboardOffset = 0;
+    let buttonRect = { x: 0, y: 0, w: 0, h: 0 };
+
+    function isMobile() {
+      return window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }
+
+    function layoutUI() {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      ctx.imageSmoothingEnabled = false;
+
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        keyboardOffset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      } else {
+        keyboardOffset = 0;
+      }
+
+      inputBar.style.bottom = keyboardOffset > 0
+        ? `${keyboardOffset + 10}px`
+        : "calc(28px + env(safe-area-inset-bottom, 0px))";
+
+      const landscape = w >= 720 && w > h;
+      if (landscape) {
+        promptPanel.style.left = `${Math.round(w * 0.66)}px`;
+        promptPanel.style.top = `${Math.round(h * 0.38)}px`;
+        promptPanel.style.transform = "translate(-50%, -50%)";
+      } else {
+        promptPanel.style.left = "50%";
+        promptPanel.style.top = "calc(72px + env(safe-area-inset-top, 0px))";
+        promptPanel.style.transform = "translateX(-50%)";
+      }
+    }
+
+    window.addEventListener("resize", layoutUI);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", layoutUI);
+      window.visualViewport.addEventListener("scroll", layoutUI);
+    }
+
+    function spawnSparks(x, y, count, palette) {
+      for (let i = 0; i < count; i++) {
+        const a = -Math.PI + Math.random() * Math.PI;
+        const spd = 80 + Math.random() * 190;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 40,
+          size: 4 + Math.floor(Math.random() * 4),
+          color: palette[i % palette.length],
+          life: 0.45 + Math.random() * 0.4,
+          maxLife: 0.85,
+        });
+      }
+    }
+
+    function setControlsLocked(locked) {
+      hitBtn.disabled = locked;
+      skipBtn.disabled = locked;
+    }
+
+    function submitWord() {
+      if (animPhase !== "idle") return;
+      const raw = wordInput.value.trim().toLowerCase();
+      const word = raw.replace(/[^a-z]/g, "");
+      if (!word) return;
+
+      if (word === currentEntry.w) {
+        statusLine.style.color = "#ff8080";
+        statusLine.textContent = "Can't use the starter word!";
+        return;
+      }
+      if (triedWords.has(word)) {
+        statusLine.style.color = "#ff8080";
+        statusLine.textContent = "Already tried that one!";
+        return;
+      }
+
+      wordInput.value = "";
+      if (isMobile()) wordInput.blur();
+      triedWords.add(word);
+
+      targetTier = evaluateGuess(word);
+      fillProgress = 0;
+      animPhase = "windup";
+      animTimer = 0;
+      setControlsLocked(true);
+      statusLine.style.color = "#8ecae6";
+      statusLine.textContent = "Swinging...";
+    }
+
+    hitBtn.addEventListener("click", submitWord);
+    wordInput.addEventListener("input", () => {
+      const clean = wordInput.value.toLowerCase().replace(/[^a-z]/g, "").slice(0, 32);
+      if (clean !== wordInput.value) wordInput.value = clean;
+    });
+    wordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitWord();
+    });
+
+    canvas.addEventListener("click", (e) => {
+      if (animPhase !== "idle") return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (
+        x >= buttonRect.x &&
+        x <= buttonRect.x + buttonRect.w &&
+        y >= buttonRect.y &&
+        y <= buttonRect.y + buttonRect.h
+      ) {
+        submitWord();
+      }
+    });
+
+    clueBtn.addEventListener("click", () => {
+      clueTextEl.classList.toggle("hidden");
+    });
+
+    skipBtn.addEventListener("click", () => {
+      if (animPhase !== "idle") return;
+      score = 0;
+      updateScoreUI();
+      pickNextWord();
+    });
+
+    reconnectBtn.addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    window.addEventListener("online", () => {
+      reconnectBtn.classList.add("ready");
+      reconnectBtn.textContent = "Back Online!";
+    });
+
+    function getStrikerCoords() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const landscape = w >= 720 && w > h;
+      const waterY = Math.round(h * 0.72);
+      const centerX = landscape ? Math.round(w * 0.30) : Math.round(w * 0.5);
+      const scale = landscape ? Math.min(3.8, Math.max(2.2, h / 195)) : Math.min(3.4, Math.max(2.1, w / 165));
+      const dockW = Math.round(108 * scale);
+      const dockH = Math.round(7 * scale);
+      const dockX = Math.round(centerX - dockW / 2);
+      const dockTopY = waterY - dockH;
+      const pedW = Math.round(40 * scale);
+      const pedH = Math.round(10 * scale);
+      const pedX = Math.round(centerX - pedW / 2);
+      const pedY = dockTopY - pedH;
+      const btnW = Math.round(30 * scale);
+      const btnH = Math.round(24 * scale);
+      const btnX = Math.round(centerX - btnW / 2);
+      const btnY = pedY - btnH;
+      const wifiW = Math.round(34 * scale);
+      const wifiH = Math.round(28 * scale);
+      const wifiX = Math.round(centerX - wifiW / 2);
+      const wifiY = btnY - wifiH - Math.round(24 * scale);
+      const cabPadX = Math.round(10 * scale);
+      const cabPadY = Math.round(8 * scale);
+      const cabW = wifiW + cabPadX * 2;
+      const cabH = wifiH + cabPadY * 2;
+      const cabX = Math.round(centerX - cabW / 2);
+      const cabY = wifiY - cabPadY;
+      const poleW = Math.round(12 * scale);
+      const poleX = Math.round(centerX - poleW / 2);
+      const poleTopY = cabY + cabH - Math.round(2 * scale);
+      const poleBotY = pedY + Math.round(2 * scale);
+      const hammerSize = Math.round(42 * scale);
+      const pivotX = pedX + pedW + Math.round(hammerSize * 0.28);
+      const pivotY = dockTopY - Math.round(3 * scale);
+      return {
+        waterY, centerX, scale,
+        dockW, dockH, dockX, dockTopY,
+        pedW, pedH, pedX, pedY,
+        btnW, btnH, btnX, btnY,
+        wifiW, wifiH, wifiX, wifiY,
+        cabW, cabH, cabX, cabY,
+        poleW, poleX, poleTopY, poleBotY,
+        hammerSize, pivotX, pivotY
+      };
+    }
+
+    function update(dt) {
+      animTime += dt;
+      if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+      if (buttonSquash > 0) buttonSquash = Math.max(0, buttonSquash - dt * 5.2);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 360 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (animPhase === "windup") {
+        animTimer += dt;
+        const p = Math.min(1, animTimer / 0.11);
+        hammerAngle = 0.38 + 0.55 * p;
+        if (p >= 1) {
+          animPhase = "slam";
+          animTimer = 0;
+        }
+      } else if (animPhase === "slam") {
+        animTimer += dt;
+        const p = Math.min(1, animTimer / 0.08);
+        hammerAngle = 0.93 - 1.49 * (p * p);
+        if (p >= 1) {
+          hammerAngle = -0.56;
+          buttonSquash = 1;
+          const sc = getStrikerCoords();
+          spawnSparks(sc.centerX, sc.btnY + 6, 18, ["#ffd166", "#a3e635", "#ffffff"]);
+          animPhase = "climb";
+          animTimer = 0;
+        }
+      } else if (animPhase === "climb") {
+        animTimer += dt;
+        hammerAngle += (0.38 - hammerAngle) * Math.min(1, dt * 10);
+
+        const climbDur = targetTier === 0 ? 0.35 : targetTier === 1 ? 0.55 : targetTier === 2 ? 0.85 : 1.15;
+        const p = Math.min(1, animTimer / climbDur);
+
+        if (targetTier === 0) {
+          fillProgress = p < 0.5 ? (p / 0.5) * 0.14 : (1 - (p - 0.5) / 0.5) * 0.14;
+        } else if (targetTier === 1) {
+          fillProgress = p < 0.65
+            ? (p / 0.65) * 0.34
+            : 0.34 - ((p - 0.65) / 0.35) * 0.03;
+        } else if (targetTier === 2) {
+          fillProgress = p < 0.72
+            ? (p / 0.72) * 0.68
+            : 0.68 - ((p - 0.72) / 0.28) * 0.04;
+        } else {
+          if (p < 0.55) {
+            fillProgress = (p / 0.55) * 0.67;
+          } else if (p < 0.72) {
+            fillProgress = 0.67 + Math.sin((p - 0.55) * 80) * 0.015;
+          } else {
+            fillProgress = 0.67 + ((p - 0.72) / 0.28) * 0.33;
+          }
+        }
+
+        if (p >= 1) {
+          fillProgress = TIER_LEVELS[targetTier];
+          animPhase = "result";
+          animTimer = 0;
+          const sc = getStrikerCoords();
+
+          if (targetTier === 0) {
+            statusLine.style.color = "#ff8080";
+            statusLine.textContent = "NO SIGNAL! Try again";
+          } else if (targetTier === 1) {
+            score += 1;
+            statusLine.style.color = "#ffd166";
+            statusLine.textContent = "WEAK";
+            spawnSparks(sc.centerX, sc.wifiY + sc.wifiH * 0.78, 12, ["#ffd166", "#ffffff"]);
+          } else if (targetTier === 2) {
+            score += 2;
+            statusLine.style.color = "#fb923c";
+            statusLine.textContent = "SLIGHTLY LESS WEAK";
+            spawnSparks(sc.centerX, sc.wifiY + sc.wifiH * 0.45, 18, ["#fb923c", "#ffd166", "#ffffff"]);
+          } else {
+            score += 3;
+            shakeTimer = 0.28;
+            statusLine.style.color = "#ff5c5c";
+            statusLine.textContent = "STRONG";
+            spawnSparks(sc.centerX, sc.wifiY + 10, 32, ["#ff5c5c", "#fb923c", "#ffd166", "#ffffff"]);
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            try {
+              localStorage.setItem(OFFLINE_SAVE_KEY, String(bestScore));
+            } catch {}
+          }
+          updateScoreUI();
+        }
+      } else if (animPhase === "result") {
+        animTimer += dt;
+        hammerAngle += (0.38 - hammerAngle) * Math.min(1, dt * 10);
+        const holdDur = targetTier === 0 ? 0.65 : 1.05;
+        if (animTimer >= holdDur) {
+          animPhase = "idle";
+          fillProgress = 0;
+          setControlsLocked(false);
+          if (targetTier > 0) {
+            pickNextWord();
+          }
+          if (!isMobile()) wordInput.focus();
+        }
+      }
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const sc = getStrikerCoords();
+      const shakeX = shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+      const shakeY = shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+
+      ctx.setTransform(1, 0, 0, 1, shakeX, shakeY);
+      ctx.imageSmoothingEnabled = false;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, sc.waterY));
+      skyGrad.addColorStop(0, "#0b1528");
+      skyGrad.addColorStop(1, "#132644");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(-12, -12, w + 24, sc.waterY + 12);
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(animTime * s.speed + s.phase));
+        ctx.fillStyle = `rgba(244, 248, 251, ${alpha.toFixed(2)})`;
+        ctx.fillRect(Math.round(s.nx * w), Math.round(s.ny * sc.waterY), s.size, s.size);
+      }
+
+      const px = w < 480 ? 3 : 4;
+      const moonX = Math.round(w * 0.86) - Math.floor((11 * px) / 2);
+      const moonY = Math.max(66, Math.round(sc.waterY * 0.16));
+      ctx.fillStyle = "#fef3c7";
+      for (let r = 0; r < NIGHT_MOON_GRID.length; r++) {
+        const row = NIGHT_MOON_GRID[r];
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === "1") {
+            ctx.fillRect(moonX + c * px, moonY + r * px, px, px);
+          }
+        }
+      }
+
+      const waterGrad = ctx.createLinearGradient(0, sc.waterY, 0, sc.waterY + 90);
+      waterGrad.addColorStop(0, "#113157");
+      waterGrad.addColorStop(1, "#07162c");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(-12, sc.waterY, w + 24, h - sc.waterY + 12);
+
+      if (isReady(coralImg)) {
+        const tileW = coralImg.naturalWidth * 3;
+        const tileH = coralImg.naturalHeight * 3;
+        for (let x = 0; x < w; x += tileW) {
+          ctx.drawImage(coralImg, x, h - tileH, tileW, tileH);
+        }
+      }
+
+      const tint = ctx.createLinearGradient(0, sc.waterY, 0, h);
+      tint.addColorStop(0, "rgba(17, 49, 87, 0.38)");
+      tint.addColorStop(1, "rgba(5, 16, 34, 0.78)");
+      ctx.fillStyle = tint;
+      ctx.fillRect(-12, sc.waterY, w + 24, h - sc.waterY + 12);
+
+      ctx.fillStyle = "#0a0a0a";
+      ctx.fillRect(-12, sc.waterY, w + 24, 3);
+
+      const postW = Math.max(6, Math.round(6 * sc.scale));
+      const postH = Math.round(14 * sc.scale);
+      ctx.fillStyle = "#4a2e1f";
+      ctx.strokeStyle = "#090d12";
+      ctx.lineWidth = 3;
+      ctx.fillRect(sc.dockX + Math.round(8 * sc.scale), sc.waterY, postW, postH);
+      ctx.strokeRect(sc.dockX + Math.round(8 * sc.scale), sc.waterY, postW, postH);
+      ctx.fillRect(sc.dockX + sc.dockW - Math.round(8 * sc.scale) - postW, sc.waterY, postW, postH);
+      ctx.strokeRect(sc.dockX + sc.dockW - Math.round(8 * sc.scale) - postW, sc.waterY, postW, postH);
+
+      ctx.fillStyle = "#6f452d";
+      ctx.beginPath();
+      ctx.roundRect(sc.dockX, sc.dockTopY, sc.dockW, sc.dockH + 2, 4);
+      ctx.fill();
+      ctx.fillStyle = "#8a573b";
+      ctx.fillRect(sc.dockX + 3, sc.dockTopY + 2, sc.dockW - 6, Math.max(2, Math.round(2 * sc.scale)));
+      ctx.strokeStyle = "#090d12";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(sc.dockX, sc.dockTopY, sc.dockW, sc.dockH + 2, 4);
+      ctx.stroke();
+
+      const poleH = Math.max(8, sc.poleBotY - sc.poleTopY);
+      ctx.fillStyle = "#182c3e";
+      ctx.strokeStyle = "#090d12";
+      ctx.lineWidth = 3;
+      ctx.fillRect(sc.poleX, sc.poleTopY, sc.poleW, poleH);
+      ctx.strokeRect(sc.poleX, sc.poleTopY, sc.poleW, poleH);
+
+      const trackW = Math.max(4, Math.round(4 * sc.scale));
+      const trackX = Math.round(sc.centerX - trackW / 2);
+      ctx.fillStyle = "#0b1528";
+      ctx.fillRect(trackX, sc.poleTopY + 3, trackW, poleH - 6);
+
+      for (let t = 1; t <= 4; t++) {
+        const ty = Math.round(sc.poleTopY + (poleH * t) / 5);
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(sc.poleX + 2, ty, Math.max(2, Math.round(2 * sc.scale)), 2);
+        ctx.fillRect(sc.poleX + sc.poleW - Math.max(4, Math.round(2 * sc.scale) + 2), ty, Math.max(2, Math.round(2 * sc.scale)), 2);
+      }
+
+      if (fillProgress > 0.005) {
+        const trackFill = Math.min(1, fillProgress / 0.25);
+        const beamH = Math.round((poleH - 6) * trackFill);
+        const beamY = sc.poleBotY - 3 - beamH;
+        const beamColor = fillProgress >= 0.64 ? "#ff5c5c" : fillProgress >= 0.31 ? "#fb923c" : "#ffd166";
+        ctx.fillStyle = beamColor;
+        ctx.fillRect(trackX, beamY, trackW, beamH);
+        const puckW = Math.max(6, Math.round(6 * sc.scale));
+        const puckH = Math.max(4, Math.round(3 * sc.scale));
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#090d12";
+        ctx.lineWidth = 2;
+        ctx.fillRect(Math.round(sc.centerX - puckW / 2), beamY - Math.round(puckH / 2), puckW, puckH);
+        ctx.strokeRect(Math.round(sc.centerX - puckW / 2), beamY - Math.round(puckH / 2), puckW, puckH);
+      }
+
+      ctx.fillStyle = "#142433";
+      ctx.strokeStyle = "#090d12";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(sc.cabX, sc.cabY, sc.cabW, sc.cabH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1b3247";
+      ctx.strokeStyle = "#0f1c29";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(sc.cabX + 6, sc.cabY + 6, sc.cabW - 12, sc.cabH - 12, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      const rivetSize = Math.max(3, Math.round(1.6 * sc.scale));
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(sc.cabX + 8, sc.cabY + 8, rivetSize, rivetSize);
+      ctx.fillRect(sc.cabX + sc.cabW - 8 - rivetSize, sc.cabY + 8, rivetSize, rivetSize);
+      ctx.fillRect(sc.cabX + 8, sc.cabY + sc.cabH - 8 - rivetSize, rivetSize, rivetSize);
+      ctx.fillRect(sc.cabX + sc.cabW - 8 - rivetSize, sc.cabY + sc.cabH - 8 - rivetSize, rivetSize, rivetSize);
+
+      if (isReady(wifiEmptyImg)) {
+        ctx.drawImage(wifiEmptyImg, sc.wifiX, sc.wifiY, sc.wifiW, sc.wifiH);
+      }
+      if (fillProgress > 0.01 && isReady(wifiFullImg)) {
+        const iw = wifiFullImg.naturalWidth;
+        const ih = wifiFullImg.naturalHeight;
+        const sy = Math.max(0, Math.floor(ih * (1 - Math.min(1, fillProgress))));
+        const sh = ih - sy;
+        const dy = sc.wifiH * (sy / ih);
+        const dh = sc.wifiH - dy;
+        if (sh > 0 && dh > 0) {
+          ctx.drawImage(wifiFullImg, 0, sy, iw, sh, sc.wifiX, sc.wifiY + dy, sc.wifiW, dh);
+        }
+      }
+
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#090d12";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(sc.pedX, sc.pedY, sc.pedW, sc.pedH, 4);
+      ctx.fill();
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(sc.pedX + 3, sc.pedY + 2, sc.pedW - 6, Math.max(2, Math.round(2.5 * sc.scale)));
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(sc.pedX + 3, sc.pedY + sc.pedH - Math.max(2, Math.round(2.5 * sc.scale)) - 1, sc.pedW - 6, Math.max(2, Math.round(2.5 * sc.scale)));
+      ctx.beginPath();
+      ctx.roundRect(sc.pedX, sc.pedY, sc.pedW, sc.pedH, 4);
+      ctx.stroke();
+
+      const squashY = 1 - buttonSquash * 0.34;
+      const squashX = 1 + buttonSquash * 0.14;
+      const curBtnW = sc.btnW * squashX;
+      const curBtnH = sc.btnH * squashY;
+      const curBtnX = sc.centerX - curBtnW / 2;
+      const curBtnY = sc.pedY - curBtnH;
+      buttonRect = { x: curBtnX, y: curBtnY, w: curBtnW, h: curBtnH };
+
+      if (isReady(buttonImg)) {
+        ctx.drawImage(buttonImg, curBtnX, curBtnY, curBtnW, curBtnH);
+      }
+
+      if (isReady(hammerImg)) {
+        ctx.save();
+        ctx.translate(sc.pivotX, sc.pivotY);
+        ctx.rotate(hammerAngle);
+        ctx.drawImage(
+          hammerImg,
+          -sc.hammerSize / 2,
+          -sc.hammerSize * 0.92,
+          sc.hammerSize,
+          sc.hammerSize
+        );
+        ctx.restore();
+      }
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    layoutUI();
+    pickNextWord();
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
