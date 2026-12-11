@@ -7,7 +7,7 @@ Hopstone is a daily word connection game where you build your own bridge across 
 
 **[Play Hopstone On Github Pages](https://appishere.github.io/hopstone/)**
 
-> Content Note: Features stylized pixel art characters, including a pipe smoking detective and a soldier with a gun in a light, non graphic arcade setting.
+> Content Note: Features stylized pixel art characters, including a pipe smoking detective and a soldier with a gun in a light, non graphic arcade setting. ALso gambling
 
 
 ---
@@ -28,7 +28,7 @@ Hopstone is a daily word connection game where you build your own bridge across 
 * **Daily Mode:** 3 fresh seeded puzzles every day, tracked with stars, completion time, and daily streaks.
 * **Sandbox:** Keep hopping with custom language pools:
   * English, Spanish, French, German, Italian, Portuguese, or **Truly Random** (cross language!).
-* **Shop + Characters:** Earn coins from daily runs and spin the **Lucky Wheel** to unlock **characters**, each with their own custom win animations and effects! *note: I have listed percents and stuff*
+* **GAMBLING:** Earn coins from daily runs and spin the **Lucky Wheel** to unlock **characters**, each with their own custom win animations and effects! *note: I have listed percents and stuff*
 * **Rising Tides:** Each stone now has a timer! wait to long and you sink
 * **Endless:** Start from a starting island and do not stop hopping.
   
