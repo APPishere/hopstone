@@ -6347,7 +6347,7 @@ equality for everyone||stop oppression
 event||happen to
 event||surprise
 bottle water||evian
-excercise||help reduce weight
+exercise||help reduce weight
 executioner||hang criminal
 answer question||expert
 answer questions||expert
@@ -9220,7 +9220,7 @@ playing baseball||strikes
 playing baseball||winning
 acl injuries||playing basketball
 dampness on floor||playing basketball
-getting excercise||playing basketball
+getting exercise||playing basketball
 having fun||playing basketball
 injuries||playing basketball
 knee injury||playing basketball
@@ -11065,7 +11065,7 @@ consult doctor||get exercise
 get exercise||go to gym
 get exercise||lift weights
 get exercise||move
-excercise||get fit
+exercise||get fit
 get fit||go to gym
 get fit||lift weights
 get good grade||study hard
@@ -11074,7 +11074,7 @@ conform||get in line
 find end of line||get in line
 find out where ends||get in line
 get in line||walk
-excercise||get in shape
+exercise||get in shape
 excersise||get in shape
 exercise||get in shape
 get in shape||join gym
@@ -11135,14 +11135,14 @@ getting divorce||marriage
 alcohol||getting drunk
 consumption of alcohol||getting drunk
 getting exercise||moving
-excercise||getting fit
+exercise||getting fit
 exercise||getting fit
 getting good grade||lots of studying
 getting good grade||studying lot
 finding end of line||getting in line
 getting in line||patience
 getting in line||waiting
-excercise||getting in shape
+exercise||getting in shape
 browser||getting onto web
 computer||getting onto web
 getting physical activity||going outside
@@ -11903,7 +11903,7 @@ exercise regularly||maintain good health
 exercise yourself||maintain good health
 get exercise||maintain good health
 maintain good health||visit doctor regularly
-excercise regularly||maintain muscle strength
+exercise regularly||maintain muscle strength
 exercise||maintain muscle strength
 lift weights||maintain muscle strength
 maintain muscle strength||work out
@@ -15118,7 +15118,7 @@ europa||moon of jupiter
 continent||europe
 always younger than father||everybody
 exam table||table where person examed
-excercise||physical activity
+exercise||physical activity
 execute||form of punishment
 event||exercise
 exercise||way of coping with stress
@@ -16780,7 +16780,7 @@ park||skate park
 skateboard||toy
 activity||skating
 activity||skiing
-good form of excercise||skiing
+good form of exercise||skiing
 skiing||winter sport
 form of clothing||skirt
 form of female attire||skirt
@@ -25720,7 +25720,7 @@ having fun||playing harp
 makeing music||playing harp
 making music||playing harp
 doing sport||playing hockey
-excercise||playing hockey
+exercise||playing hockey
 exercise||playing hockey
 fun||playing hockey
 having fun||playing hockey
@@ -25738,7 +25738,7 @@ entertainment||playing poker
 fun||playing poker
 athletic||playing sport
 competition||playing sport
-excercise||playing sport
+exercise||playing sport
 exercise||playing sport
 keeping fit||playing sport
 playing sport||recreation
@@ -25990,7 +25990,7 @@ ribbon||tying bow
 ribbon||tying hair
 ribbon||wrapping presents
 competition||riding bicycle
-excercise||riding bicycle
+exercise||riding bicycle
 exercise||riding bicycle
 health||riding bicycle
 riding bicycle||sport
@@ -26046,7 +26046,7 @@ cover floor||rug
 decoration||rug
 rug||warmth
 measuring||ruler
-excercise||running
+exercise||running
 fun||running
 catching ball||running after ball
 fun||running after ball
