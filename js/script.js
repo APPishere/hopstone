@@ -1134,6 +1134,8 @@ function aphleionDecode(str) {
     if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
     if (typeof parsed.dailyJackpots !== "number") parsed.dailyJackpots = 0;
     if (typeof parsed.dailyFogCoins !== "number") parsed.dailyFogCoins = 0;
+    if (typeof parsed.dailyMomentumCoins !== "number") parsed.dailyMomentumCoins = 0;
+    if (typeof parsed.momentumJackpotWeek !== "number") parsed.momentumJackpotWeek = null;
     if (typeof parsed.volume !== "number") parsed.volume = 1;
     parsed.volume = Math.max(0, Math.min(1, parsed.volume));
     if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
@@ -1166,6 +1168,8 @@ function createDefaultSave(dayIndex) {
     jackpots: [],
     dailyJackpots: 0,
     dailyFogCoins: 0,
+    dailyMomentumCoins: 0,
+    momentumJackpotWeek: null,
     volume: 1,
     dayNightMode: "auto",
     midCheckpoint: null,
@@ -1248,6 +1252,8 @@ function loadSaveData(today) {
       jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
       dailyJackpots: 0,
       dailyFogCoins: 0,
+      dailyMomentumCoins: 0,
+      momentumJackpotWeek: typeof decoded.momentumJackpotWeek === "number" ? decoded.momentumJackpotWeek : null,
       volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
       dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
         ? decoded.dayNightMode
@@ -1343,16 +1349,27 @@ let risingTidesBonusThisRun = 0;
 let startingRisingTides = false;
 let startingSandbox = false;
 let startingBoomerang = false;
+function getWeekIndex() {
+  return Math.floor((getDayIndex() + 4) / 7);
+}
+
 const MOMENTUM_GAP = 1500;
 const MOMENTUM_NORMAL_M = 200;
-const MOMENTUM_GOAL_M = 1500;
+const MOMENTUM_MAX_M = 10000;
+const MOMENTUM_DAILY_COIN_CAP = 14;
 let momentumDist = 0;
 let momentumSim = null;
 let momentumGrade = "F";
 let momentumFullClear = false;
+let momentumOverMax = false;
 let momentumWasOk = false;
 let momentumWord = "";
+let momentumInPairs = false;
+let momentumAiFallback = false;
+let momentumBonusCoins = 0;
 let lastLinkScore = null;
+let lastLinkInPairs = false;
+let lastLinkAiFailed = false;
 let endlessStrikes = 0;
 let strikePopTimers = [0, 0, 0];
 const langGraphCache = new Map();
@@ -2170,6 +2187,8 @@ async function checkApisSequential(fromWord, toWord, lang, deadline, allowWiki, 
 
 async function isLinked(fromWord, toWord) {
   lastLinkScore = null;
+  lastLinkInPairs = false;
+  lastLinkAiFailed = false;
   if (gameMode === "tutorial" && TUTORIAL_PAIRS.has(makePairKey(fromWord, toWord))) {
     return true;
   }
@@ -2179,10 +2198,8 @@ async function isLinked(fromWord, toWord) {
     : (daily.endLang || "en");
   const modelId = getActiveAiModel();
 
-  if (hasGraphLink(fromWord, toWord)) {
-    if (gameMode === "momentum") {
-      lastLinkScore = 1;
-    }
+  const inPairs = hasGraphLink(fromWord, toWord);
+  if (gameMode !== "momentum" && inPairs) {
     return true;
   }
 
@@ -2194,7 +2211,7 @@ async function isLinked(fromWord, toWord) {
   let score = null;
   let aiUnavailable = false;
   try {
-    const aiWaitMs = aiState === "ready" ? 4500 : 12000;
+    const aiWaitMs = aiState === "ready" ? 4500 : aiState === "error" ? 2500 : 12000;
     const vecPair = await Promise.race([
       Promise.all([getEmbedding(fromWord, modelId), getEmbedding(toWord, modelId)]),
       new Promise((_, reject) => setTimeout(() => reject(new Error("ai_timeout")), aiWaitMs)),
@@ -2207,10 +2224,15 @@ async function isLinked(fromWord, toWord) {
   }
 
   if (gameMode === "momentum") {
+    lastLinkInPairs = inPairs;
     if (aiUnavailable || score === null) {
+      if (inPairs) {
+        lastLinkAiFailed = true;
+        return true;
+      }
       return aiState === "loading" ? "unverified" : false;
     }
-    return score >= highThresh;
+    return inPairs || score >= highThresh;
   }
 
   if (score !== null && score >= highThresh) return true;
@@ -2372,18 +2394,24 @@ function startJackpotCoinBurst() {
   const pill = getCoinPillPos();
   const sx = canvas.width / 2 + (jeff.x + JEFF_W / 2 - camX) * zoom;
   const sy = canvas.height / 2 + (jeff.y + JEFF_H * 0.35 - camY) * zoom;
+  const totalGain = Math.max(0, jackpotCoinAfter - jackpotCoinBefore);
+  const coinCount = totalGain <= 0 ? 0 : Math.min(10, totalGain);
+  const baseVal = coinCount > 0 ? Math.floor(totalGain / coinCount) : 0;
+  const extra = coinCount > 0 ? totalGain % coinCount : 0;
   const coins = [];
-  for (let i = 0; i < 5; i++) {
-    const spreadX = (i - 2) * 18;
-    const ctrlX = (sx + pill.x) / 2 + (i - 2) * 34;
-    const ctrlY = Math.min(sy, pill.y) - 55 - Math.abs(i - 2) * 14;
+  for (let i = 0; i < coinCount; i++) {
+    const offset = i - (coinCount - 1) / 2;
+    const spreadX = offset * 14;
+    const ctrlX = (sx + pill.x) / 2 + offset * 28;
+    const ctrlY = Math.min(sy, pill.y) - 55 - Math.abs(offset) * 12;
     coins.push({
-      delay: 0.08 + i * 0.09,
+      delay: 0.08 + i * 0.075,
       dur: 0.56,
       fromX: sx + spreadX,
       fromY: sy + (i % 2 === 0 ? -6 : 6),
       ctrlX,
       ctrlY,
+      value: baseVal + (i < extra ? 1 : 0),
       done: false,
       sparkTimer: 0,
     });
@@ -2393,6 +2421,7 @@ function startJackpotCoinBurst() {
     timer: 0,
     shownCoins: jackpotCoinBefore,
     targetCoins: jackpotCoinAfter,
+    bonus: totalGain,
     plusPop: 0,
     coins,
     sparks: [],
@@ -2433,7 +2462,7 @@ function updateJackpotCoinAnim(dt) {
       c.done = true;
       jackpotCoinAnim.shownCoins = Math.min(
         jackpotCoinAnim.targetCoins,
-        jackpotCoinAnim.shownCoins + 1
+        jackpotCoinAnim.shownCoins + (c.value || 1)
       );
       jackpotCoinAnim.plusPop = 1;
       for (let k = 0; k < 6; k++) {
@@ -2480,7 +2509,7 @@ function drawJackpotCoinAnim() {
   ctx.scale(scale, scale);
 
   const countStr = `${jackpotCoinAnim.shownCoins}`;
-  const bonusStr = "+5";
+  const bonusStr = `+${jackpotCoinAnim.bonus ?? 5}`;
   ctx.font = "bold 16px monospace";
   const countW = ctx.measureText(countStr).width;
   const bonusW = ctx.measureText(bonusStr).width;
@@ -2912,27 +2941,29 @@ function triggerEndlessGameOver() {
   syncGameAudio();
 }
 
-function getMomentumResult(ok, isJackpot, score) {
+function getMomentumResult(ok, score, inPairs, aiFailed) {
   let distMeters = MOMENTUM_NORMAL_M;
-  let fullClear = false;
+  let effectiveSim = 0;
   if (ok) {
-    const s = typeof score === "number" && Number.isFinite(score) ? score : 0.35;
-    const fullSim = 0.65;
-    if (s >= fullSim) {
-      distMeters = MOMENTUM_GOAL_M;
-      fullClear = true;
+    if (aiFailed && inPairs) {
+      distMeters = 4500;
+      effectiveSim = 0.45;
     } else {
-      const t = Math.max(0, Math.min(1, (s - 0.3) / (fullSim - 0.3)));
-      distMeters = Math.round(MOMENTUM_NORMAL_M + Math.pow(t, 1.05) * (1460 - MOMENTUM_NORMAL_M));
+      const raw = typeof score === "number" && Number.isFinite(score) ? Math.min(1, Math.max(0, score)) : 0.35;
+      effectiveSim = inPairs ? raw * 1.25 : raw;
+      distMeters = Math.max(MOMENTUM_NORMAL_M, Math.round(effectiveSim * MOMENTUM_MAX_M));
     }
   }
+  const fullClear = distMeters >= MOMENTUM_MAX_M;
+  const overMax = distMeters > MOMENTUM_MAX_M;
   let grade = "F";
-  if (fullClear) grade = "S";
-  else if (distMeters >= 1200) grade = "A";
-  else if (distMeters >= 900) grade = "B";
-  else if (distMeters >= 600) grade = "C";
-  else if (distMeters >= 380) grade = "D";
-  return { distMeters, fullClear, grade };
+  if (overMax) grade = "S+";
+  else if (fullClear) grade = "S";
+  else if (distMeters >= 8000) grade = "A";
+  else if (distMeters >= 6000) grade = "B";
+  else if (distMeters >= 4000) grade = "C";
+  else if (distMeters >= 2000) grade = "D";
+  return { distMeters, effectiveSim, fullClear, overMax, grade };
 }
 
 function resetAfk() {
@@ -3206,13 +3237,17 @@ async function submitWord() {
   updateCenterCamBtn();
 
   if (gameMode === "momentum") {
-    const res = getMomentumResult(ok, isJackpot, lastLinkScore);
+    const res = getMomentumResult(ok, lastLinkScore, lastLinkInPairs, lastLinkAiFailed);
     momentumDist = res.distMeters;
-    momentumSim = isJackpot ? 1 : ok ? lastLinkScore : 0;
+    momentumSim = ok ? res.effectiveSim : 0;
     momentumGrade = res.grade;
     momentumFullClear = res.fullClear;
+    momentumOverMax = res.overMax;
     momentumWasOk = Boolean(ok);
     momentumWord = word;
+    momentumInPairs = lastLinkInPairs;
+    momentumAiFallback = lastLinkAiFailed;
+    momentumBonusCoins = 0;
     if (res.distMeters > (saveData.momentumBest || 0)) {
       saveData.momentumBest = res.distMeters;
       persistSaveData();
@@ -3242,22 +3277,56 @@ async function submitWord() {
     hintWrap.classList.remove("hover-open");
     updateSkipBtn();
 
-    const jumpDur = Math.max(0.58, (res.distMeters / MOMENTUM_GOAL_M) * 10.0);
+    const jumpDur = Math.max(0.58, (res.distMeters / MOMENTUM_MAX_M) * 10.0);
 
     if (res.fullClear) {
-      goalJackpot = false;
-      jackpotPending = false;
+      if (res.overMax) {
+        const curWeek = getWeekIndex();
+        if (saveData.momentumJackpotWeek !== curWeek) {
+          saveData.momentumJackpotWeek = curWeek;
+          jackpotCoinBefore = saveData.coins;
+          saveData.coins += 30;
+          jackpotCoinAfter = saveData.coins;
+          momentumBonusCoins = 30;
+          persistSaveData();
+          updateStartMenuUI();
+          goalJackpot = true;
+          jackpotPending = true;
+          jackpotLandNotice = true;
+        } else {
+          goalJackpot = false;
+          jackpotPending = false;
+          jackpotLandNotice = false;
+        }
+        startJumpTo(endIslandX + ISLAND_W - JEFF_W - 24, -127, jumpDur);
+      } else {
+        const rem = Math.max(0, MOMENTUM_DAILY_COIN_CAP - (saveData.dailyMomentumCoins || 0));
+        const award = Math.min(5, rem);
+        momentumBonusCoins = award;
+        if (award > 0) {
+          jackpotCoinBefore = saveData.coins;
+          saveData.dailyMomentumCoins = (saveData.dailyMomentumCoins || 0) + award;
+          saveData.coins += award;
+          jackpotCoinAfter = saveData.coins;
+          persistSaveData();
+          updateStartMenuUI();
+          jackpotLandNotice = true;
+        } else {
+          jackpotLandNotice = false;
+        }
+        goalJackpot = false;
+        jackpotPending = false;
+        startJumpTo(endIslandX + 28, -127, jumpDur);
+      }
       jackpotActive = false;
       jackpotTimer = 0;
-      jackpotLandNotice = false;
-      startJumpTo(endIslandX + 28, -127, jumpDur);
       state = "won";
       momentumSolved++;
       syncGameAudio();
       return;
     }
 
-    const frac = Math.max(0, Math.min(1, (res.distMeters - MOMENTUM_NORMAL_M) / (MOMENTUM_GOAL_M - MOMENTUM_NORMAL_M)));
+    const frac = Math.max(0, Math.min(1, (res.distMeters - MOMENTUM_NORMAL_M) / (MOMENTUM_MAX_M - MOMENTUM_NORMAL_M)));
     const minRockX = FIRST_ROCK_X + ROCK_SPACING;
     const maxRockX = endIslandX - ROCK_W - 24;
     const rockX = Math.round(minRockX + frac * (maxRockX - minRockX));
@@ -3789,8 +3858,12 @@ function resetGame() {
   momentumSim = null;
   momentumGrade = "F";
   momentumFullClear = false;
+  momentumOverMax = false;
   momentumWasOk = false;
   momentumWord = "";
+  momentumInPairs = false;
+  momentumAiFallback = false;
+  momentumBonusCoins = 0;
   endlessStrikes = 0;
   strikePopTimers = [0, 0, 0];
   tideTimer = getTideRockTime();
@@ -5464,26 +5537,8 @@ function draw() {
           : jeff.jumping
             ? Math.round(momentumDist * jeff.jumpT)
             : momentumDist;
-        const pct = Math.max(0, Math.min(1, liveDist / MOMENTUM_GOAL_M));
-        ctx.fillText(hops === 0 ? `1 Chance  ${MOMENTUM_GOAL_M}m` : `Dist: ${liveDist}m / ${MOMENTUM_GOAL_M}m`, 20, hudY);
+        ctx.fillText(hops === 0 ? "Closest Synonyms" : `Dist: ${liveDist}m`, 20, hudY);
         ctx.fillText(`Reach: ${daily.end}`, 20, hudY + hudFont + 8);
-        const barW = 148;
-        const barH = 9;
-        const barX = 20;
-        const barY = hudY + hudFont + 18;
-        ctx.fillStyle = "#142433";
-        ctx.strokeStyle = "#090d12";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, barH, 4);
-        ctx.fill();
-        ctx.stroke();
-        if (pct > 0) {
-          ctx.fillStyle = momentumDist >= 1100 ? "#4ade80" : momentumDist >= 600 ? "#ffd166" : "#fb923c";
-          ctx.beginPath();
-          ctx.roundRect(barX + 1.5, barY + 1.5, Math.max(4, (barW - 3) * pct), barH - 3, 3);
-          ctx.fill();
-        }
       } else {
         if (gameMode === "sandbox" && !daily.par) {
           ctx.fillText(`Hops: ${hops}  Sandbox`, 20, hudY);
@@ -5716,7 +5771,7 @@ function draw() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "bold 26px monospace";
-    const momentumTitleColor = momentumDist >= 900 ? "#ffd166" : momentumDist >= 600 ? "#fb923c" : "#ff5c5c";
+    const momentumTitleColor = momentumDist >= 8000 ? "#ffd166" : momentumDist >= 4000 ? "#fb923c" : "#ff5c5c";
     ctx.fillStyle = isEndless || (isRisingTides && state === "gameover")
       ? "#ff5c5c"
       : isMomentum && state === "gameover"
@@ -5728,7 +5783,7 @@ function draw() {
         : isRisingTides && state === "gameover"
           ? "SUNKEN!"
           : isMomentum && state === "gameover"
-            ? (momentumDist >= 1100 ? "SO CLOSE!" : momentumDist >= 600 ? "SHORT!" : "TOO SHORT!")
+            ? (momentumDist >= 8000 ? "SO CLOSE!" : momentumDist >= 4000 ? "NICE LEAP!" : "TOO SHORT!")
             : "CROSSED!",
       canvas.width / 2,
       cardY + 38
@@ -5841,20 +5896,28 @@ function draw() {
       ctx.fillStyle = "#ffd166";
       ctx.fillText("Momentum", canvas.width / 2, cardY + 98);
 
-      const gradeColors = { S: "#ffd166", A: "#4ade80", B: "#8ecae6", C: "#ffd166", D: "#fb923c", F: "#ff5c5c" };
+      const gradeColors = { "S+": "#ffd166", S: "#ffd166", A: "#4ade80", B: "#8ecae6", C: "#ffd166", D: "#fb923c", F: "#ff5c5c" };
       ctx.font = "bold 19px monospace";
       ctx.fillStyle = gradeColors[momentumGrade] || "#f4f8fb";
-      ctx.fillText(`Grade ${momentumGrade}! ${momentumDist}m / ${MOMENTUM_GOAL_M}m`, canvas.width / 2, cardY + 128);
+      ctx.fillText(`Grade ${momentumGrade}! ${momentumDist}m`, canvas.width / 2, cardY + 128);
 
       ctx.font = "bold 14px monospace";
-      ctx.fillStyle = !momentumWasOk ? "#ff8080" : goalJackpot ? "#ffd166" : "#8ecae6";
+      ctx.fillStyle = !momentumWasOk ? "#ff8080" : (goalJackpot || momentumBonusCoins > 0) ? "#ffd166" : "#8ecae6";
       const linkMsg = !momentumWasOk
         ? "No link (Normal jump)"
         : goalJackpot
-          ? "JACKPOT! Max Power!"
-          : typeof momentumSim === "number"
-            ? `Link Match: ${Math.round(Math.max(0, momentumSim) * 100)}%`
-            : "Linked!";
+          ? "JACKPOT! Over 10k! +30 Coins!"
+          : momentumOverMax
+            ? "Over 10k! (Weekly Cap Used)"
+            : momentumFullClear && momentumBonusCoins > 0
+              ? `10k! +${momentumBonusCoins} Coins!`
+              : momentumFullClear
+                ? `10k! (Daily Cap ${MOMENTUM_DAILY_COIN_CAP}/${MOMENTUM_DAILY_COIN_CAP})`
+                : momentumAiFallback
+                  ? "Pairs Fallback: 4500m"
+                  : typeof momentumSim === "number"
+                    ? `Link Match: ${Math.round(Math.max(0, momentumSim) * 100)}%${momentumInPairs ? " (1.25x)" : ""}`
+                    : "Linked!";
       ctx.fillText(linkMsg, canvas.width / 2, cardY + 154);
 
       ctx.font = "bold 15px monospace";
@@ -6062,8 +6125,8 @@ function updateStartMenuUI() {
   if (modeChainSub) modeChainSub.textContent = `Best: ${saveData.endlessBest || 0}`;
   if (modeMomentumSub) {
     modeMomentumSub.textContent = saveData.momentumBest
-      ? `Best: ${saveData.momentumBest}m`
-      : "Best: 0m";
+      ? `Find the closest synonym! (Best: ${saveData.momentumBest}m)`
+      : "Find the closest synonym!";
   }
   modeSandboxSub.textContent = getSandboxModObj(sandboxMod).label;
   if (modeTideSub) {
