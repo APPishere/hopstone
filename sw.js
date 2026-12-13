@@ -1,4 +1,4 @@
-const CACHE_NAME = "hopstone-offline-v1";
+const CACHE_NAME = "hopstone-offline-v2";
 const OFFLINE_ASSETS = [
   "offline.html",
   "assets/hammer.png",
