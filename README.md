@@ -24,19 +24,21 @@ Hopstone is a daily word connection game where you build your own bridge across 
 
 ---
 
-## Features
+## Features and gamemodes
 * **Daily Mode:** 3 fresh seeded puzzles every day, tracked with stars, completion time, and daily streaks.
 * **Sandbox:** Keep hopping with custom language pools:
   * English, Spanish, French, German, Italian, Portuguese, or **Truly Random** (cross language!).
 * **GAMBLING:** Earn coins from daily runs and spin the **Lucky Wheel** to unlock **characters**, each with their own custom win animations and effects! *note: I have listed percents and stuff*
-* **Rising Tides:** Each stone now has a timer! wait to long and you sink
+* **Rising Tides:** Each stone now has a timer! wait to long and you sink (can earn coins here: by playing fog and getting 3 stars)
 * **Endless:** Start from a starting island and do not stop hopping.
+* ***Boomerang:** Go to the mid island and then go back the the starting island.
+* **Momentum** find the closest synonym to the end island and see how far you jump! (can earn coins here: +30 by getting exactly 10k or +5 by getting past 10k)
   
 ---
 
 ## Feedback or Bugs
 Hopstone is still growing and **community input is welcome!** If you run into:
-* Words that *should* link (or shouldn't!)
+* Words that *should* link (or shouldnt!)
 * UI/mobile layout quirks
 * Balance or feature ideas
 * Better solutions for AI
