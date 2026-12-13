@@ -161,19 +161,24 @@ const DAY_NIGHT_THEMES = {
   },
 };
 
-const NIGHT_MOON_GRID = [
-  "....1111...",
-  "..11111....",
-  ".1111......",
-  ".111.......",
-  "111........",
-  "111........",
-  "111........",
-  ".111.......",
-  ".1111......",
-  "..11111....",
-  "....1111...",
+const MOON_PHASE_IMGS = [
+  loadImg("assets/nomoon.png"),
+  loadImg("assets/waxing_cresent.png"),
+  loadImg("assets/first_quarter.png"),
+  loadImg("assets/waxing_gibbous.png"),
+  loadImg("assets/full moon.png"),
+  loadImg("assets/waning_gibbous.png"),
+  loadImg("assets/third_quarter.png"),
+  loadImg("assets/waning_crecent.png"),
 ];
+
+function getMoonPhaseIndex(date = new Date()) {
+  const synodicMonth = 29.53058867;
+  const knownNewMoon = Date.UTC(2026, 11, 9, 0, 52);
+  const daysSince = (date.getTime() - knownNewMoon) / 86400000;
+  const cycle = (((daysSince / synodicMonth) % 1) + 1) % 1;
+  return Math.floor(cycle * 8 + 0.5) % 8;
+}
 
 let nightStars = null;
 let lastSyncedPhase = "";
@@ -225,18 +230,14 @@ function drawNightSky(waterScreenY) {
     ctx.fillRect(sx, sy, s.size, s.size);
   }
 
-  const px = canvas.width < 480 ? 3 : 4;
-  const moonX = Math.round(canvas.width * 0.82) - Math.floor((11 * px) / 2);
-  const moonY = Math.min(skyH - 12 * px, Math.max(88, Math.round(skyH * 0.24)));
-  if (moonY > 10) {
-    ctx.fillStyle = "#fef3c7";
-    for (let r = 0; r < NIGHT_MOON_GRID.length; r++) {
-      const row = NIGHT_MOON_GRID[r];
-      for (let c = 0; c < row.length; c++) {
-        if (row[c] === "1") {
-          ctx.fillRect(moonX + c * px, moonY + r * px, px, px);
-        }
-      }
+  const moonImg = MOON_PHASE_IMGS[getMoonPhaseIndex()];
+  if (isReady(moonImg)) {
+    const moonW = moonImg.naturalWidth * 3;
+    const moonH = moonImg.naturalHeight * 3;
+    const moonX = Math.min(canvas.width - moonW - 12, Math.round(canvas.width * 0.82 - moonW / 2));
+    const moonY = Math.min(skyH - moonH - 4, Math.max(92, Math.round(skyH * 0.24)));
+    if (moonY > 10) {
+      ctx.drawImage(moonImg, moonX, moonY, moonW, moonH);
     }
   }
   ctx.restore();
@@ -2951,7 +2952,7 @@ function getMomentumResult(ok, score, inPairs, aiFailed) {
     } else {
       const raw = typeof score === "number" && Number.isFinite(score) ? Math.min(1, Math.max(0, score)) : 0.35;
       effectiveSim = inPairs ? raw * 1.25 : raw;
-      distMeters = Math.max(MOMENTUM_NORMAL_M, Math.round(effectiveSim * MOMENTUM_MAX_M));
+      distMeters = Math.max(MOMENTUM_NORMAL_M, Math.round((effectiveSim / 0.88) * MOMENTUM_MAX_M));
     }
   }
   const fullClear = distMeters >= MOMENTUM_MAX_M;
@@ -3280,25 +3281,21 @@ async function submitWord() {
     const jumpDur = Math.max(0.58, (res.distMeters / MOMENTUM_MAX_M) * 10.0);
 
     if (res.fullClear) {
-      if (res.overMax) {
-        const curWeek = getWeekIndex();
-        if (saveData.momentumJackpotWeek !== curWeek) {
-          saveData.momentumJackpotWeek = curWeek;
-          jackpotCoinBefore = saveData.coins;
-          saveData.coins += 30;
-          jackpotCoinAfter = saveData.coins;
-          momentumBonusCoins = 30;
-          persistSaveData();
-          updateStartMenuUI();
-          goalJackpot = true;
-          jackpotPending = true;
-          jackpotLandNotice = true;
-        } else {
-          goalJackpot = false;
-          jackpotPending = false;
-          jackpotLandNotice = false;
-        }
-        startJumpTo(endIslandX + ISLAND_W - JEFF_W - 24, -127, jumpDur);
+      const targetJumpX = res.overMax
+        ? endIslandX + ISLAND_W - JEFF_W - 24
+        : endIslandX + 28;
+      const curWeek = getWeekIndex();
+      if (!res.overMax && saveData.momentumJackpotWeek !== curWeek) {
+        saveData.momentumJackpotWeek = curWeek;
+        jackpotCoinBefore = saveData.coins;
+        saveData.coins += 30;
+        jackpotCoinAfter = saveData.coins;
+        momentumBonusCoins = 30;
+        persistSaveData();
+        updateStartMenuUI();
+        goalJackpot = true;
+        jackpotPending = true;
+        jackpotLandNotice = true;
       } else {
         const rem = Math.max(0, MOMENTUM_DAILY_COIN_CAP - (saveData.dailyMomentumCoins || 0));
         const award = Math.min(5, rem);
@@ -3316,8 +3313,8 @@ async function submitWord() {
         }
         goalJackpot = false;
         jackpotPending = false;
-        startJumpTo(endIslandX + 28, -127, jumpDur);
       }
+      startJumpTo(targetJumpX, -127, jumpDur);
       jackpotActive = false;
       jackpotTimer = 0;
       state = "won";
@@ -4921,11 +4918,17 @@ function update(dt, rawDt) {
         jeff.x = jeff.fromX + (jeff.toX - jeff.fromX) * t;
         jeff.y = jeff.fromY + (jeff.toY - jeff.fromY) * t - Math.sin(t * Math.PI) * jumpArcH;
         if (gameMode === "momentum" && (state === "momentumjump" || state === "won") && t < 1) {
-          const nextZoom = Math.min(1.05, Math.max(0.55, getPlayZoom() * 0.78));
+          const playZoom = getPlayZoom();
+          const jumpOutZoom = Math.min(1.05, Math.max(0.55, playZoom * 0.78));
+          const zoomBlend = Math.min(1, t / 0.35);
+          const nextZoom = playZoom + (jumpOutZoom - playZoom) * zoomBlend;
           const halfViewW = (canvas.width / 2) / nextZoom;
-          const maxCamX = Math.max(START_ISLAND_X + halfViewW, endIslandX + ISLAND_W - halfViewW);
+          const minCamX = START_ISLAND_X + halfViewW;
+          const maxCamX = Math.max(minCamX, endIslandX + ISLAND_W - halfViewW);
+          const playCamX = rocks[0].x + ROCK_W / 2 + 120;
+          const followCamX = Math.max(playCamX, jeff.x + JEFF_W / 2 + 120);
           targetZoom = nextZoom;
-          targetCamX = Math.min(maxCamX, jeff.x + JEFF_W / 2 + 60);
+          targetCamX = Math.max(minCamX, Math.min(maxCamX, followCamX));
           targetCamY = -45 - Math.max(0, -(jeff.y + 88)) * 0.25;
         }
         if (t >= 1) {
@@ -5901,23 +5904,23 @@ function draw() {
       ctx.fillStyle = gradeColors[momentumGrade] || "#f4f8fb";
       ctx.fillText(`Grade ${momentumGrade}! ${momentumDist}m`, canvas.width / 2, cardY + 128);
 
-      ctx.font = "bold 14px monospace";
       ctx.fillStyle = !momentumWasOk ? "#ff8080" : (goalJackpot || momentumBonusCoins > 0) ? "#ffd166" : "#8ecae6";
       const linkMsg = !momentumWasOk
-        ? "No link (Normal jump)"
+        ? "Failed hop!"
         : goalJackpot
-          ? "JACKPOT! Over 10k! +30 Coins!"
-          : momentumOverMax
-            ? "Over 10k! (Weekly Cap Used)"
-            : momentumFullClear && momentumBonusCoins > 0
-              ? `10k! +${momentumBonusCoins} Coins!`
+          ? "JACKPOT! Exact 10k! +30 Coins!"
+          : momentumOverMax && momentumBonusCoins > 0
+            ? `Over 10k! +${momentumBonusCoins} Coins!`
+            : momentumOverMax
+              ? `Over 10k! (Daily Cap ${MOMENTUM_DAILY_COIN_CAP}/${MOMENTUM_DAILY_COIN_CAP})`
               : momentumFullClear
-                ? `10k! (Daily Cap ${MOMENTUM_DAILY_COIN_CAP}/${MOMENTUM_DAILY_COIN_CAP})`
+                ? "You hit weekly limit for momentum jackpots!"
                 : momentumAiFallback
-                  ? "Pairs Fallback: 4500m"
+                  ? "Ai didnt load in time. Fallback: 4500m"
                   : typeof momentumSim === "number"
-                    ? `Link Match: ${Math.round(Math.max(0, momentumSim) * 100)}%${momentumInPairs ? " (1.25x)" : ""}`
-                    : "Linked!";
+                    ? `${MOMENTUM_MAX_M - momentumDist}m short of the island!`
+                    : "LONG LEAPER!!";
+      ctx.font = linkMsg.length > 34 ? "bold 12px monospace" : "bold 14px monospace";
       ctx.fillText(linkMsg, canvas.width / 2, cardY + 154);
 
       ctx.font = "bold 15px monospace";
