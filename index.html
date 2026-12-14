@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/hopstoneicon.png" />
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png?v=2" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
 </head>
 <body>
   <canvas id="canvas">If you see this: Its time to save up for a new phone.</canvas>
@@ -63,7 +63,7 @@
           <span id="mode-momentum-sub" class="mode-option-sub">Find the closest synonym!</span>
         </button> 
         <button id="mode-endless-btn" class="mode-option" type="button">
-          <span class="mode-option-title">Sandbox</span>
+          <span class="mode-option-title">Polyglot</span>
           <span id="mode-endless-sub" class="mode-option-sub">English Only</span>
         </button>
       </div>
@@ -115,12 +115,12 @@
   <div id="endless-modal" class="overlay-modal hidden">
     <div id="endless-panel">
       <div class="modal-head">
-        <span class="modal-title">SANDBOX MODIFIERS</span>
+        <span class="modal-title">SELECT LANGUAGE</span>
         <button id="endless-close" class="modal-close" type="button">X</button>
       </div>
-      <div id="endless-sub">Pick a word pool for Sandbox Mode</div>
+      <div id="endless-sub">Pick a word pool for Polyglot Mode</div>
       <div id="endless-grid"></div>
-      <button id="endless-play-btn" type="button">PLAY SANDBOX</button>
+      <button id="endless-play-btn" type="button">PLAY POLYGLOT</button>
     </div>
   </div>
   <div id="tide-modal" class="overlay-modal hidden">
@@ -166,6 +166,9 @@
           <button class="daynight-btn" type="button" data-mode="night">Night</button>
         </div>
       </div>
+      <a id="github-link" href="https://github.com/APPishere/hopstone" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+        <img src="assets/githublogo.png" alt="GitHub" />
+      </a>
     </div>
   </div>
   <button id="settings-btn" class="hidden" type="button" aria-label="Settings">

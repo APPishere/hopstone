@@ -5544,7 +5544,7 @@ function draw() {
         ctx.fillText(`Reach: ${daily.end}`, 20, hudY + hudFont + 8);
       } else {
         if (gameMode === "sandbox" && !daily.par) {
-          ctx.fillText(`Hops: ${hops}  Sandbox`, 20, hudY);
+          ctx.fillText(`Hops: ${hops}  Polyglot`, 20, hudY);
         } else {
           ctx.fillText(`Hops: ${hops}  Target: ${daily.par}`, 20, hudY);
         }
@@ -6045,7 +6045,7 @@ function draw() {
 
       ctx.font = "bold 15px monospace";
       ctx.fillStyle = "#ffd166";
-      ctx.fillText("Modifiers", leftX + modW / 2, subY + subH / 2 + 1);
+      ctx.fillText(isSandbox ? "Language" : "Modifiers", leftX + modW / 2, subY + subH / 2 + 1);
       ctx.fillStyle = "#f4f8fb";
       ctx.fillText("Menu", rightX + menuW / 2, subY + subH / 2 + 1);
     } else if (showMenuBtn) {
@@ -7135,7 +7135,7 @@ function maybeShowLuckyModal() {
   if (!info.active || !luckyModal) return;
   if (luckyTitle) luckyTitle.textContent = `Lucky ${info.dateLabel}!`;
   if (luckyText) {
-    luckyText.textContent = `Jackpot odds have increased for another ${info.daysLeft} ${info.daysLeft === 1 ? "day" : "days"}!`;
+    luckyText.textContent = `Jackpot odds have increased for another ${info.daysLeft} ${info.daysLeft === 1 ? "day(s)" : "days"}!`;
   }
   luckyModal.classList.remove("hidden");
 }

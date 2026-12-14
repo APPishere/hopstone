@@ -1516,3 +1516,32 @@ body {
   border-color: #ffd166;
   color: #f4f8fb;
 }
+
+#github-link {
+  width: 40px;
+  height: 40px;
+  background-color: #182c3e;
+  border: 3px solid #090d12;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 #090d12;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+
+#github-link:hover {
+  border-color: #8ecae6;
+}
+
+#github-link:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090d12;
+}
+
+#github-link img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  object-fit: contain;
+}
