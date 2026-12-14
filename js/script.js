@@ -5918,7 +5918,7 @@ function draw() {
                 : momentumAiFallback
                   ? "Ai didnt load in time. Fallback: 4500m"
                   : typeof momentumSim === "number"
-                    ? `${MOMENTUM_MAX_M - momentumDist}m short of the island!`
+                    ? `Ahhh Almost Almost`
                     : "LONG LEAPER!!";
       ctx.font = linkMsg.length > 34 ? "bold 12px monospace" : "bold 14px monospace";
       ctx.fillText(linkMsg, canvas.width / 2, cardY + 154);
