@@ -112,6 +112,8 @@ const tutorialHint = document.getElementById("tutorial-hint");
 const settingsBtn = document.getElementById("settings-btn");
 const settingsModal = document.getElementById("settings-modal");
 const settingsClose = document.getElementById("settings-close");
+const masterVolumeSlider = document.getElementById("master-volume-slider");
+const masterVolumeValue = document.getElementById("master-volume-value");
 const volumeSlider = document.getElementById("volume-slider");
 const volumeValue = document.getElementById("volume-value");
 const dayNightGrid = document.getElementById("daynight-grid");
@@ -243,14 +245,61 @@ function drawNightSky(waterScreenY) {
   ctx.restore();
 }
 
+let audioCtx = null;
+let musicGainNode = null;
+let sfxGainNode = null;
+let audioGraphReady = false;
+
+function ensureAudioGraph() {
+  if (audioGraphReady) {
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return;
+  }
+  if (location.protocol === "file:") return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    audioCtx = new AudioCtx();
+    musicGainNode = audioCtx.createGain();
+    sfxGainNode = audioCtx.createGain();
+    musicGainNode.connect(audioCtx.destination);
+    sfxGainNode.connect(audioCtx.destination);
+    audioCtx.createMediaElementSource(startMenuMusic).connect(musicGainNode);
+    audioCtx.createMediaElementSource(beachSound).connect(sfxGainNode);
+    audioCtx.createMediaElementSource(seagulSfx).connect(sfxGainNode);
+    audioGraphReady = true;
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    applyAudioVolume();
+  } catch {
+    audioGraphReady = false;
+  }
+}
+
 function applyAudioVolume() {
-  const vol = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.volume ?? 1)) : 1;
-  startMenuMusic.volume = vol;
-  beachSound.volume = vol;
-  seagulSfx.volume = vol;
+  const master = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.masterVolume ?? 1)) : 1;
+  const music = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.volume ?? 1)) : 1;
+  const musicEffective = master * music;
+  if (audioGraphReady && musicGainNode && sfxGainNode) {
+    musicGainNode.gain.value = musicEffective;
+    sfxGainNode.gain.value = master;
+    startMenuMusic.volume = 1;
+    beachSound.volume = 1;
+    seagulSfx.volume = 1;
+  } else {
+    startMenuMusic.volume = musicEffective;
+    beachSound.volume = master;
+    seagulSfx.volume = master;
+  }
+  startMenuMusic.muted = musicEffective <= 0.001;
+  beachSound.muted = master <= 0.001;
+  seagulSfx.muted = master <= 0.001;
   const media = document.querySelectorAll("audio, video");
   for (const el of media) {
-    if ("volume" in el) el.volume = vol;
+    if ("volume" in el) el.volume = master;
   }
 }
 
@@ -1138,6 +1187,8 @@ function aphleionDecode(str) {
     if (typeof parsed.dailyMomentumCoins !== "number") parsed.dailyMomentumCoins = 0;
     if (typeof parsed.momentumJackpotWeek !== "number") parsed.momentumJackpotWeek = null;
     if (typeof parsed.momentumJackpotResetDay !== "number") parsed.momentumJackpotResetDay = null;
+    if (typeof parsed.masterVolume !== "number") parsed.masterVolume = 1;
+    parsed.masterVolume = Math.max(0, Math.min(1, parsed.masterVolume));
     if (typeof parsed.volume !== "number") parsed.volume = 1;
     parsed.volume = Math.max(0, Math.min(1, parsed.volume));
     if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
@@ -1173,6 +1224,7 @@ function createDefaultSave(dayIndex) {
     dailyMomentumCoins: 0,
     momentumJackpotWeek: null,
     momentumJackpotResetDay: null,
+    masterVolume: 1,
     volume: 1,
     dayNightMode: "auto",
     midCheckpoint: null,
@@ -1258,6 +1310,7 @@ function loadSaveData(today) {
       dailyMomentumCoins: 0,
       momentumJackpotWeek: typeof decoded.momentumJackpotWeek === "number" ? decoded.momentumJackpotWeek : null,
       momentumJackpotResetDay: typeof decoded.momentumJackpotResetDay === "number" ? decoded.momentumJackpotResetDay : null,
+      masterVolume: typeof decoded.masterVolume === "number" ? Math.max(0, Math.min(1, decoded.masterVolume)) : 1,
       volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
       dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
         ? decoded.dayNightMode
@@ -2948,6 +3001,10 @@ function shouldPlayBeachSound() {
 
 function syncGameAudio() {
   try {
+    if (audioGraphReady && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    applyAudioVolume();
     if (shouldPlayBeachSound()) {
       if (beachSound.paused) {
         beachSound.play().catch(() => {});
@@ -2970,8 +3027,14 @@ function syncGameAudio() {
   } catch {}
 }
 
-function syncStartMusic() {
+function syncStartMusic(e) {
   try {
+    if (e && (e.type === "pointerdown" || e.type === "keydown")) {
+      ensureAudioGraph();
+    } else if (audioGraphReady && audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    applyAudioVolume();
     if (shouldPlayStartMusic()) {
       if (startMenuMusic.paused) {
         startMenuMusic.play().catch(() => {});
@@ -7701,6 +7764,9 @@ hintWrap.style.display = "none";
 if (gameMenuBtn) gameMenuBtn.style.display = "none";
 input.disabled = true;
 function renderSettingsModal() {
+  const masterPct = Math.round((saveData.masterVolume ?? 1) * 100);
+  if (masterVolumeSlider) masterVolumeSlider.value = String(masterPct);
+  if (masterVolumeValue) masterVolumeValue.textContent = `${masterPct}%`;
   const pct = Math.round((saveData.volume ?? 1) * 100);
   if (volumeSlider) volumeSlider.value = String(pct);
   if (volumeValue) volumeValue.textContent = `${pct}%`;
@@ -7738,14 +7804,32 @@ if (settingsModal) {
   });
 }
 
+function updateMasterVolumeFromSlider() {
+  ensureAudioGraph();
+  const pct = Math.max(0, Math.min(100, Number(masterVolumeSlider.value) || 0));
+  saveData.masterVolume = pct / 100;
+  if (masterVolumeValue) masterVolumeValue.textContent = `${pct}%`;
+  applyAudioVolume();
+  persistSaveData();
+}
+
+if (masterVolumeSlider) {
+  masterVolumeSlider.addEventListener("input", updateMasterVolumeFromSlider);
+  masterVolumeSlider.addEventListener("change", updateMasterVolumeFromSlider);
+}
+
+function updateMusicVolumeFromSlider() {
+  ensureAudioGraph();
+  const pct = Math.max(0, Math.min(100, Number(volumeSlider.value) || 0));
+  saveData.volume = pct / 100;
+  if (volumeValue) volumeValue.textContent = `${pct}%`;
+  applyAudioVolume();
+  persistSaveData();
+}
+
 if (volumeSlider) {
-  volumeSlider.addEventListener("input", () => {
-    const pct = Math.max(0, Math.min(100, Number(volumeSlider.value) || 0));
-    saveData.volume = pct / 100;
-    if (volumeValue) volumeValue.textContent = `${pct}%`;
-    applyAudioVolume();
-    persistSaveData();
-  });
+  volumeSlider.addEventListener("input", updateMusicVolumeFromSlider);
+  volumeSlider.addEventListener("change", updateMusicVolumeFromSlider);
 }
 
 if (dayNightGrid) {

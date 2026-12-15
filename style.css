@@ -1479,17 +1479,20 @@ body {
   color: #8ecae6;
 }
 
+#master-volume-value,
 #volume-value {
   font-size: 14px;
   font-weight: bold;
   color: #ffd166;
 }
 
+#master-volume-slider,
 #volume-slider {
   width: 100%;
   accent-color: #ffd166;
   cursor: pointer;
   height: 8px;
+  touch-action: pan-x;
 }
 
 #daynight-grid {
