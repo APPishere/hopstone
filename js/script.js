@@ -489,7 +489,7 @@ const BANNED_HUBS = new Set([
   "sound", "light", "heat", "cold", "hot", "human", "nature", "matter",
   "thing", "stuff", "object", "whole", "good", "bad",
   "world", "place", "person", "people", "way", "day", "make", "use",
-  "work", "move", "change", "feel", "mind", "body", "power", "force",
+  "work", "move", "change", "feel", "mind", "power", "force",
   "a", "an", "the", "all", "also", "and", "or", "to", "of", "in", "is", "it", "this", "that",
   "something", "nothing", "everything", "word", "words","item","dictonary",
   "piece", "doohickey", "whatchamacallit", "somewhat", "fairly", "rather", "quite", "moderately",
@@ -1137,6 +1137,7 @@ function aphleionDecode(str) {
     if (typeof parsed.dailyFogCoins !== "number") parsed.dailyFogCoins = 0;
     if (typeof parsed.dailyMomentumCoins !== "number") parsed.dailyMomentumCoins = 0;
     if (typeof parsed.momentumJackpotWeek !== "number") parsed.momentumJackpotWeek = null;
+    if (typeof parsed.momentumJackpotResetDay !== "number") parsed.momentumJackpotResetDay = null;
     if (typeof parsed.volume !== "number") parsed.volume = 1;
     parsed.volume = Math.max(0, Math.min(1, parsed.volume));
     if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
@@ -1171,6 +1172,7 @@ function createDefaultSave(dayIndex) {
     dailyFogCoins: 0,
     dailyMomentumCoins: 0,
     momentumJackpotWeek: null,
+    momentumJackpotResetDay: null,
     volume: 1,
     dayNightMode: "auto",
     midCheckpoint: null,
@@ -1255,6 +1257,7 @@ function loadSaveData(today) {
       dailyFogCoins: 0,
       dailyMomentumCoins: 0,
       momentumJackpotWeek: typeof decoded.momentumJackpotWeek === "number" ? decoded.momentumJackpotWeek : null,
+      momentumJackpotResetDay: typeof decoded.momentumJackpotResetDay === "number" ? decoded.momentumJackpotResetDay : null,
       volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
       dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
         ? decoded.dayNightMode
@@ -1354,6 +1357,16 @@ function getWeekIndex() {
   return Math.floor((getDayIndex() + 4) / 7);
 }
 
+const MOMENTUM_JACKPOT_EPOCH_DAY = 20777;
+
+function getMomentumJackpotAmount() {
+  const baseDay = typeof saveData.momentumJackpotResetDay === "number"
+    ? saveData.momentumJackpotResetDay
+    : MOMENTUM_JACKPOT_EPOCH_DAY;
+  const weeks = Math.max(0, Math.floor((getDayIndex() - baseDay) / 7));
+  return 100 + weeks * 10;
+}
+
 const MOMENTUM_GAP = 1500;
 const MOMENTUM_NORMAL_M = 200;
 const MOMENTUM_MAX_M = 10000;
@@ -1371,6 +1384,8 @@ let momentumBonusCoins = 0;
 let lastLinkScore = null;
 let lastLinkInPairs = false;
 let lastLinkAiFailed = false;
+let lastLinkMultiplier = 1;
+let lastLinkHasApi = false;
 let endlessStrikes = 0;
 let strikePopTimers = [0, 0, 0];
 const langGraphCache = new Map();
@@ -1821,7 +1836,7 @@ async function getWikiData(word, lang = "en", timeoutMs = 1800) {
   const wikiLimit = getLuckyWeekendInfo().active ? 1000 : 400;
   const key = `${lang}|${wikiLimit}|${word}`;
   if (wikiArticleCache.has(key)) return wikiArticleCache.get(key);
-  const empty = { text: "", links: [] };
+  const empty = { text: "", fullText: "", links: [] };
   try {
     const url =
       `https://${lang}.wikipedia.org/w/api.php?action=query&origin=*&format=json&redirects=1` +
@@ -1842,8 +1857,10 @@ async function getWikiData(word, lang = "en", timeoutMs = 1800) {
       wikiArticleCache.set(key, empty);
       return empty;
     }
+    const extract = page.extract || "";
     const result = {
-      text: `${titleLower}\n${(page.extract || "").slice(0, wikiLimit)}`.toLowerCase(),
+      text: `${titleLower}\n${extract.slice(0, wikiLimit)}`.toLowerCase(),
+      fullText: `${titleLower}\n${extract.slice(0, 1600)}`.toLowerCase(),
       links: [],
     };
     wikiArticleCache.set(key, result);
@@ -1854,6 +1871,7 @@ async function getWikiData(word, lang = "en", timeoutMs = 1800) {
 }
 
 const wiktTextCache = new Map();
+const wiktDefLinesCache = new Map();
 async function getWiktDefs(word, lang = "en", timeoutMs = 1500) {
   const key = `${lang}|${word}`;
   if (wiktTextCache.has(key)) return wiktTextCache.get(key);
@@ -1864,6 +1882,7 @@ async function getWiktDefs(word, lang = "en", timeoutMs = 1500) {
     );
     if (res.status === 404) {
       wiktTextCache.set(key, "");
+      wiktDefLinesCache.set(key, []);
       return "";
     }
     if (!res.ok) return "";
@@ -1876,7 +1895,9 @@ async function getWiktDefs(word, lang = "en", timeoutMs = 1500) {
         }
       }
     }
-    const text = chunks.join(" ").replace(/\s+/g, " ").toLowerCase();
+    const defLines = chunks.map((c) => c.replace(/\s+/g, " ").trim().toLowerCase()).filter(Boolean);
+    const text = defLines.join(" ");
+    wiktDefLinesCache.set(key, defLines);
     wiktTextCache.set(key, text);
     return text;
   } catch {
@@ -1954,8 +1975,68 @@ function mentionsWord(text, target) {
   return false;
 }
 
-function matchesWiki(wiki, target) {
-  return mentionsWord(wiki.text, target) || wiki.links.some((t) => mentionsWord(t, target));
+const datamuseSynCache = new Map();
+const datamuseRelCache = new Map();
+async function getMomentumDatamuseSet(word, mode, timeoutMs = 1500) {
+  const cache = mode === "syn" ? datamuseSynCache : datamuseRelCache;
+  if (cache.has(word)) return cache.get(word);
+  const set = new Set();
+  const urls = mode === "syn"
+    ? [`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(word)}&max=60`]
+    : [
+        `https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=60`,
+        `https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=60`,
+      ];
+  try {
+    const responses = await Promise.all(
+      urls.map((u) => fetchWithTimeout(u, timeoutMs).catch(() => null))
+    );
+    let allOk = true;
+    for (let idx = 0; idx < responses.length; idx++) {
+      const res = responses[idx];
+      if (!res || !res.ok) {
+        allOk = false;
+        continue;
+      }
+      const items = await res.json();
+      for (let j = 0; j < items.length; j++) {
+        const w = items[j]?.word?.toLowerCase();
+        if (w) set.add(w);
+      }
+    }
+    if (allOk) cache.set(word, set);
+  } catch {}
+  return set;
+}
+
+function isExactWiktMatch(defLines, target) {
+  if (!Array.isArray(defLines) || defLines.length === 0 || !target) return false;
+  const targets = getWordForms(target);
+  for (let i = 0; i < defLines.length; i++) {
+    const clean = defLines[i]
+      .replace(/^\([^)]*\)\s*/g, "")
+      .replace(/[.,;:!?]+$/g, "")
+      .trim();
+    for (let j = 0; j < targets.length; j++) {
+      const t = targets[j];
+      if (
+        clean === t ||
+        clean === `to ${t}` ||
+        clean === `a ${t}` ||
+        clean === `an ${t}` ||
+        clean === `the ${t}` ||
+        clean === `synonym of ${t}`
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function matchesWiki(wiki, target, useFull = false) {
+  const body = useFull ? (wiki.fullText || wiki.text) : wiki.text;
+  return mentionsWord(body, target) || wiki.links.some((t) => mentionsWord(t, target));
 }
 
 const embeddingCache = new Map();
@@ -2011,8 +2092,8 @@ async function getEmbedding(word, modelId = getActiveAiModel()) {
   return vec;
 }
 
-async function textPassageMatches(queryWord, passageText, modelId, thresh, timeoutMs) {
-  if (!passageText || aiState !== "ready" || timeoutMs <= 100) return false;
+async function textPassageSim(queryWord, passageText, modelId, timeoutMs) {
+  if (!passageText || aiState !== "ready" || timeoutMs <= 100) return 0;
   try {
     const extractor = await getClassifier(modelId);
     const pooling = modelId === AI_MODEL_EN ? "cls" : "mean";
@@ -2040,10 +2121,14 @@ async function textPassageMatches(queryWord, passageText, modelId, thresh, timeo
       tasks,
       new Promise((_, reject) => setTimeout(() => reject(new Error("passage_timeout")), timeoutMs)),
     ]);
-    return cos_sim(qVec, pVec) >= thresh;
+    return cos_sim(qVec, pVec);
   } catch {
-    return false;
+    return 0;
   }
+}
+
+async function textPassageMatches(queryWord, passageText, modelId, thresh, timeoutMs) {
+  return (await textPassageSim(queryWord, passageText, modelId, timeoutMs)) >= thresh;
 }
 
 const WIKI_GENERIC_WORDS = new Set([
@@ -2077,10 +2162,11 @@ async function wikiBodyQuery(titleWord, otherWord, lang, timeoutMs) {
         continue;
       }
       const titleTokens = titleLower.split(/[\s\-()]+/).filter(Boolean);
-      if (titleTokens.length > 3 || !titleTokens.includes(titleWord)) {
+      const titleForms = getWordForms(titleWord);
+      if (titleTokens.length > 3 || !titleForms.some((f) => titleTokens.includes(f))) {
         continue;
       }
-      const snippet = (hits[i].snippet || "").replace(/<[^>]*>/g, " ").toLowerCase();
+      const snippet = (hits[i].snippet || "").replace(/<[^>]*>/g, "").toLowerCase();
       if (mentionsWord(snippet, otherWord)) {
         return true;
       }
@@ -2161,12 +2247,16 @@ async function checkApisSequential(fromWord, toWord, lang, deadline, allowWiki, 
     console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia!`);
     return "jackpot";
   }
+  if (matchesWiki(fromWiki, toWord, true) || matchesWiki(toWiki, fromWord, true)) {
+    console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia Intro!`);
+    return true;
+  }
   const wikiAiTime = Math.min(1200, deadline - Date.now());
   if (wikiAiTime > 120 && aiState === "ready") {
     const wikiThresh = modelId === AI_MODEL_EN ? 0.60 : 0.55;
     const [kHitA, kHitB] = await Promise.all([
-      textPassageMatches(toWord, fromWiki.text, modelId, wikiThresh, wikiAiTime),
-      textPassageMatches(fromWord, toWiki.text, modelId, wikiThresh, wikiAiTime),
+      textPassageMatches(toWord, fromWiki.fullText || fromWiki.text, modelId, wikiThresh, wikiAiTime),
+      textPassageMatches(fromWord, toWiki.fullText || toWiki.text, modelId, wikiThresh, wikiAiTime),
     ]);
     if (kHitA || kHitB) {
       console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia AI!`);
@@ -2186,10 +2276,95 @@ async function checkApisSequential(fromWord, toWord, lang, deadline, allowWiki, 
   return false;
 }
 
+async function checkMomentumApis(fromWord, toWord, inPairs, modelId) {
+  let mult = 1;
+  let hasApi = false;
+  if (inPairs) {
+    mult = Math.max(mult, 1.10);
+    hasApi = true;
+  }
+
+  const fromForms = getWordForms(fromWord);
+  const toForms = getWordForms(toWord);
+  const hasWordMatch = (set, forms) => forms.some((f) => set.has(f));
+
+  const [
+    fromSyn,
+    toSyn,
+    fromRel,
+    toRel,
+    fromWikt,
+    toWikt,
+    fromWiki,
+    toWiki,
+  ] = await Promise.all([
+    getMomentumDatamuseSet(fromWord, "syn", 1800),
+    getMomentumDatamuseSet(toWord, "syn", 1800),
+    getMomentumDatamuseSet(fromWord, "rel", 1800),
+    getMomentumDatamuseSet(toWord, "rel", 1800),
+    getWiktDefs(fromWord, "en", 1800),
+    getWiktDefs(toWord, "en", 1800),
+    getWikiData(fromWord, "en", 1800),
+    getWikiData(toWord, "en", 1800),
+  ]);
+
+  if (hasWordMatch(fromSyn, toForms) || hasWordMatch(toSyn, fromForms)) {
+    mult = Math.max(mult, 1.35);
+    hasApi = true;
+  } else if (hasWordMatch(fromRel, toForms) || hasWordMatch(toRel, fromForms)) {
+    mult = Math.max(mult, 1.10);
+    hasApi = true;
+  }
+
+  const fromWiktLines = wiktDefLinesCache.get(`en|${fromWord}`) || [];
+  const toWiktLines = wiktDefLinesCache.get(`en|${toWord}`) || [];
+  if (isExactWiktMatch(fromWiktLines, toWord) || isExactWiktMatch(toWiktLines, fromWord)) {
+    mult = Math.max(mult, 1.35);
+    hasApi = true;
+  } else {
+    const wiktMention = mentionsWord(fromWikt, toWord) || mentionsWord(toWikt, fromWord);
+    let wiktSimMax = 0;
+    if (mult < 1.35 && aiState === "ready" && (fromWikt || toWikt)) {
+      const [wsA, wsB] = await Promise.all([
+        textPassageSim(toWord, fromWikt, modelId, 1200),
+        textPassageSim(fromWord, toWikt, modelId, 1200),
+      ]);
+      wiktSimMax = Math.max(wsA, wsB);
+    }
+    if (wiktSimMax >= 0.72) {
+      mult = Math.max(mult, 1.35);
+      hasApi = true;
+    } else if (wiktMention || wiktSimMax >= 0.61) {
+      mult = Math.max(mult, 1.15);
+      hasApi = true;
+    }
+  }
+
+  let wikiMatched = matchesWiki(fromWiki, toWord, true) || matchesWiki(toWiki, fromWord, true);
+  if (!wikiMatched && mult < 1.10 && aiState === "ready" && (fromWiki.fullText || toWiki.fullText)) {
+    const [ksA, ksB] = await Promise.all([
+      textPassageSim(toWord, fromWiki.fullText || fromWiki.text, modelId, 1200),
+      textPassageSim(fromWord, toWiki.fullText || toWiki.text, modelId, 1200),
+    ]);
+    if (Math.max(ksA, ksB) >= 0.60) wikiMatched = true;
+  }
+  if (!wikiMatched && mult < 1.10) {
+    wikiMatched = await wikiBodyMatches(fromWord, toWord, "en", 1200);
+  }
+  if (wikiMatched) {
+    mult = Math.max(mult, 1.10);
+    hasApi = true;
+  }
+
+  return { mult, hasApi };
+}
+
 async function isLinked(fromWord, toWord) {
   lastLinkScore = null;
   lastLinkInPairs = false;
   lastLinkAiFailed = false;
+  lastLinkMultiplier = 1;
+  lastLinkHasApi = false;
   if (gameMode === "tutorial" && TUTORIAL_PAIRS.has(makePairKey(fromWord, toWord))) {
     return true;
   }
@@ -2206,8 +2381,8 @@ async function isLinked(fromWord, toWord) {
 
   const highThresh = modelId === AI_MODEL_EN ? 0.34 : 0.52;
   const lowThresh = modelId === AI_MODEL_EN ? 0.02 : 0.26;
-  const bodySearchThresh = modelId === AI_MODEL_EN ? 0.08 : 0.28;
-  const jackpotMaxScore = modelId === AI_MODEL_EN ? 0.32 : 0.38;
+  const bodySearchThresh = modelId === AI_MODEL_EN ? 0.06 : 0.26;
+  const jackpotMaxScore = modelId === AI_MODEL_EN ? 0.20 : 0.33;
 
   let score = null;
   let aiUnavailable = false;
@@ -2226,14 +2401,20 @@ async function isLinked(fromWord, toWord) {
 
   if (gameMode === "momentum") {
     lastLinkInPairs = inPairs;
+    const { mult, hasApi } = await checkMomentumApis(fromWord, toWord, inPairs, modelId);
+    lastLinkMultiplier = mult;
+    lastLinkHasApi = hasApi;
     if (aiUnavailable || score === null) {
-      if (inPairs) {
+      if (hasApi) {
         lastLinkAiFailed = true;
         return true;
       }
       return aiState === "loading" ? "unverified" : false;
     }
-    return inPairs || score >= highThresh;
+    if (!hasApi && score <= 0.08) {
+      return false;
+    }
+    return true;
   }
 
   if (score !== null && score >= highThresh) return true;
@@ -2942,17 +3123,17 @@ function triggerEndlessGameOver() {
   syncGameAudio();
 }
 
-function getMomentumResult(ok, score, inPairs, aiFailed) {
+function getMomentumResult(ok, score, inPairs, aiFailed, mult = 1, hasApi = false) {
   let distMeters = MOMENTUM_NORMAL_M;
   let effectiveSim = 0;
   if (ok) {
-    if (aiFailed && inPairs) {
+    if (aiFailed && (inPairs || hasApi)) {
       distMeters = 4500;
       effectiveSim = 0.45;
     } else {
       const raw = typeof score === "number" && Number.isFinite(score) ? Math.min(1, Math.max(0, score)) : 0.35;
-      effectiveSim = inPairs ? raw * 1.25 : raw;
-      distMeters = Math.max(MOMENTUM_NORMAL_M, Math.round((effectiveSim / 0.88) * MOMENTUM_MAX_M));
+      effectiveSim = raw * mult;
+      distMeters = Math.max(MOMENTUM_NORMAL_M, Math.round((effectiveSim / 0.78) * MOMENTUM_MAX_M));
     }
   }
   const fullClear = distMeters >= MOMENTUM_MAX_M;
@@ -3065,7 +3246,7 @@ async function submitWord() {
   if (isMobileDevice()) input.blur();
   window.scrollTo(0, 0);
 
-  if (isBannedHub(word)) {
+  if (gameMode !== "momentum" && isBannedHub(word)) {
     showNotice("Too broad try a more specific word!");
     if (tutorialActive && tutorialStep === "try_water") {
       setTutorialStep("explain_banned");
@@ -3238,7 +3419,7 @@ async function submitWord() {
   updateCenterCamBtn();
 
   if (gameMode === "momentum") {
-    const res = getMomentumResult(ok, lastLinkScore, lastLinkInPairs, lastLinkAiFailed);
+    const res = getMomentumResult(ok, lastLinkScore, lastLinkInPairs, lastLinkAiFailed, lastLinkMultiplier, lastLinkHasApi);
     momentumDist = res.distMeters;
     momentumSim = ok ? res.effectiveSim : 0;
     momentumGrade = res.grade;
@@ -3286,11 +3467,13 @@ async function submitWord() {
         : endIslandX + 28;
       const curWeek = getWeekIndex();
       if (!res.overMax && saveData.momentumJackpotWeek !== curWeek) {
+        const jackpotAward = getMomentumJackpotAmount();
         saveData.momentumJackpotWeek = curWeek;
+        saveData.momentumJackpotResetDay = getDayIndex();
         jackpotCoinBefore = saveData.coins;
-        saveData.coins += 30;
+        saveData.coins += jackpotAward;
         jackpotCoinAfter = saveData.coins;
-        momentumBonusCoins = 30;
+        momentumBonusCoins = jackpotAward;
         persistSaveData();
         updateStartMenuUI();
         goalJackpot = true;
@@ -5908,7 +6091,7 @@ function draw() {
       const linkMsg = !momentumWasOk
         ? "Failed hop!"
         : goalJackpot
-          ? "JACKPOT! Exact 10k! +30 Coins!"
+          ? `Wow! JUST WOW! you actually did it... congrats you get +${momentumBonusCoins} Coins!`
           : momentumOverMax && momentumBonusCoins > 0
             ? `Over 10k! +${momentumBonusCoins} Coins!`
             : momentumOverMax
