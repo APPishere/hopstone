@@ -263,7 +263,10 @@
   <input id="wordInput" type="text" placeholder="Type a single word..." maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
   <button id="linkBtn" type="button">Link</button>
 </div>
-  <script type="module" src="js/script.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/ai.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/script.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {

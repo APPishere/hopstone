@@ -1,23 +1,4 @@
 //©2026 Team Aphelion
-import { pipeline, env, cos_sim } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
-
-env.allowLocalModels = false;
-env.allowRemoteModels = true;
-if (typeof caches === "undefined") {
-  env.useBrowserCache = false;
-}
-const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-const ort = env.backends.onnx;
-const ortVer = (ort && ort.versions && ort.versions.web) || "1.21.0";
-const dist = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ortVer}/dist/`;
-ort.wasm.wasmPaths = {
-  mjs: `${dist}ort-wasm-simd-threaded.mjs`,
-  wasm: `${dist}ort-wasm-simd-threaded.wasm`,
-};
-if (!self.crossOriginIsolated || isSafari) {
-  ort.wasm.numThreads = 1;
-}
-ort.wasm.proxy = false;
 // shout out to lara croft for the idea of jill craft
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -29,454 +10,25 @@ const gameMenuBtn = document.getElementById("game-menu-btn");
 const hintWrap = document.getElementById("hint-wrap");
 const hintBtn = document.getElementById("hint-btn");
 const hintBox = document.getElementById("hint-box");
-const recapModal = document.getElementById("recap-modal");
-const recapGrid = document.getElementById("recap-grid");
-const recapShare = document.getElementById("recap-share");
-const recapClose = document.getElementById("recap-close");
-const shareModal = document.getElementById("share-modal");
-const shareClose = document.getElementById("share-close");
-const sharePreview = document.getElementById("share-preview");
-const shareStatus = document.getElementById("share-status");
-const shareCopyBtn = document.getElementById("share-copy-btn");
-const shareNativeBtn = document.getElementById("share-native-btn");
-const shareImageBtn = document.getElementById("share-image-btn");
-const shareDownloadBtn = document.getElementById("share-download-btn");
-const skipBtn = document.getElementById("skip-btn");
-const startMenu = document.getElementById("start-menu");
-const startProgress = document.getElementById("start-progress");
-const startStreak = document.getElementById("start-streak");
-const startCoinsVal = document.getElementById("start-coins-val");
-const shopBtn = document.getElementById("shop-btn");
-const shopBtnSub = document.getElementById("shop-btn-sub");
-const charsBtn = document.getElementById("chars-btn");
-const charsBtnIcon = document.getElementById("chars-btn-icon");
-const charsBtnCtx = charsBtnIcon.getContext("2d");
-const charsBtnSub = document.getElementById("chars-btn-sub");
-const startPlayBtn = document.getElementById("start-play-btn");
-const startModeToggle = document.getElementById("start-mode-toggle");
-const modeDropup = document.getElementById("mode-dropup");
-const modeChainBtn = document.getElementById("mode-chain-btn");
-const modeChainSub = document.getElementById("mode-chain-sub");
-const modeBoomerangBtn = document.getElementById("mode-boomerang-btn");
-const modeBoomerangSub = document.getElementById("mode-boomerang-sub");
-const modeMomentumBtn = document.getElementById("mode-momentum-btn");
-const modeMomentumSub = document.getElementById("mode-momentum-sub");
-const modeTideBtn = document.getElementById("mode-tide-btn");
-const modeTideSub = document.getElementById("mode-tide-sub");
-const modeSandboxBtn = document.getElementById("mode-endless-btn");
-const modeSandboxSub = document.getElementById("mode-endless-sub");
-const endlessModal = document.getElementById("endless-modal");
-const endlessGrid = document.getElementById("endless-grid");
-const endlessClose = document.getElementById("endless-close");
-const endlessPlayBtn = document.getElementById("endless-play-btn");
-const tideModal = document.getElementById("tide-modal");
-const tideGrid = document.getElementById("tide-grid");
-const tideClose = document.getElementById("tide-close");
-const tidePlayBtn = document.getElementById("tide-play-btn");
-const luckyModal = document.getElementById("lucky-modal");
-const luckyTitle = document.getElementById("lucky-title");
-const luckyText = document.getElementById("lucky-text");
-const luckyOkBtn = document.getElementById("lucky-ok-btn");
-const shopModal = document.getElementById("shop-modal");
-const shopCoinsVal = document.getElementById("shop-coins-val");
-const shopClose = document.getElementById("shop-close");
-const wheelCanvas = document.getElementById("wheel-canvas");
-const wheelCtx = wheelCanvas.getContext("2d");
-const wheelTicker = document.getElementById("wheel-ticker");
-const spinBtn = document.getElementById("spin-btn");
-const wheelResult = document.getElementById("wheel-result");
-const wheelWinSprite = document.getElementById("wheel-win-sprite");
-const wheelWinCtx = wheelWinSprite.getContext("2d");
-const wheelWinRarity = document.getElementById("wheel-win-rarity");
-const wheelWinName = document.getElementById("wheel-win-name");
-const wheelWinStatus = document.getElementById("wheel-win-status");
-const wheelWinOk = document.getElementById("wheel-win-ok");
-const charsModal = document.getElementById("chars-modal");
-const charsGrid = document.getElementById("chars-grid");
-const charsClose = document.getElementById("chars-close");
-const recapMenu = document.getElementById("recap-menu");
-const confirmQuitModal = document.getElementById("confirm-quit-modal");
-const confirmQuitYesBtn = document.getElementById("confirm-quit-yes-btn");
-const confirmQuitNoBtn = document.getElementById("confirm-quit-no-btn");
-const confirmSkipModal = document.getElementById("confirm-skip-modal");
-const confirmSkipYesBtn = document.getElementById("confirm-skip-yes-btn");
-const confirmSkipNoBtn = document.getElementById("confirm-skip-no-btn");
-const tutorialPromptModal = document.getElementById("tutorial-prompt-modal");
-const tutorialYesBtn = document.getElementById("tutorial-yes-btn");
-const tutorialNoBtn = document.getElementById("tutorial-no-btn");
-const tutorialOverlay = document.getElementById("tutorial-overlay");
-const tutorialSpotlight = document.getElementById("tutorial-spotlight");
-const tutorialCard = document.getElementById("tutorial-card");
-const tutorialText = document.getElementById("tutorial-text");
-const tutorialHint = document.getElementById("tutorial-hint");
-const settingsBtn = document.getElementById("settings-btn");
-const settingsModal = document.getElementById("settings-modal");
-const settingsClose = document.getElementById("settings-close");
-const masterVolumeSlider = document.getElementById("master-volume-slider");
-const masterVolumeValue = document.getElementById("master-volume-value");
-const volumeSlider = document.getElementById("volume-slider");
-const volumeValue = document.getElementById("volume-value");
-const dayNightGrid = document.getElementById("daynight-grid");
 
-const startMenuMusic = new Audio("assets/hopstonestartmusic.mp3");
-startMenuMusic.loop = true;
-
-const beachSound = new Audio("assets/beachsound.mp3");
-beachSound.loop = true;
-
-const seagulSfx = new Audio("assets/seagulsfx.mp3");
-let seagulTimer = 10 + Math.random() * 25;
-
-const DAY_NIGHT_THEMES = {
-  morning: {
-    skyTop: "#a8dcf2",
-    skyBottom: "#9ed9f5",
-    waterTop: "#3895d3",
-    waterBottom: "#2065a0",
-    tintTop: "rgba(56, 149, 211, 0.25)",
-    tintBottom: "rgba(16, 68, 118, 0.58)",
-    ripple: "#4ea9e3",
-    hudText: "#142433",
-    isNight: false,
-  },
-  day: {
-    skyTop: "#87CEEB",
-    skyBottom: "#87CEEB",
-    waterTop: "#2b7bb9",
-    waterBottom: "#19568e",
-    tintTop: "rgba(43, 123, 185, 0.30)",
-    tintBottom: "rgba(12, 52, 96, 0.65)",
-    ripple: "#3b92cf",
-    hudText: "#142433",
-    isNight: false,
-  },
-  night: {
-    skyTop: "#0b1528",
-    skyBottom: "#132644",
-    waterTop: "#113157",
-    waterBottom: "#07162c",
-    tintTop: "rgba(17, 49, 87, 0.38)",
-    tintBottom: "rgba(5, 16, 34, 0.78)",
-    ripple: "#1e4d7b",
-    hudText: "#f4f8fb",
-    isNight: true,
-  },
-};
-
-const MOON_PHASE_IMGS = [
-  loadImg("assets/nomoon.png"),
-  loadImg("assets/waxing_cresent.png"),
-  loadImg("assets/first_quarter.png"),
-  loadImg("assets/waxing_gibbous.png"),
-  loadImg("assets/full moon.png"),
-  loadImg("assets/waning_gibbous.png"),
-  loadImg("assets/third_quarter.png"),
-  loadImg("assets/waning_crecent.png"),
-];
-
-function getMoonPhaseIndex(date = new Date()) {
-  const synodicMonth = 29.53058867;
-  const knownNewMoon = Date.UTC(2026, 11, 9, 0, 52);
-  const daysSince = (date.getTime() - knownNewMoon) / 86400000;
-  const cycle = (((daysSince / synodicMonth) % 1) + 1) % 1;
-  return Math.floor(cycle * 8 + 0.5) % 8;
-}
-
-let nightStars = null;
-let lastSyncedPhase = "";
-
-function getSkyPhase() {
-  const mode = typeof saveData !== "undefined" ? saveData.dayNightMode : "auto";
-  if (mode === "morning" || mode === "day" || mode === "night") return mode;
-  const h = new Date().getHours();
-  if (h >= 5 && h <= 10) return "morning";
-  if (h >= 11 && h <= 18) return "day";
-  return "night";
-}
-
-function getSkyTheme() {
-  return DAY_NIGHT_THEMES[getSkyPhase()] || DAY_NIGHT_THEMES.day;
-}
-
-function getNightStars() {
-  if (nightStars) return nightStars;
-  const rng = mulberry32(918273);
-  nightStars = [];
-  for (let i = 0; i < 48; i++) {
-    nightStars.push({
-      nx: rng(),
-      ny: 0.04 + rng() * 0.82,
-      size: rng() > 0.72 ? 3 : 2,
-      phase: rng() * Math.PI * 2,
-      speed: 1.2 + rng() * 2.4,
-    });
+hintWrap.addEventListener("pointerenter", (e) => {
+  if (e.pointerType === "mouse") hintWrap.classList.add("hover-open");
+});
+hintWrap.addEventListener("pointerleave", (e) => {
+  if (e.pointerType === "mouse") hintWrap.classList.remove("hover-open");
+});
+hintBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  resetAfk();
+  hintWrap.classList.toggle("click-open");
+});
+document.addEventListener("click", (e) => {
+  if (!hintWrap.contains(e.target)) {
+    hintWrap.classList.remove("click-open");
+    hintWrap.classList.remove("hover-open");
   }
-  return nightStars;
-}
+});
 
-function drawNightSky(waterScreenY) {
-  const skyH = Math.max(0, waterScreenY);
-  if (skyH <= 0) return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, canvas.width, skyH);
-  ctx.clip();
-
-  const stars = getNightStars();
-  for (let i = 0; i < stars.length; i++) {
-    const s = stars[i];
-    const alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(menuAnimTime * s.speed + s.phase));
-    ctx.fillStyle = `rgba(244, 248, 251, ${alpha.toFixed(2)})`;
-    const sx = Math.round(s.nx * canvas.width);
-    const sy = Math.round(s.ny * skyH);
-    ctx.fillRect(sx, sy, s.size, s.size);
-  }
-
-  const moonImg = MOON_PHASE_IMGS[getMoonPhaseIndex()];
-  if (isReady(moonImg)) {
-    const moonW = moonImg.naturalWidth * 3;
-    const moonH = moonImg.naturalHeight * 3;
-    const moonX = Math.min(canvas.width - moonW - 12, Math.round(canvas.width * 0.82 - moonW / 2));
-    const moonY = Math.min(skyH - moonH - 4, Math.max(92, Math.round(skyH * 0.24)));
-    if (moonY > 10) {
-      ctx.drawImage(moonImg, moonX, moonY, moonW, moonH);
-    }
-  }
-  ctx.restore();
-}
-
-let audioCtx = null;
-let musicGainNode = null;
-let sfxGainNode = null;
-let audioGraphReady = false;
-
-function ensureAudioGraph() {
-  if (audioGraphReady) {
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return;
-  }
-  if (location.protocol === "file:") return;
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-  try {
-    audioCtx = new AudioCtx();
-    musicGainNode = audioCtx.createGain();
-    sfxGainNode = audioCtx.createGain();
-    musicGainNode.connect(audioCtx.destination);
-    sfxGainNode.connect(audioCtx.destination);
-    audioCtx.createMediaElementSource(startMenuMusic).connect(musicGainNode);
-    audioCtx.createMediaElementSource(beachSound).connect(sfxGainNode);
-    audioCtx.createMediaElementSource(seagulSfx).connect(sfxGainNode);
-    audioGraphReady = true;
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    applyAudioVolume();
-  } catch {
-    audioGraphReady = false;
-  }
-}
-
-function applyAudioVolume() {
-  const master = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.masterVolume ?? 1)) : 1;
-  const music = typeof saveData !== "undefined" ? Math.max(0, Math.min(1, saveData.volume ?? 1)) : 1;
-  const musicEffective = master * music;
-  if (audioGraphReady && musicGainNode && sfxGainNode) {
-    musicGainNode.gain.value = musicEffective;
-    sfxGainNode.gain.value = master;
-    startMenuMusic.volume = 1;
-    beachSound.volume = 1;
-    seagulSfx.volume = 1;
-  } else {
-    startMenuMusic.volume = musicEffective;
-    beachSound.volume = master;
-    seagulSfx.volume = master;
-  }
-  startMenuMusic.muted = musicEffective <= 0.001;
-  beachSound.muted = master <= 0.001;
-  seagulSfx.muted = master <= 0.001;
-  const media = document.querySelectorAll("audio, video");
-  for (const el of media) {
-    if ("volume" in el) el.volume = master;
-  }
-}
-
-function syncDayNightUI() {
-  const phase = getSkyPhase();
-  if (phase !== lastSyncedPhase) {
-    lastSyncedPhase = phase;
-    startMenu.classList.toggle("night-mode", phase === "night");
-  }
-}
-
-function updateSettingsBtn() {
-  if (!settingsBtn) return;
-  const showMenu = state === "menu" && !tutorialActive;
-  const showWin = (state === "won" || state === "gameover") && winLanded && gameMode !== "tutorial" && !tutorialActive;
-  const show = showMenu || showWin;
-  settingsBtn.classList.toggle("hidden", !show);
-  settingsBtn.classList.toggle("on-menu", showMenu);
-  settingsBtn.classList.toggle("on-win", showWin);
-}
-
-function loadImg(src) {
-  const img = new Image();
-  img.src = src;
-  return img;
-}
-
-const CHARACTERS = [
-  {
-    name: "Jeff",
-    rarity: "Common",
-    rarityClass: "rarity-common",
-    odds: 70,
-    color: "#2b7bb9",
-    accent: "#8ecae6",
-    idle: loadImg("assets/character1jeff.png"),
-    jump: loadImg("assets/jeffjumpsprite.png"),
-  },
-    {
-    name: "Jill",
-    rarity: "Common",
-    rarityClass: "rarity-common",
-    odds: 70,
-    color: "#2b7bb9",
-    accent: "#8ecae6",
-    idle: loadImg("assets/Jill.png"),
-    jump: loadImg("assets/Jilljumpsprite.png"),
-  },
-  {
-    name: "Intern",
-    rarity: "Common",
-    rarityClass: "rarity-common",
-    odds: 70,
-    color: "#2b7bb9",
-    accent: "#8ecae6",
-    idle: loadImg("assets/intern.png"),
-    jump: loadImg("assets/internjumpsprite.png"),
-    win: loadImg("assets/internwin.png"),
-  },
-  {
-    name: "Business Man",
-    rarity: "Rare",
-    rarityClass: "rarity-rare",
-    odds: 20,
-    color: "#7e22ce",
-    accent: "#c084fc",
-    idle: loadImg("assets/character2.png"),
-    jump: loadImg("assets/character2jump.png"),
-    win: loadImg("assets/businesswin.png"),
-  },
-  {
-    name: "Soldier",
-    rarity: "Rare",
-    rarityClass: "rarity-rare",
-    odds: 20,
-    color: "#7e22ce",
-    accent: "#c084fc",
-    idle: loadImg("assets/soldier.png"),
-    jump: loadImg("assets/soldierjump.png"),
-    win: loadImg("assets/soldierwin.png"),
-  },
-  {
-    name: "Ninja",
-    rarity: "Rare",
-    rarityClass: "rarity-rare",
-    odds: 20,
-    color: "#7e22ce",
-    accent: "#c084fc",
-    idle: loadImg("assets/ninja.png"),
-    jump: loadImg("assets/ninjajumpsprite.png"),
-  },
-  {
-    name: "Musician",
-    rarity: "Epic",
-    rarityClass: "rarity-epic",
-    odds: 10,
-    color: "#ea580c",
-    accent: "#ffd166",
-    idle: loadImg("assets/musician.png"),
-    jump: loadImg("assets/musicianjumpsprite.png"),
-    win: loadImg("assets/musicmanwin.png")
-  },
-  {
-    name: "Female Scientist",
-    rarity: "Epic",
-    rarityClass: "rarity-epic",
-    odds: 10,
-    color: "#ea580c",
-    accent: "#ffd166",
-    idle: loadImg("assets/ScienceWoman.png"),
-    jump: loadImg("assets/scienewomanjump.png"),
-    win: loadImg("assets/scientistwin.png"),
-  },
-  {
-    name: "Sherlock Smokes",
-    rarity: "Epic",
-    rarityClass: "rarity-epic",
-    odds: 10,
-    color: "#ea580c",
-    accent: "#ffd166",
-    idle: loadImg("assets/sherlocksmokes.png"),
-    jump: loadImg("assets/detectivejumpsprite.png"),
-  },
-  {
-    name: "Martial Artist",
-    rarity: "Common",
-    rarityClass: "rarity-common",
-    odds: 70,
-    color: "#2b7bb9",
-    accent: "#8ecae6",
-    idle: loadImg("assets/martialarts.png"),
-    jump: loadImg("assets/martialartsjump.png"),
-  },
-  {
-    name: "Mechanic",
-    rarity: "Rare",
-    rarityClass: "rarity-rare",
-    odds: 20,
-    color: "#7e22ce",
-    accent: "#c084fc",
-    idle: loadImg("assets/mechanic.png"),
-    jump: loadImg("assets/mechanicjumpsprite.png"),
-    win: loadImg("assets/mechanicwin.png"),
-  },
-  {
-    name: "Jill Croft",
-    rarity: "Epic",
-    rarityClass: "rarity-epic",
-    odds: 10,
-    color: "#ea580c",
-    accent: "#ffd166",
-    idle: loadImg("assets/jillcroft.png"),
-    jump: loadImg("assets/jillcroftjump.png"),
-    win: loadImg("assets/jillcroftwin.png"),
-  },
-];
-const startIslandImg = loadImg("assets/startingisland.png");
-const midIslandImg = loadImg("assets/midisland.png");
-const endIslandImg = loadImg("assets/endisland.png");
-const rockImgs = [
-  loadImg("assets/ROCK.png"),
-  loadImg("assets/ROCK2.png"),
-  loadImg("assets/rock3.png"),
-  loadImg("assets/rock4.png"),
-];
-const fishImg = loadImg("assets/fish.png");
-const coralReef = loadImg("assets/coralreef.png");
-const starImg = loadImg("assets/star.png");
-const emptyStarImg = loadImg("assets/emptystar.png");
-const musicNoteImg = loadImg("assets/musicnote.png");
-const redXImg = loadImg("assets/redX.png");
-const openXImg = loadImg("assets/openX.png");
-const timerSpriteImg = loadImg("assets/timersprite.png");
-
-function isReady(img) {
-  return img.complete && img.naturalWidth > 0;
-}
 
 function isMobileDevice() {
   return (
@@ -532,868 +84,13 @@ input.addEventListener("blur", () => {
 });
 resize();
 
-const BANNED_HUBS = new Set([
-  //English
-  "water", "earth", "air", "energy", "life", "time", "space",
-  "sound", "light", "heat", "cold", "hot", "human", "nature", "matter",
-  "thing", "stuff", "object", "whole", "good", "bad",
-  "world", "place", "person", "people", "way", "day", "make", "use",
-  "work", "move", "change", "feel", "mind", "power", "force",
-  "a", "an", "the", "all", "also", "and", "or", "to", "of", "in", "is", "it", "this", "that",
-  "something", "nothing", "everything", "word", "words","item","dictonary",
-  "piece", "doohickey", "whatchamacallit", "somewhat", "fairly", "rather", "quite", "moderately",
+input.style.display = "none";
+linkBtn.style.display = "none";
+hintWrap.style.display = "none";
+if (gameMenuBtn) gameMenuBtn.style.display = "none";
+input.disabled = true;
 
-  // Spanish 
-  "agua", "tierra", "aire", "fuego", "energia", "vida", "tiempo", "espacio",
-  "sonido", "luz", "calor", "frio", "caliente", "humano", "naturaleza", "materia",
-  "cosa", "cosas", "objeto", "parte", "todo", "bueno", "malo",
-  "mundo", "lugar", "persona", "gente", "manera", "forma", "dia", "hacer", "usar",
-  "trabajo", "mover", "cambio", "sentir", "mente", "cuerpo", "poder", "fuerza",
-  "un", "una", "el", "la", "los", "las", "todos", "tambien", "y", "o", "a", "de", "en", "es", "lo", "esto", "eso",
-  "algo", "nada", "palabra", "palabras",
 
-  // French
-  "eau", "terre", "air", "feu", "energie", "vie", "temps", "espace",
-  "son", "lumiere", "chaleur", "froid", "chaud", "humain", "nature", "matiere",
-  "chose", "choses", "truc", "objet", "partie", "tout", "bon", "mauvais",
-  "monde", "lieu", "personne", "gens", "facon", "maniere", "jour", "faire", "utiliser",
-  "travail", "bouger", "changement", "sentir", "esprit", "corps", "pouvoir", "force",
-  "un", "une", "le", "la", "les", "tous", "aussi", "et", "ou", "a", "de", "en", "dans", "est", "il", "ce", "ca", "cela",
-  "quelque", "rien", "mot", "mots",
-
-  // German
-  "wasser", "erde", "luft", "feuer", "energie", "leben", "zeit", "raum",
-  "klang", "licht", "warme", "kalte", "heiss", "heiß", "mensch", "natur", "materie",
-  "ding", "dinge", "zeug", "objekt", "teil", "ganze", "gut", "schlecht",
-  "welt", "ort", "person", "leute", "weg", "weise", "tag", "machen", "benutzen",
-  "arbeit", "bewegen", "veranderung", "fuhlen", "geist", "verstand", "korper", "macht", "kraft",
-  "ein", "eine", "der", "die", "das", "alle", "alles", "auch", "und", "oder", "zu", "von", "in", "ist", "es", "dies",
-  "etwas", "nichts", "wort", "worter",
-
-  //Portuguse 
-  "agua", "terra", "ar", "fogo", "energia", "vida", "tempo", "espaco",
-  "som", "luz", "calor", "frio", "quente", "humano", "natureza", "materia",
-  "coisa", "coisas", "objeto", "parte", "todo", "bom", "ruim",
-  "mundo", "lugar", "pessoa", "pessoas", "jeito", "forma", "maneira", "dia", "fazer", "usar",
-  "trabalho", "mover", "mudanca", "sentir", "mente", "corpo", "poder", "forca",
-  "um", "uma", "o", "a", "os", "as", "todos", "tudo", "tambem", "e", "ou", "para", "de", "em", "isso", "isto", "aquilo",
-  "algo", "nada", "palavra", "palavras",
-
-  //italian
-  "acqua", "terra", "aria", "fuoco", "energia", "vita", "tempo", "spazio",
-  "suono", "luce", "calore", "freddo", "caldo", "umano", "natura", "materia",
-  "cosa", "cose", "roba", "oggetto", "parte", "tutto", "buono", "cattivo",
-  "mondo", "posto", "luogo", "persona", "persone", "gente", "modo", "maniera", "giorno", "fare", "usare",
-  "lavoro", "muovere", "cambio", "cambiamento", "sentire", "mente", "corpo", "potere", "forza",
-  "un", "uno", "una", "il", "lo", "la", "i", "gli", "le", "tutti", "anche", "e", "o", "a", "di", "in", "questo", "quello",
-  "qualcosa", "niente", "nulla", "parola", "parole",
-
-  //math slop (gross)
-  "math", "maths", "mathematics", "arithmetic", "algebra", "calculus", "trigonometry", "geometry",
-  "add", "adding", "addition", "plus", "sum", "subtract", "subtracting", "subtraction", "minus",
-  "multiply", "multiplying", "multiplication", "times", "divide", "dividing", "division",
-  "quotient", "modulo", "equals", "equation", "formula", "calculate", "calculating",
-  "calculation", "calculator", "compute", "exponent", "factorial", "fraction", "decimal",
-  "percent", "percentage", "squared", "cubed",
-  "matematicas", "aritmetica", "sumar", "suma", "mas", "restar", "resta", "menos",
-  "multiplicar", "multiplicacion", "por", "dividir", "division", "igual", "ecuacion", "calcular", "calculadora",
-  "mathematiques", "arithmetique", "ajouter", "soustraire", "soustraction", "multiplier",
-  "fois", "diviser", "egal", "calculer", "calculatrice",
-  "mathematik", "mathe", "arithmetik", "addieren", "summe", "subtrahieren", "subtraktion",
-  "multiplizieren", "multiplikation", "mal", "dividieren", "gleich", "gleichung", "rechnen", "taschenrechner",
-  "matematica", "somar", "soma", "adicao", "mais", "subtrair", "subtracao", "vezes", "equacao",
-  "sommare", "somma", "addizione", "piu", "sottrarre", "sottrazione", "moltiplicare",
-  "moltiplicazione", "per", "dividere", "uguale", "equazione", "calcolare", "calcolatrice",
-]);
-// stuff not allowed to be used as words for the game
-// ignore this if your a player
-const PROFANE_WORDS = new Set([
-  "slave", "slaves", "slavery", "enslave", "enslaved",
-  "nazi", "nazis", "hitler", "holocaust", "genocide",
-  "lynch", "lynching", "rape", "rapist", "racist", "racism",
-  "suicide", "terrorist", "terrorism", "pedophile", "incest",
-  "molest", "slur", "slurs", "kkk", "swastika", "strip", "app_here sucks",
-  "naked", "aphelion sucks"
-]);
-// no really ignore it.
-
-const SANDBOX_MODS = [
-  { id: "en", label: "English Only", short: "EN", file: "pairs.txt", desc: "Only English Words" },
-  { id: "es", label: "Spanish Only", short: "ES", file: "pairs_es.txt", desc: "Only Spanish Words" },
-  { id: "fr", label: "French Only", short: "FR", file: "pairs_fr.txt", desc: "Only French Words" },
-  { id: "de", label: "German Only", short: "DE", file: "pairs_de.txt", desc: "Only German Words" },
-  { id: "it", label: "Italian Only", short: "IT", file: "pairs_it.txt", desc: "Only Italian Words" },
-  { id: "pt", label: "Portuguese Only", short: "PT", file: "pairs_pt.txt", desc: "Only Portuguese Words" },
-  { id: "random", label: "Truly Random", short: "RND", file: null, desc: "Any Language..." },
-];
-
-function getSandboxModObj(id) {
-  return SANDBOX_MODS.find((m) => m.id === id) || SANDBOX_MODS[0];
-}
-
-const TIDE_MODS = [
-  { id: "calm", label: "Calm Waters", time: 35, desc: "35s per stone" },
-  { id: "standard", label: "Standard", time: 25, desc: "25s per stone" },
-  { id: "fog", label: "Fog", time: 5, desc: "5s per stone, Reward for 3 stars: 2 coins" },
-];
-
-function getTideModObj(id) {
-  return TIDE_MODS.find((m) => m.id === id) || TIDE_MODS[1];
-}
-
-function getLuckyWeekendInfo(date = new Date()) {
-  const dow = date.getDay();
-  const active = dow === 5 || dow === 6 || dow === 0;
-  if (!active) return { active: false, daysLeft: 0, dateLabel: "" };
-  const daysLeft = dow === 5 ? 3 : dow === 6 ? 2 : 1;
-  const dateLabel = date.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-  });
-  return { active: true, daysLeft, dateLabel };
-}
-
-function normalizeForHub(word) {
-  return word.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
-function isBannedHub(word) {
-  const clean = normalizeForHub(word);
-  if (BANNED_HUBS.has(clean)) return true;
-  const tokens = clean.split(/[^\p{L}]+/u).filter(Boolean);
-  return tokens.length > 0 && tokens.every((t) => BANNED_HUBS.has(t));
-}
-
-function isProfane(word) {
-  const clean = word.trim().toLowerCase();
-  if (!clean) return false;
-  if (PROFANE_WORDS.has(clean)) return true;
-  const parts = clean.split(/[^a-z0-9]+/);
-  return parts.length > 1 && parts.some((p) => p && PROFANE_WORDS.has(p));
-}
-
-const profanityReady = (async () => {
-  try {
-    const res = await fetch("profanity_en.txt");
-    if (!res.ok) return;
-    const text = await res.text();
-    const lines = text.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      const w = lines[i].trim().toLowerCase();
-      if (w) PROFANE_WORDS.add(w);
-    }
-  } catch {}
-})();
-
-const DAILY_PUZZLES = [
-  { start: "ocean", end: "mountain", par: 3, route: ["ocean", "island", "valley", "mountain"] },
-  { start: "coffee", end: "galaxy", par: 4, route: ["coffee", "morning", "sunrise", "star", "galaxy"] },
-  { start: "music", end: "forest", par: 4, route: ["music", "flute", "wood", "tree", "forest"] },
-  { start: "winter", end: "volcano", par: 4, route: ["winter", "ice", "steam", "lava", "volcano"] },
-  { start: "garden", end: "rocket", par: 4, route: ["garden", "sky", "cloud", "orbit", "rocket"] },
-  { start: "river", end: "castle", par: 4, route: ["river", "bridge", "moat", "knight", "castle"] },
-  { start: "shadow", end: "diamond", par: 4, route: ["shadow", "dark", "coal", "crystal", "diamond"] },
-];
-
-function getDayIndex() {
-  const now = new Date();
-  return Math.round(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
-  );
-}
-
-function mulberry32(a) {
-  return function () {
-    let t = (a += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shortestPathLength(start, end, adj, maxDepth) {
-  if (BANNED_HUBS.has(start) || BANNED_HUBS.has(end)) return -1;
-  if (start === end) return 0;
-  const visited = new Set([start]);
-  let queue = [start];
-  let depth = 0;
-  while (queue.length > 0 && depth < maxDepth) {
-    depth++;
-    const nextQueue = [];
-    for (let i = 0; i < queue.length; i++) {
-      const neighbors = adj.get(queue[i]);
-      if (!neighbors) continue;
-      for (let j = 0; j < neighbors.length; j++) {
-        const next = neighbors[j];
-        if (next === end) return depth;
-        if (!visited.has(next) && !BANNED_HUBS.has(next) && !isProfane(next) && /^[a-z]+$/.test(next)) {
-          visited.add(next);
-          nextQueue.push(next);
-        }
-      }
-    }
-    queue = nextQueue;
-  }
-  return -1;
-}
-function shortestPathRoute(start, end, adj, maxDepth) {
-  if (BANNED_HUBS.has(start) || BANNED_HUBS.has(end)) return null;
-  const parent = new Map([[start, null]]);
-  let queue = [start];
-  for (let depth = 0; depth < maxDepth && queue.length > 0; depth++) {
-    const next = [];
-    for (const word of queue) {
-      for (const n of adj.get(word) || []) {
-        if (parent.has(n)) continue;
-        if (n !== end && (BANNED_HUBS.has(n) || isProfane(n) || !/^[a-z]+$/.test(n))) continue;
-        parent.set(n, word);
-        if (n === end) {
-          const route = [];
-          for (let w = end; w !== null; w = parent.get(w)) route.unshift(w);
-          return route;
-        }
-        next.push(n);
-      }
-    }
-    queue = next;
-  }
-  return null;
-}
-const DAILY_MID_FALLBACKS = [
-  { start: "ocean", mid: "knight", end: "rocket", par: 6, route: ["ocean", "ship", "castle", "knight", "armor", "metal", "rocket"] },
-  { start: "coffee", mid: "winter", end: "diamond", par: 6, route: ["coffee", "morning", "frost", "winter", "ice", "crystal", "diamond"] },
-  { start: "music", mid: "river", end: "volcano", par: 6, route: ["music", "flute", "reed", "river", "steam", "lava", "volcano"] },
-];
-
-function collectFrontierAtDepth(start, adj, targetDepth) {
-  const visited = new Set([start]);
-  let queue = [start];
-  for (let depth = 1; depth <= targetDepth && queue.length > 0; depth++) {
-    const nextQueue = [];
-    for (let i = 0; i < queue.length; i++) {
-      const neighbors = adj.get(queue[i]);
-      if (!neighbors) continue;
-      for (let j = 0; j < neighbors.length; j++) {
-        const next = neighbors[j];
-        if (visited.has(next) || BANNED_HUBS.has(next) || isProfane(next) || !/^[a-z]+$/.test(next)) continue;
-        visited.add(next);
-        nextQueue.push(next);
-      }
-    }
-    queue = nextQueue;
-  }
-  return queue;
-}
-
-function pickSeededMidPuzzle(rng, candidates, adj, usedPairs) {
-  for (let attempt = 0; attempt < 400; attempt++) {
-    const start = candidates[Math.floor(rng() * candidates.length)];
-    const dist1 = rng() < 0.5 ? 3 : 4;
-    const midFrontier = collectFrontierAtDepth(start, adj, dist1);
-    if (midFrontier.length === 0) continue;
-    const mid = midFrontier[Math.floor(rng() * midFrontier.length)];
-    if (start === mid || usedPairs.has(makePairKey(start, mid))) continue;
-
-    const dist2 = rng() < 0.5 ? 3 : 4;
-    const endFrontier = collectFrontierAtDepth(mid, adj, dist2);
-    if (endFrontier.length === 0) continue;
-    const route1 = shortestPathRoute(start, mid, adj, dist1);
-    if (!route1) continue;
-    const route1Set = new Set(route1);
-
-    for (let k = 0; k < 12; k++) {
-      const end = endFrontier[Math.floor(rng() * endFrontier.length)];
-      if (end === start || end === mid || route1Set.has(end)) continue;
-      if (usedPairs.has(makePairKey(mid, end)) || usedPairs.has(makePairKey(start, end))) continue;
-      if (shortestPathLength(start, end, adj, 2) !== -1) continue;
-      const route2 = shortestPathRoute(mid, end, adj, dist2);
-      if (!route2) continue;
-      if (route2.some((w) => w !== mid && route1Set.has(w))) continue;
-      usedPairs.add(makePairKey(start, end));
-      usedPairs.add(makePairKey(start, mid));
-      usedPairs.add(makePairKey(mid, end));
-      return {
-        start,
-        mid,
-        end,
-        par: dist1 + dist2,
-        route: [...route1, ...route2.slice(1)],
-      };
-    }
-  }
-  return null;
-}
-
-function pickSeededDailyPuzzles(dayIndex, adj, count = 3) {
-  const candidates = Array.from(adj.keys())
-    .filter((w) => !BANNED_HUBS.has(w) && !isProfane(w) && /^[a-z]+$/.test(w) && adj.get(w).length >= 10)
-    .sort();
-  if (candidates.length < 2) return [];
-
-  const puzzles = [];
-  const usedPairs = new Set();
-  const rng = mulberry32(dayIndex >>> 0);
-  const normalCount = Math.max(0, count - 1);
-  for (let attempt = 0; attempt < 1200 && puzzles.length < normalCount; attempt++) {
-    const start = candidates[Math.floor(rng() * candidates.length)];
-    const end = candidates[Math.floor(rng() * candidates.length)];
-    if (start === end) continue;
-    const pairKey = makePairKey(start, end);
-    if (usedPairs.has(pairKey)) continue;
-    const dist = shortestPathLength(start, end, adj, 7);
-    if (dist >= 4 && dist <= 7) {
-      const route = shortestPathRoute(start, end, adj, 7);
-      if (!route) continue;
-      usedPairs.add(pairKey);
-      puzzles.push({ start, end, par: dist, route });
-    }
-  }
-  if (puzzles.length === normalCount && count >= 3) {
-    const midPuzzle = pickSeededMidPuzzle(rng, candidates, adj, usedPairs);
-    if (midPuzzle) puzzles.push(midPuzzle);
-  }
-  return puzzles;
-}
-
-const knownWords = new Set();
-const dictWords = new Set();
-const dictByLength = new Map();
-let bypassedAutocorrectWord = "";
-
-function makePairKey(a, b) {
-  return a < b ? `${a}|${b}` : `${b}|${a}`;
-}
-
-function damerauLevenshtein(a, b) {
-  const la = a.length;
-  const lb = b.length;
-  const dp = Array.from({ length: la + 1 }, () => new Array(lb + 1).fill(0));
-  for (let i = 0; i <= la; i++) dp[i][0] = i;
-  for (let j = 0; j <= lb; j++) dp[0][j] = j;
-  for (let i = 1; i <= la; i++) {
-    for (let j = 1; j <= lb; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let val = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        val = Math.min(val, dp[i - 2][j - 2] + 1);
-      }
-      dp[i][j] = val;
-    }
-  }
-  return dp[la][lb];
-}
-
-async function loadDictionary() {
-  try {
-    const res = await fetch("words_alpha.txt");
-    if (!res.ok) return;
-    const text = await res.text();
-    const lines = text.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      const w = lines[i].trim().toLowerCase();
-      if (w) {
-        dictWords.add(w);
-        let bucket = dictByLength.get(w.length);
-        if (!bucket) {
-          bucket = [];
-          dictByLength.set(w.length, bucket);
-        }
-        bucket.push(w);
-      }
-    }
-  } catch {}
-}
-loadDictionary();
-
-function wordMask(s) {
-  let m = 0;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i) - 97;
-    if (c >= 0 && c < 26) m |= 1 << c;
-  }
-  return m;
-}
-
-function popcount32(x) {
-  x -= (x >>> 1) & 0x55555555;
-  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
-  return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
-}
-
-function findClosestInSet(word, wordGroups, maxDist) {
-  const targetMask = wordMask(word);
-  const maxMaskDiff = maxDist * 2;
-  let bestWord = null;
-  let bestDist = maxDist + 1;
-  let bestSameStart = false;
-  let bestLenDiff = Infinity;
-  for (const group of wordGroups) {
-    for (const candidate of group) {
-      if (!/^[a-z]+$/.test(candidate) || BANNED_HUBS.has(candidate) || isProfane(candidate)) continue;
-      const lenDiff = Math.abs(candidate.length - word.length);
-      if (lenDiff > maxDist) continue;
-      if (popcount32(targetMask ^ wordMask(candidate)) > maxMaskDiff) continue;
-      const dist = damerauLevenshtein(word, candidate);
-      if (dist > maxDist) continue;
-      const sameStart = candidate[0] === word[0];
-      if (
-        dist < bestDist ||
-        (dist === bestDist && sameStart && !bestSameStart) ||
-        (dist === bestDist && sameStart === bestSameStart && lenDiff < bestLenDiff)
-      ) {
-        bestWord = candidate;
-        bestDist = dist;
-        bestSameStart = sameStart;
-        bestLenDiff = lenDiff;
-      }
-    }
-  }
-  return bestWord;
-}
-
-function maybeAutocorrect(word) {
-  if (gameMode === "sandbox" && sandboxMod !== "en") return null;
-  if (!/^[a-z]+$/.test(word) || word.length < 3) return null;
-  if (isProfane(word)) return null;
-  if (word === daily.start || word === daily.mid || word === daily.end || knownWords.has(word)) return null;
-  if (dictWords.size > 0 && dictWords.has(word)) return null;
-  const maxDist = dictWords.size > 0 ? (word.length <= 4 ? 1 : 2) : 1;
-  const fromKnown = findClosestInSet(word, [knownWords], maxDist);
-  if (fromKnown) return fromKnown;
-  if (dictWords.size > 0) {
-    const groups = [];
-    for (let len = Math.max(1, word.length - maxDist); len <= word.length + maxDist; len++) {
-      const bucket = dictByLength.get(len);
-      if (bucket) groups.push(bucket);
-    }
-    const fromDict = findClosestInSet(word, groups, maxDist);
-    if (fromDict) return fromDict;
-    return "__UNKNOWN__";
-  }
-  return null;
-}
-
-const SAVE_KEY = "hopstone_save_v1";
-const APH_KEY = new Uint8Array([
-  0x7a, 0x3f, 0xc2, 0x19, 0x84, 0x5d, 0xe1, 0x26,
-  0x9b, 0x48, 0x0f, 0xd3, 0x62, 0xb7, 0x1c, 0xa5,
-]);
-
-const APH_SBOX = (() => {
-  const box = new Uint8Array(256);
-  for (let i = 0; i < 256; i++) box[i] = i;
-  const rng = mulberry32(0x41504845);
-  for (let i = 255; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    const tmp = box[i];
-    box[i] = box[j];
-    box[j] = tmp;
-  }
-  return box;
-})();
-
-const APH_INV_SBOX = (() => {
-  const inv = new Uint8Array(256);
-  for (let i = 0; i < 256; i++) inv[APH_SBOX[i]] = i;
-  return inv;
-})();
-
-function lzwCompress(bytes) {
-  if (bytes.length === 0) return new Uint8Array(0);
-  const dict = new Map();
-  for (let i = 0; i < 256; i++) dict.set(String.fromCharCode(i), i);
-  let nextCode = 256;
-  let bits = 9;
-  let bitBuf = 0;
-  let bitCount = 0;
-  const out = [];
-
-  function writeCode(code) {
-    bitBuf = (bitBuf << bits) | code;
-    bitCount += bits;
-    while (bitCount >= 8) {
-      bitCount -= 8;
-      out.push((bitBuf >> bitCount) & 0xff);
-      bitBuf &= (1 << bitCount) - 1;
-    }
-  }
-
-  let w = String.fromCharCode(bytes[0]);
-  for (let i = 1; i < bytes.length; i++) {
-    const ch = String.fromCharCode(bytes[i]);
-    const wc = w + ch;
-    if (dict.has(wc)) {
-      w = wc;
-    } else {
-      writeCode(dict.get(w));
-      if (nextCode < 4096) {
-        dict.set(wc, nextCode);
-        nextCode++;
-        if (nextCode > (1 << bits) && bits < 12) bits++;
-      }
-      w = ch;
-    }
-  }
-  writeCode(dict.get(w));
-  if (bitCount > 0) {
-    out.push((bitBuf << (8 - bitCount)) & 0xff);
-  }
-  return new Uint8Array(out);
-}
-
-function lzwDecompress(bytes) {
-  if (bytes.length === 0) return new Uint8Array(0);
-  const dict = new Map();
-  for (let i = 0; i < 256; i++) dict.set(i, [i]);
-  let nextCode = 256;
-  let bits = 9;
-  let bitBuf = 0;
-  let bitCount = 0;
-  let idx = 0;
-
-  function readCode() {
-    while (bitCount < bits) {
-      if (idx >= bytes.length) return null;
-      bitBuf = (bitBuf << 8) | bytes[idx++];
-      bitCount += 8;
-    }
-    bitCount -= bits;
-    const code = (bitBuf >> bitCount) & ((1 << bits) - 1);
-    bitBuf &= (1 << bitCount) - 1;
-    return code;
-  }
-
-  const first = readCode();
-  if (first === null || !dict.has(first)) throw new Error("lzw");
-  let w = dict.get(first);
-  const out = [...w];
-
-  while (true) {
-    const code = readCode();
-    if (code === null) break;
-    let entry;
-    if (dict.has(code)) {
-      entry = dict.get(code);
-    } else if (code === nextCode) {
-      entry = w.concat(w[0]);
-    } else {
-      throw new Error("lzw");
-    }
-    for (let i = 0; i < entry.length; i++) out.push(entry[i]);
-    if (nextCode < 4096) {
-      dict.set(nextCode, w.concat(entry[0]));
-      nextCode++;
-      if (nextCode >= (1 << bits) && bits < 12) bits++;
-    }
-    w = entry;
-  }
-  return new Uint8Array(out);
-}
-
-function fletcher16(bytes) {
-  let sum1 = 0;
-  let sum2 = 0;
-  for (let i = 0; i < bytes.length; i++) {
-    sum1 = (sum1 + bytes[i]) % 255;
-    sum2 = (sum2 + sum1) % 255;
-  }
-  return (sum2 << 8) | sum1;
-}
-
-function aphleionEncode(obj) {
-  const rawBytes = new TextEncoder().encode(JSON.stringify(obj));
-  const packed = lzwCompress(rawBytes);
-  const cs = fletcher16(packed);
-  const framed = new Uint8Array(packed.length + 2);
-  framed[0] = (cs >> 8) & 0xff;
-  framed[1] = cs & 0xff;
-  framed.set(packed, 2);
-
-  for (let i = 0; i < framed.length; i++) {
-    let b = APH_SBOX[framed[i]];
-    b ^= APH_KEY[i % APH_KEY.length];
-    b ^= 0xff;
-    b = (b + ((i * 17 + 31) & 0xff)) & 0xff;
-    framed[i] = b;
-  }
-
-  let bin = "";
-  for (let i = 0; i < framed.length; i++) bin += String.fromCharCode(framed[i]);
-  return "APH_" + btoa(bin);
-}
-
-function aphleionDecode(str) {
-  try {
-    if (typeof str !== "string" || !str.startsWith("APH_")) return null;
-    const bin = atob(str.slice(4));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      let b = bin.charCodeAt(i) & 0xff;
-      b = (b - ((i * 17 + 31) & 0xff) + 256) & 0xff;
-      b ^= 0xff;
-      b ^= APH_KEY[i % APH_KEY.length];
-      bytes[i] = APH_INV_SBOX[b];
-    }
-    if (bytes.length < 2) return null;
-    const expectedCs = (bytes[0] << 8) | bytes[1];
-    const payload = bytes.slice(2);
-    if (fletcher16(payload) !== expectedCs) return null;
-    const decompressed = lzwDecompress(payload);
-    const json = new TextDecoder().decode(decompressed);
-    const parsed = JSON.parse(json);
-    if (
-      !parsed ||
-      typeof parsed !== "object" ||
-      typeof parsed.day !== "number" ||
-      typeof parsed.puzzleIdx !== "number" ||
-      !Array.isArray(parsed.results) ||
-      parsed.results.length !== 3 ||
-      typeof parsed.streak !== "number"
-    ) {
-      return null;
-    }
-    if (typeof parsed.skin !== "number") parsed.skin = 0;
-    if (typeof parsed.coins !== "number") parsed.coins = 0;
-    if (typeof parsed.sandboxMod !== "string") {
-      parsed.sandboxMod = typeof parsed.endlessMod === "string" ? parsed.endlessMod : "en";
-    }
-    if (typeof parsed.tideMod !== "string") {
-      parsed.tideMod = "standard";
-    }
-    if (typeof parsed.endlessBest !== "number") parsed.endlessBest = 0;
-    if (typeof parsed.momentumBest !== "number") parsed.momentumBest = 0;
-    if (typeof parsed.tutorialDone !== "boolean") {
-      parsed.tutorialDone =
-        parsed.results.some(Boolean) ||
-        parsed.streak > 0 ||
-        parsed.coins > 0 ||
-        (Array.isArray(parsed.unlocked) && parsed.unlocked.some((u, idx) => idx > 0 && u));
-    }
-    if (!Array.isArray(parsed.unlocked)) {
-      parsed.unlocked = CHARACTERS.map((_, i) => i === 0);
-    }
-    while (parsed.unlocked.length < CHARACTERS.length) {
-      parsed.unlocked.push(false);
-    }
-    parsed.unlocked[0] = true;
-    if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
-    if (typeof parsed.dailyJackpots !== "number") parsed.dailyJackpots = 0;
-    if (typeof parsed.dailyFogCoins !== "number") parsed.dailyFogCoins = 0;
-    if (typeof parsed.dailyMomentumCoins !== "number") parsed.dailyMomentumCoins = 0;
-    if (typeof parsed.momentumJackpotWeek !== "number") parsed.momentumJackpotWeek = null;
-    if (typeof parsed.momentumJackpotResetDay !== "number") parsed.momentumJackpotResetDay = null;
-    if (typeof parsed.masterVolume !== "number") parsed.masterVolume = 1;
-    parsed.masterVolume = Math.max(0, Math.min(1, parsed.masterVolume));
-    if (typeof parsed.volume !== "number") parsed.volume = 1;
-    parsed.volume = Math.max(0, Math.min(1, parsed.volume));
-    if (!["auto", "morning", "day", "night"].includes(parsed.dayNightMode)) {
-      parsed.dayNightMode = "auto";
-    }
-    if (!parsed.midCheckpoint || typeof parsed.midCheckpoint !== "object") {
-      parsed.midCheckpoint = null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function createDefaultSave(dayIndex) {
-  return {
-    day: dayIndex,
-    puzzleIdx: 0,
-    results: [null, null, null],
-    streak: 0,
-    lastCompletedDay: null,
-    skin: 0,
-    coins: 0,
-    unlocked: CHARACTERS.map((_, i) => i === 0),
-    sandboxMod: "en",
-    tideMod: "standard",
-    endlessBest: 0,
-    momentumBest: 0,
-    tutorialDone: false,
-    jackpots: [],
-    dailyJackpots: 0,
-    dailyFogCoins: 0,
-    dailyMomentumCoins: 0,
-    momentumJackpotWeek: null,
-    momentumJackpotResetDay: null,
-    masterVolume: 1,
-    volume: 1,
-    dayNightMode: "auto",
-    midCheckpoint: null,
-  };
-}
-
-function makeJackpotKey(a, b) {
-  const wa = a.trim().toLowerCase();
-  const wb = b.trim().toLowerCase();
-  return wa < wb ? `${wa}||${wb}` : `${wb}||${wa}`;
-}
-
-function hasClaimedJackpot(a, b) {
-  return Array.isArray(saveData.jackpots) && saveData.jackpots.includes(makeJackpotKey(a, b));
-}
-
-function claimJackpot(a, b) {
-  if (!Array.isArray(saveData.jackpots)) saveData.jackpots = [];
-  const key = makeJackpotKey(a, b);
-  if (!saveData.jackpots.includes(key)) {
-    saveData.jackpots.push(key);
-  }
-  saveData.dailyJackpots = (saveData.dailyJackpots || 0) + 1;
-  jackpotCoinBefore = saveData.coins;
-  saveData.coins += 5;
-  jackpotCoinAfter = saveData.coins;
-  persistSaveData();
-  updateStartMenuUI();
-}
-
-function persistSaveData() {
-  try {
-    localStorage.setItem(SAVE_KEY, aphleionEncode(saveData));
-  } catch {}
-}
-
-function loadSaveData(today) {
-  let raw = null;
-  try {
-    raw = localStorage.getItem(SAVE_KEY);
-  } catch {
-    return createDefaultSave(today);
-  }
-  if (!raw) {
-    const fresh = createDefaultSave(today);
-    try {
-      localStorage.setItem(SAVE_KEY, aphleionEncode(fresh));
-    } catch {}
-    return fresh;
-  }
-  const decoded = aphleionDecode(raw);
-  if (!decoded) {
-    try {
-      localStorage.removeItem(SAVE_KEY);
-    } catch {}
-    const fresh = createDefaultSave(today);
-    try {
-      localStorage.setItem(SAVE_KEY, aphleionEncode(fresh));
-    } catch {}
-    return fresh;
-  }
-  if (decoded.day !== today) {
-    const keepStreak = decoded.lastCompletedDay === today - 1 ? decoded.streak : 0;
-    const rolled = {
-      day: today,
-      puzzleIdx: 0,
-      results: [null, null, null],
-      streak: keepStreak,
-      lastCompletedDay: decoded.lastCompletedDay,
-      skin: typeof decoded.skin === "number" ? decoded.skin : 0,
-      coins: typeof decoded.coins === "number" ? decoded.coins : 0,
-      unlocked: Array.isArray(decoded.unlocked) ? decoded.unlocked : CHARACTERS.map((_, i) => i === 0),
-      sandboxMod: typeof decoded.sandboxMod === "string"
-        ? decoded.sandboxMod
-        : (typeof decoded.endlessMod === "string" ? decoded.endlessMod : "en"),
-      tideMod: typeof decoded.tideMod === "string" ? decoded.tideMod : "standard",
-      endlessBest: typeof decoded.endlessBest === "number" ? decoded.endlessBest : 0,
-      momentumBest: typeof decoded.momentumBest === "number" ? decoded.momentumBest : 0,
-      tutorialDone: Boolean(decoded.tutorialDone),
-      jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
-      dailyJackpots: 0,
-      dailyFogCoins: 0,
-      dailyMomentumCoins: 0,
-      momentumJackpotWeek: typeof decoded.momentumJackpotWeek === "number" ? decoded.momentumJackpotWeek : null,
-      momentumJackpotResetDay: typeof decoded.momentumJackpotResetDay === "number" ? decoded.momentumJackpotResetDay : null,
-      masterVolume: typeof decoded.masterVolume === "number" ? Math.max(0, Math.min(1, decoded.masterVolume)) : 1,
-      volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
-      dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
-        ? decoded.dayNightMode
-        : "auto",
-      midCheckpoint: null,
-    };
-    try {
-      localStorage.setItem(SAVE_KEY, aphleionEncode(rolled));
-    } catch {}
-    return rolled;
-  }
-  decoded.puzzleIdx = Math.max(0, Math.min(2, decoded.puzzleIdx));
-  return decoded;
-}
-
-let englishAdj = new Map();
-
-async function loadDailyPuzzles() {
-  await profanityReady;
-  const adj = new Map();
-  englishAdj = adj;
-  try {
-    const res = await fetch("pairs.txt").catch(() => null);
-    const text = res && res.ok ? await res.text() : "";
-    const lines = text.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const sep = line.indexOf("||");
-      if (sep === -1) continue;
-      const a = line.slice(0, sep).trim().toLowerCase();
-      const b = line.slice(sep + 2).trim().toLowerCase();
-      if (!a || !b || BANNED_HUBS.has(a) || BANNED_HUBS.has(b) || isProfane(a) || isProfane(b)) continue;
-      knownWords.add(a);
-      knownWords.add(b);
-      if (!adj.has(a)) adj.set(a, []);
-      if (!adj.has(b)) adj.set(b, []);
-      adj.get(a).push(b);
-      adj.get(b).push(a);
-    }
-  } catch {}
-
-  const dayIndex = getDayIndex();
-  const puzzles = pickSeededDailyPuzzles(dayIndex, adj, 3);
-  const usedPairs = new Set(puzzles.map((p) => makePairKey(p.start, p.end)));
-  let offset = 0;
-  while (puzzles.length < 2 && offset < DAILY_PUZZLES.length * 2) {
-    const idx = (((dayIndex + offset) % DAILY_PUZZLES.length) + DAILY_PUZZLES.length) % DAILY_PUZZLES.length;
-    const candidate = DAILY_PUZZLES[idx];
-    const key = makePairKey(candidate.start, candidate.end);
-    if (!usedPairs.has(key)) {
-      usedPairs.add(key);
-      puzzles.push(candidate);
-    }
-    offset++;
-  }
-  if (puzzles.length < 3) {
-    const midFb = DAILY_MID_FALLBACKS[((dayIndex % DAILY_MID_FALLBACKS.length) + DAILY_MID_FALLBACKS.length) % DAILY_MID_FALLBACKS.length];
-    puzzles.push(midFb);
-  }
-  return puzzles;
-}
-
-const todayIndex = getDayIndex();
-let saveData = loadSaveData(todayIndex);
-applyAudioVolume();
-syncDayNightUI();
-const dailyPuzzles = await loadDailyPuzzles();
-let resultsChanged = false;
-for (let i = 0; i < dailyPuzzles.length; i++) {
-  const res = saveData.results[i];
-  if (res && (res.start !== dailyPuzzles[i].start || res.end !== dailyPuzzles[i].end || (res.mid || null) !== (dailyPuzzles[i].mid || null))) {
-    saveData.results[i] = null;
-    resultsChanged = true;
-  }
-}
-if (resultsChanged) {
-  const firstIncomplete = saveData.results.indexOf(null);
-  saveData.puzzleIdx = firstIncomplete === -1 ? 2 : firstIncomplete;
-  persistSaveData();
-}
-let currentPuzzleIndex = saveData.results.every(Boolean) ? 2 : saveData.puzzleIdx;
-let daily = dailyPuzzles[currentPuzzleIndex];
-let isReplaying = Boolean(saveData.results[currentPuzzleIndex]);
 let gameMode = "daily";
 let sandboxMod = getSandboxModObj(saveData.sandboxMod).id;
 let tideMod = getTideModObj(saveData.tideMod).id;
@@ -1617,884 +314,6 @@ async function pickRisingTidesPair(requireMid) {
   return { start: fb.start, end: fb.end, par: fb.par, startLang: "en", endLang: "en" };
 }
 
-const meaningCache = new Map();
-async function lookupMeaning(word, preferredLang = "en") {
-  const cacheKey = `${preferredLang}|${word}`;
-  if (meaningCache.has(cacheKey)) return meaningCache.get(cacheKey);
-  const tries = [word, word.charAt(0).toUpperCase() + word.slice(1)];
-  let fallback = null;
-
-  for (const term of tries) {
-    try {
-      const res = await fetch(
-        `https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(term)}`
-      );
-      if (!res.ok) continue;
-      const data = await res.json();
-      const langs = Object.keys(data);
-      if (langs.length === 0) continue;
-
-      const wanted = data[preferredLang] ? preferredLang : data.en ? "en" : null;
-      if (wanted) {
-        const entry = data[wanted]?.[0];
-        const rawDef = entry?.definitions?.[0]?.definition;
-        if (rawDef) {
-          const text = rawDef.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-          const result = `${text} (${entry.language})`;
-          meaningCache.set(cacheKey, result);
-          return result;
-        }
-      } else if (!fallback) {
-        const entry = data[langs[0]]?.[0];
-        const rawDef = entry?.definitions?.[0]?.definition;
-        if (rawDef) {
-          const text = rawDef.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-          fallback = `${text} (${entry.language})`;
-        }
-      }
-    } catch {}
-  }
-
-  const finalResult = fallback || "Dictionary doesn't contain this word, feel free to search it up!";
-  meaningCache.set(cacheKey, finalResult);
-  return finalResult;
-}
-
-function renderHintRows(startWord, startText, endWord, endText) {
-  hintBox.replaceChildren();
-  const pairs = [
-    [startWord, startText],
-    [endWord, endText],
-  ];
-  for (const [w, def] of pairs) {
-    const line = document.createElement("div");
-    line.className = "hint-line";
-    const wordSpan = document.createElement("span");
-    wordSpan.className = "hint-word";
-    wordSpan.textContent = `${w}: `;
-    const defSpan = document.createElement("span");
-    defSpan.className = "hint-def";
-    defSpan.textContent = def;
-    line.appendChild(wordSpan);
-    line.appendChild(defSpan);
-    hintBox.appendChild(line);
-  }
-}
-
-async function loadHintMeanings() {
-  if (gameMode === "endless" || gameMode === "momentum") {
-    const cWord = gameMode === "momentum" ? daily.end : currentWord;
-    hintBox.replaceChildren();
-    const loadingLine = document.createElement("div");
-    loadingLine.className = "hint-line";
-    const ws = document.createElement("span");
-    ws.className = "hint-word";
-    ws.textContent = `${cWord}: `;
-    const ds = document.createElement("span");
-    ds.className = "hint-def";
-    ds.textContent = "Loading...";
-    loadingLine.appendChild(ws);
-    loadingLine.appendChild(ds);
-    hintBox.appendChild(loadingLine);
-    const def = await lookupMeaning(cWord, "en");
-    if (
-      (gameMode === "endless" && currentWord === cWord) ||
-      (gameMode === "momentum" && daily.end === cWord)
-    ) {
-      ds.textContent = def;
-    }
-    return;
-  }
-  const sWord = daily.mid && midReached ? daily.mid : daily.start;
-  const eWord = daily.mid && !midReached ? daily.mid : daily.end;
-  const sLang = daily.mid && midReached ? "en" : (daily.startLang || "en");
-  const eLang = daily.mid && !midReached ? "en" : (daily.endLang || "en");
-  renderHintRows(sWord, "Loading...", eWord, "Loading...");
-  const [sDef, eDef] = await Promise.all([
-    lookupMeaning(sWord, sLang),
-    lookupMeaning(eWord, eLang),
-  ]);
-  const curS = daily.mid && midReached ? daily.mid : daily.start;
-  const curE = daily.mid && !midReached ? daily.mid : daily.end;
-  if (curS === sWord && curE === eWord) {
-    renderHintRows(sWord, sDef, eWord, eDef);
-  }
-}
-
-hintWrap.addEventListener("pointerenter", (e) => {
-  if (e.pointerType === "mouse") hintWrap.classList.add("hover-open");
-});
-hintWrap.addEventListener("pointerleave", (e) => {
-  if (e.pointerType === "mouse") hintWrap.classList.remove("hover-open");
-});
-hintBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  resetAfk();
-  hintWrap.classList.toggle("click-open");
-});
-document.addEventListener("click", (e) => {
-  if (!hintWrap.contains(e.target)) {
-    hintWrap.classList.remove("click-open");
-    hintWrap.classList.remove("hover-open");
-  }
-});
-loadHintMeanings();
-
-const AI_MODEL_EN = "Xenova/bge-small-en-v1.5";
-const AI_MODEL_MULTI = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
-const BGE_MEAN_KEY = "hopstone_bge_mean_v1";
-const BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
-const BGE_ANCHOR_WORDS = [
-  "apple", "ocean", "mountain", "coffee", "music", "knight", "doctor", "hammer",
-  "forest", "rocket", "window", "shadow", "river", "winter", "diamond", "garden",
-  "bridge", "castle", "desert", "engine", "feather", "galaxy", "harbor", "island",
-  "jacket", "kitchen", "lantern", "mirror", "needle", "orange", "palace", "quartz",
-  "ribbon", "saddle", "temple", "umbrella", "valley", "whale", "yellow", "zebra",
-  "anchor", "bakery", "candle", "dragon", "emerald", "falcon", "glacier", "helmet",
-  "insect", "jungle", "kettle", "lizard", "magnet", "nectar", "orchard", "penguin",
-  "quiver", "radish", "silver", "thunder", "uniform", "velvet", "walnut", "xylophone",
-  "horizon", "sleep", "run", "build", "bright", "heavy", "silent", "ancient"
-];
-let aiState = "loading";
-let bgeMeanVec = null;
-let bgeMeanPromise = null;
-const classifierPromises = new Map();
-
-function needsMultilingualModel() {
-  return gameMode === "sandbox" && sandboxMod !== "en";
-}
-
-function getActiveAiModel() {
-  return needsMultilingualModel() ? AI_MODEL_MULTI : AI_MODEL_EN;
-}
-
-function centerAndNormalize(vec, meanVec) {
-  const out = new Float32Array(vec.length);
-  let normSq = 0;
-  for (let i = 0; i < vec.length; i++) {
-    const d = vec[i] - meanVec[i];
-    out[i] = d;
-    normSq += d * d;
-  }
-  const invNorm = 1 / Math.sqrt(normSq || 1);
-  for (let i = 0; i < out.length; i++) {
-    out[i] *= invNorm;
-  }
-  return out;
-}
-
-async function getBgeMeanVec(extractor) {
-  if (bgeMeanVec) return bgeMeanVec;
-  if (bgeMeanPromise) return bgeMeanPromise;
-  bgeMeanPromise = (async () => {
-    try {
-      const raw = localStorage.getItem(BGE_MEAN_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (
-          Array.isArray(parsed) &&
-          parsed.length > 0 &&
-          parsed.every((n) => typeof n === "number" && Number.isFinite(n))
-        ) {
-          bgeMeanVec = new Float32Array(parsed);
-          return bgeMeanVec;
-        }
-      }
-    } catch {}
-    try {
-      let sum = null;
-      let count = 0;
-      for (let i = 0; i < BGE_ANCHOR_WORDS.length; i += 24) {
-        const batch = BGE_ANCHOR_WORDS.slice(i, i + 24);
-        const output = await extractor(batch, { pooling: "cls", normalize: true });
-        const dim = output.dims[output.dims.length - 1];
-        if (!sum) sum = new Float32Array(dim);
-        for (let r = 0; r < batch.length; r++) {
-          const offset = r * dim;
-          for (let d = 0; d < dim; d++) {
-            sum[d] += output.data[offset + d];
-          }
-          count++;
-        }
-      }
-      if (sum && count > 0) {
-        for (let d = 0; d < sum.length; d++) {
-          sum[d] /= count;
-        }
-        bgeMeanVec = sum;
-        try {
-          localStorage.setItem(BGE_MEAN_KEY, JSON.stringify(Array.from(sum)));
-        } catch {}
-        return bgeMeanVec;
-      }
-    } catch {}
-    bgeMeanPromise = null;
-    return null;
-  })();
-  return bgeMeanPromise;
-}
-
-async function loadPipelineWithFallback(modelId) {
-  const opts = {
-    device: "wasm",
-    dtype: "q8",
-    session_options: {
-      enableCpuMemArena: false,
-      enableMemPattern: false,
-    },
-  };
-  try {
-    return await pipeline("feature-extraction", modelId, opts);
-  } catch {
-    env.useBrowserCache = false;
-    return await pipeline("feature-extraction", modelId, opts);
-  }
-}
-
-function getClassifier(modelId = getActiveAiModel()) {
-  if (!classifierPromises.has(modelId)) {
-    aiState = "loading";
-    const p = loadPipelineWithFallback(modelId)
-      .then(async (ex) => {
-        if (modelId === AI_MODEL_EN) {
-          await getBgeMeanVec(ex);
-        }
-        aiState = "ready";
-        console.log(`AI ready (${modelId})`);
-        return ex;
-      })
-      .catch((err) => {
-        aiState = "error";
-        classifierPromises.delete(modelId);
-        throw err;
-      });
-    classifierPromises.set(modelId, p);
-  }
-  return classifierPromises.get(modelId);
-}
-getClassifier(AI_MODEL_EN).catch(() => {});
-
-async function fetchWithTimeout(url, timeoutMs) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-const wikiArticleCache = new Map();
-async function getWikiData(word, lang = "en", timeoutMs = 1800) {
-  const wikiLimit = getLuckyWeekendInfo().active ? 1000 : 400;
-  const key = `${lang}|${wikiLimit}|${word}`;
-  if (wikiArticleCache.has(key)) return wikiArticleCache.get(key);
-  const empty = { text: "", fullText: "", links: [] };
-  try {
-    const url =
-      `https://${lang}.wikipedia.org/w/api.php?action=query&origin=*&format=json&redirects=1` +
-      `&prop=extracts|pageprops&exintro=1&explaintext=1&ppprop=disambiguation&titles=${encodeURIComponent(word)}`;
-    const res = await fetchWithTimeout(url, timeoutMs);
-    if (!res.ok) return empty;
-    const data = await res.json();
-    const pages = data?.query?.pages;
-    const page = pages ? Object.values(pages)[0] : null;
-    const titleLower = (page?.title || "").toLowerCase();
-    if (
-      !page ||
-      page.missing !== undefined ||
-      page.pageprops?.disambiguation !== undefined ||
-      titleLower.includes("(disambiguation)") ||
-      titleLower.startsWith("list of ")
-    ) {
-      wikiArticleCache.set(key, empty);
-      return empty;
-    }
-    const extract = page.extract || "";
-    const result = {
-      text: `${titleLower}\n${extract.slice(0, wikiLimit)}`.toLowerCase(),
-      fullText: `${titleLower}\n${extract.slice(0, 1600)}`.toLowerCase(),
-      links: [],
-    };
-    wikiArticleCache.set(key, result);
-    return result;
-  } catch {
-    return empty;
-  }
-}
-
-const wiktTextCache = new Map();
-const wiktDefLinesCache = new Map();
-async function getWiktDefs(word, lang = "en", timeoutMs = 1500) {
-  const key = `${lang}|${word}`;
-  if (wiktTextCache.has(key)) return wiktTextCache.get(key);
-  try {
-    const res = await fetchWithTimeout(
-      `https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`,
-      timeoutMs
-    );
-    if (res.status === 404) {
-      wiktTextCache.set(key, "");
-      wiktDefLinesCache.set(key, []);
-      return "";
-    }
-    if (!res.ok) return "";
-    const data = await res.json();
-    const chunks = [];
-    for (const k of [lang, "en"]) {
-      for (const entry of data[k] || []) {
-        for (const d of entry.definitions || []) {
-          if (d.definition) chunks.push(d.definition.replace(/<[^>]*>/g, " "));
-        }
-      }
-    }
-    const defLines = chunks.map((c) => c.replace(/\s+/g, " ").trim().toLowerCase()).filter(Boolean);
-    const text = defLines.join(" ");
-    wiktDefLinesCache.set(key, defLines);
-    wiktTextCache.set(key, text);
-    return text;
-  } catch {
-    return "";
-  }
-}
-
-const datamuseCache = new Map();
-async function getDatamuseWords(word, lang = "en", timeoutMs = 1500) {
-  const empty = new Set();
-  if (lang !== "en" && lang !== "es") return empty;
-  const key = `${lang}|${word}`;
-  if (datamuseCache.has(key)) return datamuseCache.get(key);
-  const set = new Set();
-  const vParam = lang === "es" ? "&v=es" : "";
-  const urls = lang === "en"
-    ? [
-        `https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=60`,
-        `https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=60`,
-        `https://api.datamuse.com/words?rel_bga=${encodeURIComponent(word)}&max=30`,
-        `https://api.datamuse.com/words?rel_bgb=${encodeURIComponent(word)}&max=30`,
-        `https://api.datamuse.com/words?rel_spc=${encodeURIComponent(word)}&max=25`,
-        `https://api.datamuse.com/words?rel_par=${encodeURIComponent(word)}&max=25`,
-      ]
-    : [
-        `https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=80${vParam}`,
-        `https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=80${vParam}`,
-      ];
-  try {
-    const responses = await Promise.all(
-      urls.map((u) => fetchWithTimeout(u, timeoutMs).catch(() => null))
-    );
-    let allOk = true;
-    for (let idx = 0; idx < responses.length; idx++) {
-      const res = responses[idx];
-      if (!res || !res.ok) {
-        allOk = false;
-        continue;
-      }
-      const items = await res.json();
-      for (let j = 0; j < items.length; j++) {
-        const w = items[j]?.word?.toLowerCase();
-        if (w) set.add(w);
-      }
-    }
-    if (allOk) datamuseCache.set(key, set);
-  } catch {}
-  return set;
-}
-
-function mentionsWord(text, target) {
-  if (!text || !target || target.length < 3) return false;
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`(^|[^\\p{L}])${esc(target)}(s|es|ed|ing|er|ers|y|ey|ly|lly|n|an|ian|ians)?([^\\p{L}]|$)`, "iu").test(text)) {
-    return true;
-  }
-  if (target.length >= 3) {
-    const last = target[target.length - 1];
-    if (last === "e" && target.length >= 4) {
-      if (new RegExp(`(^|[^\\p{L}])${esc(target.slice(0, -1))}y([^\\p{L}]|$)`, "iu").test(text)) {
-        return true;
-      }
-    } else if (/^[bcdfghjklmnpqrstvwxyz]$/i.test(last)) {
-      if (new RegExp(`(^|[^\\p{L}])${esc(target + last)}y([^\\p{L}]|$)`, "iu").test(text)) {
-        return true;
-      }
-    }
-  }
-  if (target.length >= 7 && /(?:tion|sion|ment|ness)$/.test(target)) {
-    const stem = target.slice(0, -4);
-    if (stem.length >= 4) {
-      return new RegExp(`(^|[^\\p{L}])${esc(stem)}\\p{L}*([^\\p{L}]|$)`, "iu").test(text);
-    }
-  }
-  return false;
-}
-
-const datamuseSynCache = new Map();
-const datamuseRelCache = new Map();
-async function getMomentumDatamuseSet(word, mode, timeoutMs = 1500) {
-  const cache = mode === "syn" ? datamuseSynCache : datamuseRelCache;
-  if (cache.has(word)) return cache.get(word);
-  const set = new Set();
-  const urls = mode === "syn"
-    ? [`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(word)}&max=60`]
-    : [
-        `https://api.datamuse.com/words?ml=${encodeURIComponent(word)}&max=60`,
-        `https://api.datamuse.com/words?rel_trg=${encodeURIComponent(word)}&max=60`,
-      ];
-  try {
-    const responses = await Promise.all(
-      urls.map((u) => fetchWithTimeout(u, timeoutMs).catch(() => null))
-    );
-    let allOk = true;
-    for (let idx = 0; idx < responses.length; idx++) {
-      const res = responses[idx];
-      if (!res || !res.ok) {
-        allOk = false;
-        continue;
-      }
-      const items = await res.json();
-      for (let j = 0; j < items.length; j++) {
-        const w = items[j]?.word?.toLowerCase();
-        if (w) set.add(w);
-      }
-    }
-    if (allOk) cache.set(word, set);
-  } catch {}
-  return set;
-}
-
-function isExactWiktMatch(defLines, target) {
-  if (!Array.isArray(defLines) || defLines.length === 0 || !target) return false;
-  const targets = getWordForms(target);
-  for (let i = 0; i < defLines.length; i++) {
-    const clean = defLines[i]
-      .replace(/^\([^)]*\)\s*/g, "")
-      .replace(/[.,;:!?]+$/g, "")
-      .trim();
-    for (let j = 0; j < targets.length; j++) {
-      const t = targets[j];
-      if (
-        clean === t ||
-        clean === `to ${t}` ||
-        clean === `a ${t}` ||
-        clean === `an ${t}` ||
-        clean === `the ${t}` ||
-        clean === `synonym of ${t}`
-      ) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-function matchesWiki(wiki, target, useFull = false) {
-  const body = useFull ? (wiki.fullText || wiki.text) : wiki.text;
-  return mentionsWord(body, target) || wiki.links.some((t) => mentionsWord(t, target));
-}
-
-const embeddingCache = new Map();
-const passageVecCache = new Map();
-
-function getWordForms(word) {
-  const forms = [word];
-  if (!/^[a-z]+$/.test(word) || word.length < 4) return forms;
-  if (word.endsWith("ies") && word.length > 4) {
-    forms.push(word.slice(0, -3) + "y");
-  }
-  if (/(?:ches|shes|xes|zes|sses|oes)$/.test(word) && word.length > 4) {
-    forms.push(word.slice(0, -2));
-  }
-  if (word.endsWith("s") && !/(?:ss|us|is|as|os)$/.test(word) && word.length > 3) {
-    forms.push(word.slice(0, -1));
-  }
-  return forms;
-}
-
-function hasGraphLink(fromWord, toWord) {
-  const fromForms = getWordForms(fromWord);
-  const toForms = getWordForms(toWord);
-  for (const ff of fromForms) {
-    const enNeighbors = englishAdj.get(ff);
-    if (enNeighbors && toForms.some((tf) => enNeighbors.includes(tf))) {
-      return true;
-    }
-    for (const data of langGraphCache.values()) {
-      const neighbors = data.adj.get(ff);
-      if (neighbors && toForms.some((tf) => neighbors.includes(tf))) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-async function getEmbedding(word, modelId = getActiveAiModel()) {
-  const key = `${modelId}|${word}`;
-  if (embeddingCache.has(key)) return embeddingCache.get(key);
-  const extractor = await getClassifier(modelId);
-  const pooling = modelId === AI_MODEL_EN ? "cls" : "mean";
-  const output = await extractor([word], { pooling, normalize: true });
-  let vec = output.data.slice();
-  if (modelId === AI_MODEL_EN) {
-    const meanVec = await getBgeMeanVec(extractor);
-    if (meanVec) {
-      vec = centerAndNormalize(vec, meanVec);
-    }
-  }
-  embeddingCache.set(key, vec);
-  return vec;
-}
-
-async function textPassageSim(queryWord, passageText, modelId, timeoutMs) {
-  if (!passageText || aiState !== "ready" || timeoutMs <= 100) return 0;
-  try {
-    const extractor = await getClassifier(modelId);
-    const pooling = modelId === AI_MODEL_EN ? "cls" : "mean";
-    const queryInput = modelId === AI_MODEL_EN ? BGE_QUERY_PREFIX + queryWord : queryWord;
-    const passageInput = passageText.slice(0, 420);
-    const qKey = `q|${modelId}|${queryInput}`;
-    const pKey = `p|${modelId}|${passageInput}`;
-    const tasks = Promise.all([
-      passageVecCache.has(qKey)
-        ? Promise.resolve(passageVecCache.get(qKey))
-        : extractor([queryInput], { pooling, normalize: true }).then((out) => {
-            const v = out.data.slice();
-            passageVecCache.set(qKey, v);
-            return v;
-          }),
-      passageVecCache.has(pKey)
-        ? Promise.resolve(passageVecCache.get(pKey))
-        : extractor([passageInput], { pooling, normalize: true }).then((out) => {
-            const v = out.data.slice();
-            passageVecCache.set(pKey, v);
-            return v;
-          }),
-    ]);
-    const [qVec, pVec] = await Promise.race([
-      tasks,
-      new Promise((_, reject) => setTimeout(() => reject(new Error("passage_timeout")), timeoutMs)),
-    ]);
-    return cos_sim(qVec, pVec);
-  } catch {
-    return 0;
-  }
-}
-
-async function textPassageMatches(queryWord, passageText, modelId, thresh, timeoutMs) {
-  return (await textPassageSim(queryWord, passageText, modelId, timeoutMs)) >= thresh;
-}
-
-const WIKI_GENERIC_WORDS = new Set([
-  "year", "years", "century", "million", "species", "example", "form", "type",
-  "group", "part", "state", "united", "north", "south", "east", "west",
-  "first", "second", "early", "late", "modern", "large", "small", "long",
-  "short", "high", "low", "many", "most", "some", "other", "same", "such",
-  "different", "several", "various", "known", "called", "used", "made",
-  "found", "including", "area", "region", "name", "term", "system", "number"
-]);
-const wikiSearchCache = new Map();
-
-async function wikiBodyQuery(titleWord, otherWord, lang, timeoutMs) {
-  if (timeoutMs <= 100) return false;
-  try {
-    const q = `intitle:${titleWord} "${otherWord}"`;
-    const url =
-      `https://${lang}.wikipedia.org/w/api.php?action=query&origin=*&format=json` +
-      `&list=search&srlimit=3&srsearch=${encodeURIComponent(q)}`;
-    const res = await fetchWithTimeout(url, timeoutMs);
-    if (!res.ok) return false;
-    const data = await res.json();
-    const hits = data?.query?.search || [];
-    for (let i = 0; i < hits.length; i++) {
-      const titleLower = (hits[i].title || "").toLowerCase();
-      if (
-        !titleLower ||
-        titleLower.includes("(disambiguation)") ||
-        titleLower.startsWith("list of ")
-      ) {
-        continue;
-      }
-      const titleTokens = titleLower.split(/[\s\-()]+/).filter(Boolean);
-      const titleForms = getWordForms(titleWord);
-      if (titleTokens.length > 3 || !titleForms.some((f) => titleTokens.includes(f))) {
-        continue;
-      }
-      const snippet = (hits[i].snippet || "").replace(/<[^>]*>/g, "").toLowerCase();
-      if (mentionsWord(snippet, otherWord)) {
-        return true;
-      }
-    }
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-async function wikiBodyMatches(fromWord, toWord, lang, timeoutMs) {
-  if (
-    fromWord.length < 4 ||
-    toWord.length < 4 ||
-    WIKI_GENERIC_WORDS.has(fromWord) ||
-    WIKI_GENERIC_WORDS.has(toWord) ||
-    timeoutMs <= 100
-  ) {
-    return false;
-  }
-  const key = `${lang}|${makePairKey(fromWord, toWord)}`;
-  if (wikiSearchCache.has(key)) return wikiSearchCache.get(key);
-  const [a, b] = await Promise.all([
-    wikiBodyQuery(fromWord, toWord, lang, timeoutMs),
-    wikiBodyQuery(toWord, fromWord, lang, timeoutMs),
-  ]);
-  const hit = a || b;
-  wikiSearchCache.set(key, hit);
-  return hit;
-}
-
-async function checkApisSequential(fromWord, toWord, lang, deadline, allowWiki, allowBodySearch, modelId) {
-  if (lang === "en" || lang === "es") {
-    const t1 = Math.min(1500, deadline - Date.now());
-    if (t1 <= 100) return "unverified";
-    const [fromDm, toDm] = await Promise.all([
-      getDatamuseWords(fromWord, lang, t1),
-      getDatamuseWords(toWord, lang, t1),
-    ]);
-    if (fromDm.has(toWord) || toDm.has(fromWord)) {
-      console.log(`${fromWord} -> ${toWord}: Matched via Datamuse!`);
-      return true;
-    }
-  }
-
-  const t2 = Math.min(1500, deadline - Date.now());
-  if (t2 <= 100) return "unverified";
-  const [fromWikt, toWikt] = await Promise.all([
-    getWiktDefs(fromWord, lang, t2),
-    getWiktDefs(toWord, lang, t2),
-  ]);
-  if (mentionsWord(fromWikt, toWord) || mentionsWord(toWikt, fromWord)) {
-    console.log(`${fromWord} -> ${toWord}: Matched via Wiktionary!`);
-    return true;
-  }
-  const wiktAiTime = Math.min(1200, deadline - Date.now());
-  if (wiktAiTime > 120 && aiState === "ready") {
-    const wiktThresh = modelId === AI_MODEL_EN ? 0.61 : 0.56;
-    const [wHitA, wHitB] = await Promise.all([
-      textPassageMatches(toWord, fromWikt, modelId, wiktThresh, wiktAiTime),
-      textPassageMatches(fromWord, toWikt, modelId, wiktThresh, wiktAiTime),
-    ]);
-    if (wHitA || wHitB) {
-      console.log(`${fromWord} -> ${toWord}: Matched via Wiktionary AI!`);
-      return true;
-    }
-  }
-
-  if (!allowWiki) return false;
-
-  const t3 = Math.min(1800, deadline - Date.now());
-  if (t3 <= 100) return "unverified";
-  const [fromWiki, toWiki] = await Promise.all([
-    getWikiData(fromWord, lang, t3),
-    getWikiData(toWord, lang, t3),
-  ]);
-  if (matchesWiki(fromWiki, toWord) || matchesWiki(toWiki, fromWord)) {
-    console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia!`);
-    return "jackpot";
-  }
-  if (matchesWiki(fromWiki, toWord, true) || matchesWiki(toWiki, fromWord, true)) {
-    console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia Intro!`);
-    return true;
-  }
-  const wikiAiTime = Math.min(1200, deadline - Date.now());
-  if (wikiAiTime > 120 && aiState === "ready") {
-    const wikiThresh = modelId === AI_MODEL_EN ? 0.60 : 0.55;
-    const [kHitA, kHitB] = await Promise.all([
-      textPassageMatches(toWord, fromWiki.fullText || fromWiki.text, modelId, wikiThresh, wikiAiTime),
-      textPassageMatches(fromWord, toWiki.fullText || toWiki.text, modelId, wikiThresh, wikiAiTime),
-    ]);
-    if (kHitA || kHitB) {
-      console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia AI!`);
-      return true;
-    }
-  }
-
-  if (allowBodySearch) {
-    const t4 = Math.min(1200, deadline - Date.now());
-    if (await wikiBodyMatches(fromWord, toWord, lang, t4)) {
-      console.log(`${fromWord} -> ${toWord}: Matched via Wikipedia Search!`);
-      return true;
-    }
-  }
-
-  if (Date.now() >= deadline) return "unverified";
-  return false;
-}
-
-async function checkMomentumApis(fromWord, toWord, inPairs, modelId) {
-  let mult = 1;
-  let hasApi = false;
-  if (inPairs) {
-    mult = Math.max(mult, 1.10);
-    hasApi = true;
-  }
-
-  const fromForms = getWordForms(fromWord);
-  const toForms = getWordForms(toWord);
-  const hasWordMatch = (set, forms) => forms.some((f) => set.has(f));
-
-  const [
-    fromSyn,
-    toSyn,
-    fromRel,
-    toRel,
-    fromWikt,
-    toWikt,
-    fromWiki,
-    toWiki,
-  ] = await Promise.all([
-    getMomentumDatamuseSet(fromWord, "syn", 1800),
-    getMomentumDatamuseSet(toWord, "syn", 1800),
-    getMomentumDatamuseSet(fromWord, "rel", 1800),
-    getMomentumDatamuseSet(toWord, "rel", 1800),
-    getWiktDefs(fromWord, "en", 1800),
-    getWiktDefs(toWord, "en", 1800),
-    getWikiData(fromWord, "en", 1800),
-    getWikiData(toWord, "en", 1800),
-  ]);
-
-  if (hasWordMatch(fromSyn, toForms) || hasWordMatch(toSyn, fromForms)) {
-    mult = Math.max(mult, 1.35);
-    hasApi = true;
-  } else if (hasWordMatch(fromRel, toForms) || hasWordMatch(toRel, fromForms)) {
-    mult = Math.max(mult, 1.10);
-    hasApi = true;
-  }
-
-  const fromWiktLines = wiktDefLinesCache.get(`en|${fromWord}`) || [];
-  const toWiktLines = wiktDefLinesCache.get(`en|${toWord}`) || [];
-  if (isExactWiktMatch(fromWiktLines, toWord) || isExactWiktMatch(toWiktLines, fromWord)) {
-    mult = Math.max(mult, 1.35);
-    hasApi = true;
-  } else {
-    const wiktMention = mentionsWord(fromWikt, toWord) || mentionsWord(toWikt, fromWord);
-    let wiktSimMax = 0;
-    if (mult < 1.35 && aiState === "ready" && (fromWikt || toWikt)) {
-      const [wsA, wsB] = await Promise.all([
-        textPassageSim(toWord, fromWikt, modelId, 1200),
-        textPassageSim(fromWord, toWikt, modelId, 1200),
-      ]);
-      wiktSimMax = Math.max(wsA, wsB);
-    }
-    if (wiktSimMax >= 0.72) {
-      mult = Math.max(mult, 1.35);
-      hasApi = true;
-    } else if (wiktMention || wiktSimMax >= 0.61) {
-      mult = Math.max(mult, 1.15);
-      hasApi = true;
-    }
-  }
-
-  let wikiMatched = matchesWiki(fromWiki, toWord, true) || matchesWiki(toWiki, fromWord, true);
-  if (!wikiMatched && mult < 1.10 && aiState === "ready" && (fromWiki.fullText || toWiki.fullText)) {
-    const [ksA, ksB] = await Promise.all([
-      textPassageSim(toWord, fromWiki.fullText || fromWiki.text, modelId, 1200),
-      textPassageSim(fromWord, toWiki.fullText || toWiki.text, modelId, 1200),
-    ]);
-    if (Math.max(ksA, ksB) >= 0.60) wikiMatched = true;
-  }
-  if (!wikiMatched && mult < 1.10) {
-    wikiMatched = await wikiBodyMatches(fromWord, toWord, "en", 1200);
-  }
-  if (wikiMatched) {
-    mult = Math.max(mult, 1.10);
-    hasApi = true;
-  }
-
-  return { mult, hasApi };
-}
-
-async function isLinked(fromWord, toWord) {
-  lastLinkScore = null;
-  lastLinkInPairs = false;
-  lastLinkAiFailed = false;
-  lastLinkMultiplier = 1;
-  lastLinkHasApi = false;
-  if (gameMode === "tutorial" && TUTORIAL_PAIRS.has(makePairKey(fromWord, toWord))) {
-    return true;
-  }
-
-  const lang = gameMode === "sandbox" && sandboxMod !== "random"
-    ? sandboxMod
-    : (daily.endLang || "en");
-  const modelId = getActiveAiModel();
-
-  const inPairs = hasGraphLink(fromWord, toWord);
-  if (gameMode !== "momentum" && inPairs) {
-    return true;
-  }
-
-  const highThresh = modelId === AI_MODEL_EN ? 0.34 : 0.52;
-  const lowThresh = modelId === AI_MODEL_EN ? 0.02 : 0.26;
-  const bodySearchThresh = modelId === AI_MODEL_EN ? 0.06 : 0.26;
-  const jackpotMaxScore = modelId === AI_MODEL_EN ? 0.20 : 0.33;
-
-  let score = null;
-  let aiUnavailable = false;
-  try {
-    const aiWaitMs = aiState === "ready" ? 4500 : aiState === "error" ? 2500 : 12000;
-    const vecPair = await Promise.race([
-      Promise.all([getEmbedding(fromWord, modelId), getEmbedding(toWord, modelId)]),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("ai_timeout")), aiWaitMs)),
-    ]);
-    score = cos_sim(vecPair[0], vecPair[1]);
-    lastLinkScore = score;
-    console.log(`${fromWord} -> ${toWord}: Similarity = ${score.toFixed(3)}`);
-  } catch {
-    aiUnavailable = true;
-  }
-
-  if (gameMode === "momentum") {
-    lastLinkInPairs = inPairs;
-    const { mult, hasApi } = await checkMomentumApis(fromWord, toWord, inPairs, modelId);
-    lastLinkMultiplier = mult;
-    lastLinkHasApi = hasApi;
-    if (aiUnavailable || score === null) {
-      if (hasApi) {
-        lastLinkAiFailed = true;
-        return true;
-      }
-      return aiState === "loading" ? "unverified" : false;
-    }
-    if (!hasApi && score <= 0.08) {
-      return false;
-    }
-    return true;
-  }
-
-  if (score !== null && score >= highThresh) return true;
-
-  const allowWiki = aiUnavailable || score >= lowThresh;
-  const allowBodySearch = aiUnavailable || score >= bodySearchThresh;
-  const apiRes = await checkApisSequential(fromWord, toWord, lang, Date.now() + 6000, allowWiki, allowBodySearch, modelId);
-  if (apiRes === "jackpot") {
-    const notDailyReplay =
-      gameMode !== "daily" ||
-      (!isReplaying && !saveData.results[currentPuzzleIndex]);
-    const maxDailyJackpots = getLuckyWeekendInfo().active ? 8 : 5;
-    const eligible =
-      gameMode !== "tutorial" &&
-      notDailyReplay &&
-      score !== null &&
-      score >= lowThresh &&
-      score < jackpotMaxScore &&
-      (saveData.dailyJackpots || 0) < maxDailyJackpots &&
-      !hasClaimedJackpot(fromWord, toWord);
-    return eligible ? "jackpot" : true;
-  }
-  if (aiUnavailable && !apiRes) {
-    return aiState === "loading" ? "unverified" : false;
-  }
-  return apiRes;
-}
 
 const ISLAND_W = 288;
 const ISLAND_H = 192;
@@ -2523,6 +342,11 @@ function pickRandomRock() {
 }
 
 let selectedSkin = Math.max(0, Math.min(CHARACTERS.length - 1, saveData.skin || 0));
+if (!saveData.unlocked[selectedSkin]) {
+  selectedSkin = 0;
+  saveData.skin = 0;
+  persistSaveData();
+}
 let state = "menu";
 let cutsceneTimer = 0;
 let cutscenePhase = 0;
@@ -2591,6 +415,130 @@ let winSmokeTimer = 0;
 let winEffectTimer = 0;
 let winNextShotTime = 0.32;
 let winRecoil = 0;
+let ocCutscene = {
+  active: false,
+  done: false,
+  t: 0,
+  startedNight: false,
+  reducedMotion: false,
+  shattered: false,
+  vanished: false,
+  shards: [],
+};
+
+function resetOcCutscene() {
+  ocCutscene.active = false;
+  ocCutscene.done = false;
+  ocCutscene.t = 0;
+  ocCutscene.startedNight = false;
+  ocCutscene.reducedMotion = false;
+  ocCutscene.shattered = false;
+  ocCutscene.vanished = false;
+  ocCutscene.shards = [];
+}
+
+function getOcLayout() {
+  const charSize = Math.min(220, Math.max(130, Math.min(canvas.width, canvas.height) * 0.32));
+  return {
+    charCx: canvas.width * 0.5,
+    charCy: canvas.height * 0.40,
+    charSize,
+  };
+}
+
+function lerpHexColor(hexA, hexB, t) {
+  const p = Math.max(0, Math.min(1, t));
+  const a = parseInt(hexA.slice(1), 16);
+  const b = parseInt(hexB.slice(1), 16);
+  const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * p);
+  const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * p);
+  const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * p);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
+function lerpRgbaStr(rgbaA, rgbaB, t) {
+  const p = Math.max(0, Math.min(1, t));
+  const mA = rgbaA.match(/[\d.]+/g).map(Number);
+  const mB = rgbaB.match(/[\d.]+/g).map(Number);
+  const r = Math.round(mA[0] + (mB[0] - mA[0]) * p);
+  const g = Math.round(mA[1] + (mB[1] - mA[1]) * p);
+  const b = Math.round(mA[2] + (mB[2] - mA[2]) * p);
+  const a = (mA[3] + (mB[3] - mA[3]) * p).toFixed(3);
+  return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
+function startOcCutscene() {
+  const theme = getSkyTheme();
+  const reduced = Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  ocCutscene.active = true;
+  ocCutscene.done = false;
+  ocCutscene.t = 0;
+  ocCutscene.startedNight = Boolean(theme.isNight);
+  ocCutscene.reducedMotion = reduced;
+  ocCutscene.shattered = false;
+  ocCutscene.vanished = false;
+  ocCutscene.shards = [];
+  winAnimTimer = 0;
+}
+
+function spawnOcDomeShards(cx, baseY, domeR) {
+  ocCutscene.shards = [];
+  for (let i = 0; i < 24; i++) {
+    const ang = -Math.PI * (0.04 + (i / 23) * 0.92) + (Math.random() - 0.5) * 0.1;
+    const r = domeR * (0.45 + Math.random() * 0.55);
+    const sx = cx + Math.cos(ang) * r;
+    const sy = baseY + Math.sin(ang) * r;
+    const spd = 150 + Math.random() * 240;
+    ocCutscene.shards.push({
+      x: sx,
+      y: sy,
+      vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 60,
+      vy: Math.sin(ang) * spd - 40,
+      size: 7 + Math.floor(Math.random() * 9),
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 14,
+      life: 0.42,
+      maxLife: 0.42,
+    });
+  }
+}
+
+function finishOcCutscene(skipVanish = false) {
+  if (skipVanish && !ocCutscene.vanished) {
+    const ocL = getOcLayout();
+    spawnNinjaPoof(ocL.charCx, ocL.charCy, ocL.charSize);
+  }
+  ocCutscene.active = false;
+  ocCutscene.done = true;
+  ocCutscene.vanished = true;
+  ocCutscene.shards = [];
+  winNinjaPoofed = true;
+  winAnimTimer = 0.55;
+  if (state === "won") spawnWinConfetti();
+  updateSettingsBtn();
+}
+
+function spawnMythic2Spark(x, y, charSize) {
+  const colors = ["#22d3ee", "#c084fc", "#ffd166", "#ffffff"];
+  const angle = Math.random() * Math.PI * 2;
+  const spd = 35 + Math.random() * 75;
+  const baseSize = Math.max(4, Math.round(charSize * 0.028));
+  winBgParticles.push({
+    x: x + Math.cos(angle) * charSize * 0.25,
+    y: y + Math.sin(angle) * charSize * 0.25,
+    vx: Math.cos(angle) * spd,
+    vy: Math.sin(angle) * spd - 15,
+    drag: 0.96,
+    gravity: -12,
+    size: baseSize + Math.floor(Math.random() * 4),
+    grow: -2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    life: 0.45 + Math.random() * 0.35,
+    maxLife: 0.8,
+  });
+}
 let replayBtnRect = null;
 let menuBtnRect = null;
 let sandboxWinModRect = null;
@@ -4096,6 +2044,7 @@ function spawnStarSparkles(x, y) {
 }
 
 function resetGame() {
+  resetOcCutscene();
   checkingWord = false;
   momentumDist = 0;
   momentumSim = null;
@@ -4296,359 +2245,6 @@ function startPuzzle(index, replayFlag) {
   loadHintMeanings();
 }
 
-function closeRecapModal() {
-  recapModal.classList.add("hidden");
-  syncStartMusic();
-}
-
-function openRecapModal() {
-  recapGrid.replaceChildren();
-  for (let i = 0; i < dailyPuzzles.length; i++) {
-    const p = dailyPuzzles[i];
-    const res = saveData.results[i];
-    const card = document.createElement("div");
-    card.className = "recap-card";
-
-    const pairEl = document.createElement("div");
-    pairEl.className = "recap-pair";
-    pairEl.textContent = p.mid ? `${p.start} -> ${p.mid} -> ${p.end}` : `${p.start} -> ${p.end}`;
-    card.appendChild(pairEl);
-
-    const starsWrap = document.createElement("div");
-    starsWrap.className = "recap-stars";
-    const earned = res ? res.stars : 0;
-    for (let s = 0; s < 3; s++) {
-      const img = document.createElement("img");
-      img.className = res ? "recap-star" : "recap-star dim";
-      img.src = s < earned ? "assets/star.png" : "assets/emptystar.png";
-      img.alt = "";
-      starsWrap.appendChild(img);
-    }
-    card.appendChild(starsWrap);
-
-    if (res) {
-      const replayBtn = document.createElement("button");
-      replayBtn.type = "button";
-      replayBtn.className = "recap-replay-btn";
-      replayBtn.textContent = "Replay";
-      replayBtn.addEventListener("click", () => startPuzzle(i, true));
-      card.appendChild(replayBtn);
-
-      const revealBtn = document.createElement("button");
-      revealBtn.type = "button";
-      revealBtn.className = "recap-reveal-btn";
-      revealBtn.textContent = "Reveal Answer";
-      const answerBox = document.createElement("div");
-      answerBox.className = "recap-answer";
-      answerBox.style.display = "none";
-      const sampleLine = document.createElement("div");
-      sampleLine.textContent = `Sample: ${p.route ? p.route.join(" -> ") : "No route found"}`;
-      answerBox.appendChild(sampleLine);
-      if (Array.isArray(res.playerRoute) && res.playerRoute.length > 1) {
-        const yoursLine = document.createElement("div");
-        yoursLine.textContent = `Yours: ${res.playerRoute.join(" -> ")}`;
-        answerBox.appendChild(yoursLine);
-      } else if (res.skipped) {
-        const yoursLine = document.createElement("div");
-        yoursLine.textContent = "Yours: Skipped";
-        answerBox.appendChild(yoursLine);
-      }
-      revealBtn.addEventListener("click", () => {
-        const shown = answerBox.style.display !== "none";
-        answerBox.style.display = shown ? "none" : "block";
-        revealBtn.textContent = shown ? "Reveal Answer" : "Hide Answer";
-      });
-      card.appendChild(revealBtn);
-      card.appendChild(answerBox);
-    } else if (i === 0 || saveData.results[i - 1]) {
-      const playBtn = document.createElement("button");
-      playBtn.type = "button";
-      playBtn.className = "recap-replay-btn";
-      playBtn.textContent = `Play Puzzle ${i + 1}`;
-      playBtn.addEventListener("click", () => startPuzzle(i, false));
-      card.appendChild(playBtn);
-    } else {
-      const lockedEl = document.createElement("div");
-      lockedEl.className = "recap-locked";
-      lockedEl.textContent = `Puzzle ${i + 1} Locked`;
-      card.appendChild(lockedEl);
-    }
-
-    recapGrid.appendChild(card);
-  }
-  recapShare.classList.toggle("hidden", !saveData.results.every(Boolean));
-  recapModal.classList.remove("hidden");
-  syncStartMusic();
-}
-
-function buildDailyShareText() {
-  const dayNum = Math.max(1, getDayIndex() - 20783);
-  const lines = [`Hopstone Daily #${dayNum}`];
-  for (let i = 0; i < dailyPuzzles.length; i++) {
-    const p = dailyPuzzles[i];
-    const res = saveData.results[i];
-    const stars = res ? res.stars : 0;
-    const starEmojis = "⭐".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
-    const hopInfo = res ? `${res.hops}/${p.par} hops` : "0 hops";
-    const pairLabel = p.mid ? `${p.start} -> ${p.mid} -> ${p.end}` : `${p.start} -> ${p.end}`;
-    lines.push(`${i + 1}. ${pairLabel} ${starEmojis} (${hopInfo})`);
-  }
-  lines.push(`Streak: ${saveData.streak}`);
-  lines.push(window.location.href);
-  return lines.join("\n");
-}
-
-async function copyShareText() {
-  const text = buildDailyShareText();
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
-    shareStatus.textContent = "Copied to clipboard!";
-    return true;
-  } catch {
-    shareStatus.textContent = "Copy failed. Please select and copy the text above.";
-    return false;
-  }
-}
-
-async function shareNativeText() {
-  const text = buildDailyShareText();
-  if (navigator.share) {
-    try {
-      await navigator.share({ text });
-      shareStatus.textContent = "Shared!";
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-    }
-  }
-  await copyShareText();
-}
-
-function drawVectorStar(c, cx, cy, r, filled) {
-  c.save();
-  c.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rad = i % 2 === 0 ? r : r * 0.45;
-    const x = cx + Math.cos(a) * rad;
-    const y = cy + Math.sin(a) * rad;
-    if (i === 0) c.moveTo(x, y);
-    else c.lineTo(x, y);
-  }
-  c.closePath();
-  c.fillStyle = filled ? "#ffd166" : "#1e293b";
-  c.fill();
-  c.strokeStyle = "#090d12";
-  c.lineWidth = 2;
-  c.stroke();
-  c.restore();
-}
-
-function drawRecapScreenshotCanvas(useSpriteImgs) {
-  const w = 960;
-  const h = 500;
-  const off = document.createElement("canvas");
-  off.width = w;
-  off.height = h;
-  const c = off.getContext("2d");
-
-  const sky = c.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#87CEEB");
-  sky.addColorStop(0.58, "#87CEEB");
-  sky.addColorStop(0.58, "#2b7bb9");
-  sky.addColorStop(1, "#123460");
-  c.fillStyle = sky;
-  c.fillRect(0, 0, w, h);
-
-  const px = 28;
-  const py = 28;
-  const pw = w - 56;
-  const ph = h - 56;
-  c.fillStyle = "rgba(20, 36, 51, 0.96)";
-  c.strokeStyle = "#090d12";
-  c.lineWidth = 5;
-  c.beginPath();
-  c.roundRect(px, py, pw, ph, 16);
-  c.fill();
-  c.stroke();
-
-  c.font = "bold 28px monospace";
-  c.fillStyle = "#f4f8fb";
-  c.textAlign = "left";
-  c.textBaseline = "middle";
-  c.fillText("HOPSTONE DAILY RECAP", px + 26, py + 42);
-
-  c.font = "bold 22px monospace";
-  c.fillStyle = "#ffd166";
-  c.textAlign = "right";
-  c.fillText(`Streak: ${saveData.streak}`, px + pw - 26, py + 42);
-
-  const gap = 16;
-  const cardW = (pw - 52 - gap * 2) / 3;
-  const cardH = 290;
-  const cardY = py + 84;
-
-  for (let i = 0; i < dailyPuzzles.length; i++) {
-    const p = dailyPuzzles[i];
-    const res = saveData.results[i];
-    const cx = px + 26 + i * (cardW + gap);
-
-    c.fillStyle = "rgba(14, 26, 38, 0.95)";
-    c.strokeStyle = "#090d12";
-    c.lineWidth = 4;
-    c.beginPath();
-    c.roundRect(cx, cardY, cardW, cardH, 12);
-    c.fill();
-    c.stroke();
-
-    c.textAlign = "center";
-    c.font = "bold 17px monospace";
-    c.fillStyle = "#94a3b8";
-    c.fillText(`PUZZLE ${i + 1}`, cx + cardW / 2, cardY + 34);
-
-    const shotLabel = p.mid ? `${p.start} -> ${p.mid} -> ${p.end}` : `${p.start} -> ${p.end}`;
-    c.font = p.mid ? "bold 15px monospace" : "bold 20px monospace";
-    c.fillStyle = "#8ecae6";
-    c.fillText(shotLabel, cx + cardW / 2, cardY + 74);
-
-    const stars = res ? res.stars : 0;
-    const starY = cardY + 148;
-    const starSize = 42;
-    for (let s = 0; s < 3; s++) {
-      const sx = cx + cardW / 2 + (s - 1) * 54;
-      const img = s < stars ? starImg : emptyStarImg;
-      if (useSpriteImgs && isReady(img)) {
-        c.imageSmoothingEnabled = false;
-        c.drawImage(img, sx - starSize / 2, starY - starSize / 2, starSize, starSize);
-      } else {
-        drawVectorStar(c, sx, starY, starSize * 0.45, s < stars);
-      }
-    }
-
-    c.font = "bold 18px monospace";
-    c.fillStyle = "#f4f8fb";
-    c.fillText(res ? `Hops: ${res.hops} / ${p.par}` : "Not Played", cx + cardW / 2, cardY + 218);
-
-    c.font = "bold 16px monospace";
-    c.fillStyle = res && res.underPar ? "#ffd166" : "#94a3b8";
-    c.fillText(res ? `Time: ${res.time}s` : "", cx + cardW / 2, cardY + 250);
-  }
-
-  c.textAlign = "center";
-  c.font = "bold 15px monospace";
-  c.fillStyle = "#8ecae6";
-  c.fillText(window.location.href, w / 2, py + ph - 26);
-
-  return off;
-}
-
-function renderRecapScreenshotBlob() {
-  return new Promise((resolve) => {
-    try {
-      const c1 = drawRecapScreenshotCanvas(true);
-      c1.toBlob((blob) => {
-        if (blob) {
-          resolve(blob);
-          return;
-        }
-        const c2 = drawRecapScreenshotCanvas(false);
-        c2.toBlob((b2) => resolve(b2), "image/png");
-      }, "image/png");
-    } catch {
-      try {
-        const c2 = drawRecapScreenshotCanvas(false);
-        c2.toBlob((b2) => resolve(b2), "image/png");
-      } catch {
-        resolve(null);
-      }
-    }
-  });
-}
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function shareRecapImage() {
-  const blob = await renderRecapScreenshotBlob();
-  if (!blob) {
-    shareStatus.textContent = "Could not create image.";
-    return;
-  }
-  const file = new File([blob], "hopstone-recap.png", { type: "image/png" });
-  if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: buildDailyShareText() });
-      shareStatus.textContent = "Image shared!";
-      return;
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-    }
-  }
-  if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      shareStatus.textContent = "Image copied to clipboard!";
-      return;
-    } catch {}
-  }
-  downloadBlob(blob, "hopstone-recap.png");
-  shareStatus.textContent = "Image downloaded! Attach it to your post.";
-}
-
-async function downloadRecapImage() {
-  const blob = await renderRecapScreenshotBlob();
-  if (!blob) {
-    shareStatus.textContent = "Could not create image.";
-    return;
-  }
-  downloadBlob(blob, "hopstone-recap.png");
-  shareStatus.textContent = "Saved hopstone-recap.png!";
-}
-
-function openShareModal() {
-  if (!saveData.results.every(Boolean)) return;
-  sharePreview.textContent = buildDailyShareText();
-  shareStatus.textContent = "";
-  shareModal.classList.remove("hidden");
-}
-
-function closeShareModal() {
-  shareModal.classList.add("hidden");
-}
-
-recapShare.addEventListener("click", openShareModal);
-shareClose.addEventListener("click", closeShareModal);
-shareModal.addEventListener("click", (e) => {
-  if (e.target === shareModal) closeShareModal();
-});
-shareCopyBtn.addEventListener("click", copyShareText);
-shareNativeBtn.addEventListener("click", shareNativeText);
-shareImageBtn.addEventListener("click", shareRecapImage);
-shareDownloadBtn.addEventListener("click", downloadRecapImage);
-
-recapClose.addEventListener("click", closeRecapModal);
-recapModal.addEventListener("click", (e) => {
-  if (e.target === recapModal) closeRecapModal();
-}); 
 
 function isInsideRect(targetRect, clientX, clientY) {
   if (!targetRect) return false;
@@ -4792,6 +2388,7 @@ async function startRisingTidesRound() {
 }
 
 function goToMenu() {
+  resetOcCutscene();
   closeRecapModal();
   closeShareModal();
   if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
@@ -4866,6 +2463,10 @@ if (confirmQuitModal) {
 }
 
 canvas.addEventListener("click", (e) => {
+  if (ocCutscene.active) {
+    finishOcCutscene(true);
+    return;
+  }
   if (state !== "won" && state !== "gameover") return;
   if (isInsideRect(replayBtnRect, e.clientX, e.clientY)) {
     if (gameMode === "tutorial") {
@@ -5362,13 +2963,47 @@ function update(dt, rawDt) {
     }
   } else if (state === "won" || state === "gameover") {
     if (!jeff.jumping) {
+      const activeChar = CHARACTERS[selectedSkin] || CHARACTERS[0];
       if (!winLanded) {
         winLanded = true;
-        if (state === "won") spawnWinConfetti();
-        updateSettingsBtn();
+        if (state === "won" && activeChar.name === "APP_here" && !ocCutscene.done) {
+          startOcCutscene();
+        } else {
+          if (state === "won") spawnWinConfetti();
+          updateSettingsBtn();
+        }
       }
+      if (ocCutscene.active) {
+        ocCutscene.t += dt;
+        const ocL = getOcLayout();
+        if (ocCutscene.reducedMotion) {
+          if (ocCutscene.t >= 0.4) {
+            finishOcCutscene(true);
+          }
+        } else {
+          if (!ocCutscene.shattered && ocCutscene.t >= 2.5) {
+            ocCutscene.shattered = true;
+            spawnOcDomeShards(ocL.charCx, ocL.charCy + ocL.charSize * 0.52, ocL.charSize * 1.18);
+          }
+          if (!ocCutscene.vanished && ocCutscene.t >= 2.9) {
+            ocCutscene.vanished = true;
+            spawnNinjaPoof(ocL.charCx, ocL.charCy, ocL.charSize);
+          }
+          for (let i = ocCutscene.shards.length - 1; i >= 0; i--) {
+            const sh = ocCutscene.shards[i];
+            sh.x += sh.vx * dt;
+            sh.y += sh.vy * dt;
+            sh.vy += 420 * dt;
+            sh.angle += sh.spin * dt;
+            sh.life -= dt;
+            if (sh.life <= 0) ocCutscene.shards.splice(i, 1);
+          }
+          if (ocCutscene.t >= 4.0) {
+            finishOcCutscene(false);
+          }
+        }
+      } else {
       winAnimTimer += dt;
-      const activeChar = CHARACTERS[selectedSkin] || CHARACTERS[0];
       const layout = getWinCardLayout();
       const charBob = Math.sin(winAnimTimer * 3.2) * 4;
       if (activeChar.name === "Ninja" && !winNinjaPoofed && winAnimTimer >= 0.3) {
@@ -5449,6 +3084,13 @@ function update(dt, rawDt) {
           spawnRopeDust(handX, handY, layout.charSize);
         }
       }
+      if (activeChar.name === "Rip_n00b" && winAnimTimer >= 0.12) {
+        winEffectTimer += dt;
+        if (winEffectTimer >= 0.09) {
+          winEffectTimer = 0;
+          spawnMythic2Spark(layout.charCx, layout.charCy + charBob, layout.charSize);
+        }
+      }
       if (
         gameMode === "tutorial" &&
         tutorialActive &&
@@ -5457,6 +3099,7 @@ function update(dt, rawDt) {
         replayBtnRect
       ) {
         setTutorialStep("win_continue");
+      }
       }
     }
   }
@@ -5542,7 +3185,38 @@ function draw() {
   ctx.imageSmoothingEnabled = false;
 
   const waterScreenY = canvas.height / 2 + (0 - camY) * zoom;
-  const theme = getSkyTheme();
+  const baseTheme = getSkyTheme();
+  const nightTheme = DAY_NIGHT_THEMES.night;
+
+  let ocNightMix = 0;
+  let ocMoonHide = 0;
+  if (ocCutscene.active && !ocCutscene.reducedMotion) {
+    const ot = ocCutscene.t;
+    if (ot >= 0.4 && ot < 0.8) ocNightMix = (ot - 0.4) / 0.4;
+    else if (ot >= 0.8 && ot < 3.4) ocNightMix = 1;
+    else if (ot >= 3.4 && ot < 4.0) ocNightMix = Math.max(0, 1 - (ot - 3.4) / 0.6);
+
+    if (ot >= 0.8 && ot < 1.1) ocMoonHide = (ot - 0.8) / 0.3;
+    else if (ot >= 1.1 && ot < 3.7) ocMoonHide = 1;
+    else if (ot >= 3.7 && ot < 4.0) ocMoonHide = Math.max(0, 1 - (ot - 3.7) / 0.3);
+  }
+
+  const effectiveNightMix = baseTheme.isNight ? 1 : ocNightMix;
+  const theme = effectiveNightMix <= 0.001
+    ? baseTheme
+    : effectiveNightMix >= 0.999
+      ? nightTheme
+      : {
+          skyTop: lerpHexColor(baseTheme.skyTop, nightTheme.skyTop, effectiveNightMix),
+          skyBottom: lerpHexColor(baseTheme.skyBottom, nightTheme.skyBottom, effectiveNightMix),
+          waterTop: lerpHexColor(baseTheme.waterTop, nightTheme.waterTop, effectiveNightMix),
+          waterBottom: lerpHexColor(baseTheme.waterBottom, nightTheme.waterBottom, effectiveNightMix),
+          tintTop: lerpRgbaStr(baseTheme.tintTop, nightTheme.tintTop, effectiveNightMix),
+          tintBottom: lerpRgbaStr(baseTheme.tintBottom, nightTheme.tintBottom, effectiveNightMix),
+          ripple: lerpHexColor(baseTheme.ripple, nightTheme.ripple, effectiveNightMix),
+          hudText: effectiveNightMix > 0.5 ? nightTheme.hudText : baseTheme.hudText,
+          isNight: true,
+        };
 
   const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, waterScreenY));
   skyGrad.addColorStop(0, theme.skyTop);
@@ -5550,8 +3224,9 @@ function draw() {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, canvas.width, Math.max(0, waterScreenY));
 
-  if (theme.isNight && waterScreenY > 0) {
-    drawNightSky(waterScreenY);
+  if ((theme.isNight || effectiveNightMix > 0.01) && waterScreenY > 0) {
+    const moonAlpha = baseTheme.isNight ? Math.max(0, 1 - ocMoonHide) : 0;
+    drawNightSky(waterScreenY, effectiveNightMix, moonAlpha);
   }
 
   const waterGrad = ctx.createLinearGradient(0, waterScreenY, 0, waterScreenY + 90);
@@ -5693,6 +3368,41 @@ function draw() {
         ctx.drawImage(endIslandImg, endIslandX, ISLAND_Y, ISLAND_W, ISLAND_H);
         drawWordTag(daily.end, endIslandX + ISLAND_W * 0.55, ISLAND_Y + 106, goalJackpot);
       }
+    }
+
+    if (gameMode === "momentum" && state === "cutscene" && endIslandX !== null) {
+      const lineX = endIslandX + 28 + JEFF_W / 2;
+      const lineTop = ISLAND_Y - 38;
+      const lineBottom = 6;
+      const jpCoins = getMomentumJackpotAmount();
+      const textScale = Math.max(1, 0.9 / Math.max(0.2, zoom));
+
+      ctx.save();
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = Math.max(4, 3.5 / Math.max(0.15, zoom));
+      ctx.beginPath();
+      ctx.moveTo(lineX, lineTop);
+      ctx.lineTo(lineX, lineBottom);
+      ctx.stroke();
+
+      ctx.translate(lineX, lineTop - 10);
+      ctx.scale(textScale, textScale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#090d12";
+
+      ctx.font = "bold 20px monospace";
+      ctx.strokeText("JACKPOT", 0, -22);
+      ctx.fillStyle = "#ffd166";
+      ctx.fillText("JACKPOT", 0, -22);
+
+      ctx.font = "bold 16px monospace";
+      const worthLabel = `${jpCoins} Coins`;
+      ctx.strokeText(worthLabel, 0, -2);
+      ctx.fillStyle = "#fff8dc";
+      ctx.fillText(worthLabel, 0, -2);
+      ctx.restore();
     }
 
     for (let i = 0; i < rocks.length; i++) {
@@ -5887,7 +3597,151 @@ function draw() {
     ctx.restore();
   }
 
-  if ((state === "won" || state === "gameover") && winLanded) {
+  if (state === "won" && winLanded && ocCutscene.active) {
+    const ot = ocCutscene.t;
+    const ocL = getOcLayout();
+    const { charCx, charCy, charSize } = ocL;
+    const domeBaseY = charCy + charSize * 0.52;
+    const domeR = charSize * 1.18;
+
+    let shakeX = 0;
+    let shakeY = 0;
+    if (!ocCutscene.reducedMotion && ot < 0.4) {
+      shakeX = (Math.random() - 0.5) * 6;
+      shakeY = (Math.random() - 0.5) * 6;
+    }
+
+    const vigAlpha = ocCutscene.reducedMotion
+      ? 0.55
+      : ot < 0.4
+        ? (ot / 0.4) * 0.65
+        : ot < 3.4
+          ? 0.65
+          : Math.max(0, (1 - (ot - 3.4) / 0.6) * 0.65);
+
+    if (vigAlpha > 0.01) {
+      const vg = ctx.createRadialGradient(
+        charCx, charCy, charSize * 0.35,
+        charCx, charCy, Math.max(canvas.width, canvas.height) * 0.78
+      );
+      vg.addColorStop(0, "rgba(4, 7, 15, 0.08)");
+      vg.addColorStop(1, `rgba(3, 6, 14, ${vigAlpha.toFixed(3)})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if (!ocCutscene.reducedMotion && ot >= 0.8 && ot < 4.0) {
+      const moonImg = MOON_PHASE_IMGS[getMoonPhaseIndex()] || MOON_PHASE_IMGS[4];
+      const moonW = isReady(moonImg) ? moonImg.naturalWidth * 3 : 48;
+      const moonH = isReady(moonImg) ? moonImg.naturalHeight * 3 : 48;
+      const topMoonX = charCx;
+      const topMoonY = Math.max(moonH * 0.55 + 10, charCy - charSize * 0.94);
+      let mx = topMoonX;
+      let my = topMoonY;
+
+      if (ot < 1.5) {
+        const rawP = (ot - 0.8) / 0.7;
+        const steppedP = Math.floor(rawP * 14) / 14;
+        const startX = canvas.width + moonW * 0.6;
+        const startY = topMoonY + Math.min(110, canvas.height * 0.16);
+        mx = topMoonX + (startX - topMoonX) * Math.cos(steppedP * Math.PI * 0.5);
+        my = topMoonY + (startY - topMoonY) * (1 - Math.sin(steppedP * Math.PI * 0.5));
+      } else if (ot >= 3.4) {
+        const rawP = Math.min(1, (ot - 3.4) / 0.6);
+        const steppedP = Math.floor(rawP * 12) / 12;
+        const endX = -moonW * 0.8;
+        const endY = topMoonY + Math.min(90, canvas.height * 0.12);
+        mx = topMoonX + (endX - topMoonX) * steppedP;
+        my = topMoonY + (endY - topMoonY) * (steppedP * steppedP);
+      }
+
+      if (ot >= 1.5 && ot < 3.4) {
+        const glowStrength = ot < 1.75
+          ? Math.sin(((ot - 1.5) / 0.25) * Math.PI) * 0.65 + 0.2
+          : 0.22;
+        const halo = ctx.createRadialGradient(mx, my, moonW * 0.2, mx, my, moonW * 1.45);
+        halo.addColorStop(0, `rgba(196, 181, 253, ${glowStrength.toFixed(3)})`);
+        halo.addColorStop(1, "rgba(19, 38, 68, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, moonW * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (isReady(moonImg)) {
+        ctx.drawImage(moonImg, Math.round(mx - moonW / 2), Math.round(my - moonH / 2), moonW, moonH);
+      }
+    }
+
+    if (!ocCutscene.vanished) {
+      ctx.save();
+      ctx.translate(charCx + shakeX, charCy + shakeY);
+      const isMistPhase = !ocCutscene.reducedMotion && ot >= 2.5;
+      if (isMistPhase && activeChar.mist && isReady(activeChar.mist)) {
+        ctx.drawImage(activeChar.mist, -charSize / 2, -charSize / 2, charSize, charSize);
+      } else if (isMistPhase) {
+        ctx.globalAlpha = 0.72;
+        const mistSprite = getTintedSprite(activeChar, "#7dd3fc");
+        if (mistSprite) {
+          ctx.drawImage(mistSprite, -charSize / 2, -charSize / 2, charSize, charSize);
+        }
+      } else {
+        const signImg = activeChar.win && isReady(activeChar.win) ? activeChar.win : activeChar.idle;
+        if (isReady(signImg)) {
+          ctx.drawImage(signImg, -charSize / 2, -charSize / 2, charSize, charSize);
+        }
+      }
+      ctx.restore();
+    }
+
+    if (!ocCutscene.reducedMotion && ot >= 1.75 && ot < 2.5) {
+      const riseP = ot < 2.2 ? (ot - 1.75) / 0.45 : 1;
+      const clipTop = domeBaseY - domeR * riseP;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(charCx - domeR - 6, clipTop, domeR * 2 + 12, domeBaseY - clipTop + 2);
+      ctx.clip();
+
+      ctx.fillStyle = "#030408";
+      ctx.beginPath();
+      ctx.arc(charCx, domeBaseY, domeR, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < ocCutscene.shards.length; i++) {
+      const sh = ocCutscene.shards[i];
+      const sa = Math.max(0, sh.life / sh.maxLife);
+      ctx.save();
+      ctx.globalAlpha = sa;
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(sh.angle);
+      ctx.fillStyle = "#04060c";
+      ctx.strokeStyle = "rgba(192, 132, 252, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-sh.size * 0.5, -sh.size * 0.4);
+      ctx.lineTo(sh.size * 0.6, -sh.size * 0.15);
+      ctx.lineTo(sh.size * 0.1, sh.size * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < winBgParticles.length; i++) {
+      const p = winBgParticles[i];
+      ctx.globalAlpha = Math.max(0, Math.min(0.85, (p.life / p.maxLife) * 0.85));
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+  } else if ((state === "won" || state === "gameover") && winLanded) {
     const dimAppear = Math.min(1, winAnimTimer / 0.25);
     ctx.fillStyle = `rgba(9, 13, 18, ${0.42 * dimAppear})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -5918,16 +3772,58 @@ function draw() {
     const jillPullY = isJillCroft ? getJillCroftPullY(winAnimTimer, charCy, charSize) : 0;
     const showGiantChar =
       !(activeChar.name === "Ninja" && winNinjaPoofed) &&
+      !(activeChar.name === "APP_here" && ocCutscene.done) &&
       !(isJillCroft && winAnimTimer > 1.9);
+
+    const isMythic2 = activeChar.name === "Rip_n00b";
+    if (isMythic2 && showGiantChar && charScale > 0) {
+      const glowPulse = 0.78 + 0.22 * Math.sin(winAnimTimer * 5);
+      const glowR = charSize * 0.68 * charScale;
+      const gx = charCx;
+      const gy = charCy + charBob;
+      ctx.save();
+      const aura = ctx.createRadialGradient(gx, gy, glowR * 0.12, gx, gy, glowR);
+      aura.addColorStop(0, `rgba(254, 240, 138, ${0.62 * glowPulse})`);
+      aura.addColorStop(0.45, `rgba(34, 211, 238, ${0.38 * glowPulse})`);
+      aura.addColorStop(0.75, `rgba(192, 132, 252, ${0.22 * glowPulse})`);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(gx, gy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(gx, gy);
+      ctx.rotate(winAnimTimer * 1.1);
+      ctx.globalAlpha = 0.24 * glowPulse;
+      for (let r = 0; r < 8; r++) {
+        const ra = (Math.PI * 2 * r) / 8;
+        ctx.fillStyle = r % 2 === 0 ? "#ffd166" : "#22d3ee";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, glowR * 0.95, ra, ra + 0.22);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     if (showGiantChar && charScale > 0) {
       const recoilX = activeChar.name === "Soldier" ? -winRecoil * charSize * 0.018 : 0;
       const recoilY = activeChar.name === "Soldier" ? winRecoil * charSize * 0.05 : 0;
       const recoilRot = activeChar.name === "Soldier" ? -winRecoil * 0.14 : 0;
       const baseRot = isJillCroft ? 0 : rot;
+      let mythicSpinRot = 0;
+      if (isMythic2) {
+        const spinCycle = winAnimTimer % 2.2;
+        if (spinCycle < 0.48) {
+          const sp = spinCycle / 0.48;
+          const easeSp = sp < 0.5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
+          mythicSpinRot = easeSp * Math.PI * 2;
+        }
+      }
       ctx.save();
       ctx.translate(charCx + recoilX, charCy + charBob + recoilY + jillPullY);
-      ctx.rotate(baseRot + recoilRot);
+      ctx.rotate(baseRot + recoilRot + mythicSpinRot);
       ctx.scale(charScale, charScale);
       if (isJillCroft) {
         const pxUnit = charSize / 32;
@@ -6341,1510 +4237,33 @@ let menuAnimTime = 0;
 let menuJumpTimer = 0;
 let menuJumpCooldown = 1.6;
 
-if (!saveData.unlocked[selectedSkin]) {
-  selectedSkin = 0;
-  saveData.skin = 0;
-  persistSaveData();
-}
 
-function drawSkinToCanvas(skin, targetCtx, size) {
-  targetCtx.clearRect(0, 0, size, size);
-  targetCtx.imageSmoothingEnabled = false;
-  if (isReady(skin.idle)) {
-    targetCtx.drawImage(skin.idle, 0, 0, size, size);
-  } else if (isReady(skin.jump)) {
-    const fw = skin.jump.naturalWidth / 4;
-    const fh = skin.jump.naturalHeight;
-    targetCtx.drawImage(skin.jump, 0, 0, fw, fh, 0, 0, size, size);
-  }
-}
-
-function updateStartMenuUI() {
-  const doneCount = saveData.results.filter(Boolean).length;
-  const allDone = doneCount === 3;
-  const unlockedCount = saveData.unlocked.filter(Boolean).length;
-  startProgress.textContent = allDone ? "Daily Complete!" : `Puzzle ${currentPuzzleIndex + 1} / 3`;
-  startStreak.textContent = `Streak: ${saveData.streak}`;
-  startCoinsVal.textContent = `${saveData.coins}`;
-  shopCoinsVal.textContent = `${saveData.coins}`;
-  shopBtn.classList.toggle("can-spin", saveData.coins >= 10);
-  shopBtnSub.textContent = saveData.coins >= 10 ? "Ready to Spin!" : "10 Coins / Spin";
-  charsBtnSub.textContent = `${unlockedCount} / ${CHARACTERS.length} Unlocked`;
-  startPlayBtn.textContent = allDone ? "View Recap" : doneCount > 0 ? "Continue" : "Play";
-  if (modeChainSub) modeChainSub.textContent = `Best: ${saveData.endlessBest || 0}`;
-  if (modeMomentumSub) {
-    modeMomentumSub.textContent = saveData.momentumBest
-      ? `Find the closest synonym! (Best: ${saveData.momentumBest}m)`
-      : "Find the closest synonym!";
-  }
-  modeSandboxSub.textContent = getSandboxModObj(sandboxMod).label;
-  if (modeTideSub) {
-    const tObj = getTideModObj(tideMod);
-    modeTideSub.textContent = `${tObj.label} (${tObj.time}s)`;
-  }
-  drawSkinToCanvas(CHARACTERS[selectedSkin] || CHARACTERS[0], charsBtnCtx, 32);
-  updateSettingsBtn();
-  syncDayNightUI();
-}
-
-for (const c of CHARACTERS) {
-  c.idle.addEventListener("load", () => {
-    updateStartMenuUI();
-    if (!charsModal.classList.contains("hidden")) renderCharsModal();
-  });
-  c.jump.addEventListener("load", () => {
-    updateStartMenuUI();
-    if (!charsModal.classList.contains("hidden")) renderCharsModal();
-  });
-}
-
-
-
-function drawSkinCentered(skin, targetCtx, cx, cy, size) {
-  targetCtx.imageSmoothingEnabled = false;
-  if (isReady(skin.idle)) {
-    targetCtx.drawImage(skin.idle, cx - size / 2, cy - size / 2, size, size);
-  } else if (isReady(skin.jump)) {
-    const fw = skin.jump.naturalWidth / 4;
-    const fh = skin.jump.naturalHeight;
-    targetCtx.drawImage(skin.jump, 0, 0, fw, fh, cx - size / 2, cy - size / 2, size, size);
-  }
-}
-
-const tintCache = new Map();
-function getTintedSprite(skin, color) {
-  const key = `${skin.name}|${color}`;
-  if (tintCache.has(key)) return tintCache.get(key);
-  if (!isReady(skin.idle) && !isReady(skin.jump)) return null;
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 64;
-  const cctx = c.getContext("2d");
-  drawSkinToCanvas(skin, cctx, 64);
-  cctx.globalCompositeOperation = "source-in";
-  cctx.fillStyle = color;
-  cctx.fillRect(0, 0, 64, 64);
-  tintCache.set(key, c);
-  return c;
-}
-
-function drawTintedCentered(skin, color, cx, cy, size) {
-  const sprite = getTintedSprite(skin, color);
-  if (!sprite) return;
-  wheelCtx.imageSmoothingEnabled = false;
-  wheelCtx.drawImage(sprite, cx - size / 2, cy - size / 2, size, size);
-}
-
-function burstFromCenter(count, speedMul, sizeBonus, lifeScale, accent) {
-  for (let i = 0; i < count; i++) {
-    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-    const spd = (90 + Math.random() * 170) * speedMul;
-    wheelParticles.push({
-      x: 170,
-      y: 170,
-      vx: Math.cos(a) * spd,
-      vy: Math.sin(a) * spd,
-      size: 4 + Math.floor(Math.random() * 5) + sizeBonus,
-      color: i % 3 === 0 ? "#ffffff" : i % 2 === 0 ? accent : "#ffd166",
-      life: (0.5 + Math.random() * 0.4) * lifeScale,
-      maxLife: 0.9 * lifeScale,
-    });
-  }
-}
-
-function updateRevealPost(dt) {
-  const before = wheelPost;
-  wheelPost += dt;
-  const wonChar = CHARACTERS[wheelWinnerIdx];
-  const power = [1, 1.8, 3][wheelWinnerSlice.tierIdx];
-  const revealAt = WHEEL_FREEZE + wheelPostHold;
-
-  if (before < WHEEL_FREEZE && wheelPost >= WHEEL_FREEZE) {
-    wheelFlash = 1;
-    wheelTicker.textContent = "???";
-    wheelTicker.style.color = wheelWinnerSlice.tier.accent;
-    burstFromCenter(Math.round(46 * power), 0.8 + power * 0.35, Math.floor(power * 2), 0.8 + power * 0.3, wonChar.accent);
-  }
-
-  if (wheelPost >= WHEEL_FREEZE) wheelFlash = Math.max(0, wheelFlash - dt * 4);
-
-  if (!wheelNameShown && wheelPost >= revealAt) {
-    wheelNameShown = true;
-    wheelFlash = 1;
-    wheelTicker.textContent = `${wonChar.name}!`;
-    wheelTicker.style.color = wonChar.accent;
-    burstFromCenter(Math.round(24 * power), 0.7 + power * 0.25, 1, 0.8 + power * 0.2, wonChar.accent);
-  }
-
-  if (wheelNameShown) wheelRays = Math.max(0, wheelRays - dt / 0.45);
-
-  if (wheelPost >= revealAt + 0.55) finishWheelSpin();
-}
-
-function drawRevealRays() {
-  if (wheelRays <= 0.01) return;
-  const count = 14;
-  wheelCtx.save();
-  wheelCtx.translate(170, 170);
-  wheelCtx.rotate(wheelBulbTimer * 0.08);
-  wheelCtx.globalAlpha = Math.min(1, wheelRays) * 0.5;
-  for (let i = 0; i < count; i++) {
-    const a = (Math.PI * 2 * i) / count;
-    wheelCtx.fillStyle = i % 2 === 0 ? "#ffd166" : wheelWinnerSlice.tier.accent;
-    wheelCtx.beginPath();
-    wheelCtx.moveTo(0, 0);
-    wheelCtx.arc(0, 0, 240, a, a + ((Math.PI * 2) / count) * 0.55);
-    wheelCtx.closePath();
-    wheelCtx.fill();
-  }
-  wheelCtx.restore();
-}
-
-function drawRevealPost() {
-  if (wheelPost < WHEEL_FREEZE) return;
-  const cx = 170;
-  const cy = 170;
-  const twoPi = Math.PI * 2;
-  const wonChar = CHARACTERS[wheelWinnerIdx];
-  const t = wheelPost - WHEEL_FREEZE;
-
-  const ringP = Math.min(1, t / 0.45);
-  wheelCtx.save();
-  wheelCtx.globalAlpha = 1 - ringP;
-  wheelCtx.strokeStyle = wonChar.accent;
-  wheelCtx.lineWidth = 10 * (1 - ringP) + 1;
-  wheelCtx.beginPath();
-  wheelCtx.arc(cx, cy, 20 + ringP * 140, 0, twoPi);
-  wheelCtx.stroke();
-  wheelCtx.restore();
-
-  const popP = Math.min(1, t / 0.25);
-  if (t < wheelPostHold) {
-    const size = 124 * easeOutBack(popP) * (1 + Math.sin(t * 9) * 0.02);
-    wheelCtx.save();
-    wheelCtx.globalAlpha = 0.22;
-    wheelCtx.fillStyle = "#fff3d6";
-    wheelCtx.beginPath();
-    wheelCtx.arc(cx, cy, 66 * Math.min(1, popP * 1.2), 0, twoPi);
-    wheelCtx.fill();
-    wheelCtx.restore();
-    drawTintedCentered(wonChar, "#000000", cx, cy, size);
-  } else {
-    const rt = t - wheelPostHold;
-    const size = 124 * (1 + Math.max(0, 1 - rt / 0.25) * 0.2);
-    wheelCtx.save();
-    wheelCtx.globalAlpha = 0.25 * Math.min(1, rt / 0.2);
-    wheelCtx.fillStyle = wonChar.color;
-    wheelCtx.beginPath();
-    wheelCtx.arc(cx, cy, 66, 0, twoPi);
-    wheelCtx.fill();
-    wheelCtx.restore();
-    if (rt < 0.1) drawTintedCentered(wonChar, "#ffffff", cx, cy, size);
-    else drawSkinCentered(wonChar, wheelCtx, cx, cy, size);
-  }
-}
-
-function drawWheelFlash() {
-  if (wheelFlash <= 0.01) return;
-  const g = wheelCtx.createRadialGradient(170, 170, 0, 170, 170, 175);
-  g.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, wheelFlash)})`);
-  g.addColorStop(1, "rgba(255, 255, 255, 0)");
-  wheelCtx.fillStyle = g;
-  wheelCtx.fillRect(0, 0, 340, 340);
-}
-
-function getCharsGridCols(count) {
-  if (count <= 1) return 1;
-  if (count % 3 === 0) return Math.max(3, count / 3);
-  if (count % 2 === 0 && count / 2 <= 7) return Math.max(2, count / 2);
-  return Math.max(3, Math.ceil(count / 3));
-}
-
-function renderCharsModal() {
-  const cols = getCharsGridCols(CHARACTERS.length);
-  charsModal.style.setProperty("--chars-cols", String(cols));
-  charsGrid.replaceChildren();
-  const rarityOrder = { Common: 0, Rare: 1, Epic: 2 };
-  const displayOrder = CHARACTERS.map((_, i) => i).sort(
-    (a, b) => rarityOrder[CHARACTERS[a].rarity] - rarityOrder[CHARACTERS[b].rarity] || a - b
-  );
-  for (const i of displayOrder) {
-    const skin = CHARACTERS[i];
-    const unlocked = Boolean(saveData.unlocked[i]);
-    const equipped = selectedSkin === i;
-    const card = document.createElement("div");
-    card.className = equipped ? "char-card equipped" : "char-card";
-
-    const preview = document.createElement("canvas");
-    preview.width = 64;
-    preview.height = 64;
-    preview.className = "char-card-canvas";
-    const previewCtx = preview.getContext("2d");
-    previewCtx.imageSmoothingEnabled = false;
-    if (unlocked) {
-      drawSkinToCanvas(skin, previewCtx, 64);
-    } else {
-      previewCtx.fillStyle = "rgba(255, 243, 214, 0.14)";
-      previewCtx.beginPath();
-      previewCtx.arc(32, 32, 30, 0, Math.PI * 2);
-      previewCtx.fill();
-      const shadow = getTintedSprite(skin, "#000000");
-      if (shadow) previewCtx.drawImage(shadow, 0, 0, 64, 64);
-    }
-    card.appendChild(preview);
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "char-card-name";
-    nameEl.textContent = unlocked ? skin.name : "???";
-    card.appendChild(nameEl);
-
-    const rarityEl = document.createElement("div");
-    rarityEl.className = `char-rarity ${skin.rarityClass}`;
-    rarityEl.textContent = skin.rarity.toUpperCase();
-    card.appendChild(rarityEl);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = equipped ? "char-action-btn is-equipped" : "char-action-btn";
-    if (equipped) {
-      btn.textContent = "EQUIPPED";
-      btn.disabled = true;
-    } else if (unlocked) {
-      btn.textContent = "EQUIP";
-      btn.addEventListener("click", () => {
-        selectedSkin = i;
-        saveData.skin = i;
-        persistSaveData();
-        updateStartMenuUI();
-        renderCharsModal();
-        if (tutorialActive && tutorialStep === "equip_char") {
-          setTutorialStep("close_chars");
-        }
-      });
-    } else {
-      btn.textContent = "LOCKED (SHOP)";
-      btn.disabled = true;
-    }
-    card.appendChild(btn);
-    charsGrid.appendChild(card);
-  }
-}
-
-const WHEEL_TIERS = [
-  { rarity: "Common", odds: 70, color: "#2b7bb9", accent: "#8ecae6" },
-  { rarity: "Rare", odds: 20, color: "#7e22ce", accent: "#c084fc" },
-  { rarity: "Epic", odds: 10, color: "#ea580c", accent: "#ffd166" },
-];
-
-const WHEEL_LAYOUT = [0, 1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 0];
-
-const WHEEL_SLICES = (() => {
-  const span = (Math.PI * 2) / WHEEL_LAYOUT.length;
-  return WHEEL_LAYOUT.map((tierIdx, idx) => ({
-    idx,
-    start: idx * span,
-    end: (idx + 1) * span,
-    mid: idx * span + span / 2,
-    tier: WHEEL_TIERS[tierIdx],
-    tierIdx,
-  }));
-})();
-
-let wheelAngle = -Math.PI / 2 - WHEEL_SLICES[0].mid;
-let wheelSpinning = false;
-let wheelSpinT = 0;
-let wheelSpinDur = 4.5;
-let wheelStartAngle = wheelAngle;
-let wheelTargetAngle = wheelAngle;
-const DUPE_COIN_REFUND = { Common: 3, Rare: 5, Epic: 7 };
-let wheelWinnerIdx = 0;
-let wheelWinnerSlice = WHEEL_SLICES[0];
-let wheelWinnerWasUnlocked = false;
-let wheelDupeRefund = 0;
-let wheelRevealActive = false;
-let wheelRevealT = 0;
-let wheelRevealDur = 2.1;
-let wheelRevealBurstDone = false;
-let wheelPointerKick = 0;
-let wheelLastPin = 0;
-let wheelParticles = [];
-let wheelBulbTimer = 0;
-let wheelPostActive = false;
-let wheelPost = 0;
-let wheelPostHold = 0.9;
-let wheelFlash = 0;
-let wheelRays = 0;
-let wheelNameShown = false;
-const WHEEL_FREEZE = 0.12;
-
-function getSliceAtAngle(angle) {
-  const twoPi = Math.PI * 2;
-  const local = (((-Math.PI / 2 - angle) % twoPi) + twoPi) % twoPi;
-  for (const s of WHEEL_SLICES) {
-    if (local >= s.start && local < s.end) return s;
-  }
-  return WHEEL_SLICES[0];
-}
-
-function spawnWheelSparks(count, speedScale, colorOverride) {
-  const cx = 170;
-  const cy = 170;
-  const radius = 124;
-  const palette = colorOverride ? [colorOverride, "#ffd166", "#ffffff"] : ["#ffd166", "#8ecae6", "#c084fc", "#fb923c", "#ffffff"];
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const spd = (55 + Math.random() * 140) * speedScale;
-    wheelParticles.push({
-      x: cx + Math.cos(a) * radius,
-      y: cy + Math.sin(a) * radius,
-      vx: Math.cos(a) * spd,
-      vy: Math.sin(a) * spd,
-      size: 3 + Math.floor(Math.random() * 5),
-      color: palette[i % palette.length],
-      life: 0.4 + Math.random() * 0.45,
-      maxLife: 0.85,
-    });
-  }
-}
-
-function startWheelReveal() {
-  wheelSpinning = false;
-  wheelRevealActive = true;
-  wheelRevealT = 0;
-  wheelRevealBurstDone = false;
-  wheelTicker.textContent = `${wheelWinnerSlice.tier.rarity}!`;
-  wheelTicker.style.color = wheelWinnerSlice.tier.accent;
-  spawnWheelSparks(18, 1.1, wheelWinnerSlice.tier.accent);
-}
-
-function finishWheelSpin() {
-  wheelRevealActive = false;
-  wheelPostActive = false;
-  wheelPost = 0;
-  wheelFlash = 0;
-  wheelRays = 0;
-  wheelNameShown = false;
-  const wonChar = CHARACTERS[wheelWinnerIdx];
-  wheelTicker.textContent = `${wonChar.name} (${wonChar.rarity})!`;
-  drawSkinToCanvas(wonChar, wheelWinCtx, 72);
-  wheelWinRarity.className = wonChar.rarityClass;
-  wheelWinRarity.textContent = wonChar.rarity.toUpperCase();
-  wheelWinName.textContent = wonChar.name;
-  wheelWinStatus.textContent = wheelWinnerWasUnlocked
-    ? `Already Unlocked! +${wheelDupeRefund} Coins`
-    : "NEW UNLOCK!";
-  updateStartMenuUI();
-  wheelResult.classList.remove("hidden");
-  spinBtn.disabled = saveData.coins < 10;
-  if (tutorialActive && tutorialStep === "spinning") {
-    setTutorialStep("wheel_ok");
-  }
-}
-
-function updateWheel(dt) {
-  wheelBulbTimer += dt * (wheelSpinning || wheelRevealActive ? 14 : 3.5);
-  if (wheelPointerKick > 0) {
-    wheelPointerKick = Math.max(0, wheelPointerKick - dt * 10);
-  }
-
-  if (wheelSpinning) {
-    const prevAngle = wheelAngle;
-    wheelSpinT = Math.min(1, wheelSpinT + dt / wheelSpinDur);
-    const eased = 1 - Math.pow(1 - wheelSpinT, 4);
-    wheelAngle = wheelStartAngle + (wheelTargetAngle - wheelStartAngle) * eased;
-    const speedNorm = Math.max(0, (wheelAngle - prevAngle) / Math.max(0.001, dt) / 20);
-
-    const twoPi = Math.PI * 2;
-    const pinNow = Math.floor((wheelAngle / twoPi) * WHEEL_SLICES.length);
-    if (pinNow !== wheelLastPin) {
-      wheelLastPin = pinNow;
-      wheelPointerKick = 1;
-      spawnWheelSparks(3, 0.7 + speedNorm * 0.6);
-    } else if (Math.random() < 0.45 + speedNorm * 0.4) {
-      spawnWheelSparks(2, 0.6 + speedNorm * 0.5);
-    }
-
-    const curSlice = getSliceAtAngle(wheelAngle);
-    wheelTicker.textContent = `${curSlice.tier.rarity}...`;
-    wheelTicker.style.color = curSlice.tier.accent;
-
-    if (wheelSpinT >= 1) {
-      startWheelReveal();
-    }
-  } else if (wheelRevealActive) {
-    if (wheelPostActive) {
-      updateRevealPost(dt);
-    } else {
-      wheelRevealT = Math.min(0.72, wheelRevealT + dt / wheelRevealDur);
-      wheelRays = Math.max(wheelRays, Math.min(1, (wheelRevealT - 0.55) / 0.17));
-      if (wheelRevealT >= 0.72) {
-        wheelPostActive = true;
-        wheelPost = 0;
-        wheelNameShown = false;
-        wheelRevealBurstDone = true;
-        wheelPostHold = [0.6, 0.9, 1.3][wheelWinnerSlice.tierIdx];
-      }
-    }
-    if (wheelRevealT >= 0.35 && wheelRevealT < 0.72) {
-      if (Math.random() < 0.55) {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 45 + Math.random() * 110;
-        wheelParticles.push({
-          x: 170 + (Math.random() - 0.5) * 40,
-          y: 170 + (Math.random() - 0.5) * 40,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          size: 3 + Math.floor(Math.random() * 4),
-          color: Math.random() < 0.6 ? wheelWinnerSlice.tier.accent : "#ffffff",
-          life: 0.35 + Math.random() * 0.3,
-          maxLife: 0.65,
-        });
-      }
-    } else if (wheelRevealT >= 0.72 && !wheelRevealBurstDone) {
-      wheelRevealBurstDone = true;
-      const wonChar = CHARACTERS[wheelWinnerIdx];
-      wheelTicker.textContent = `${wonChar.name}!`;
-      wheelTicker.style.color = wonChar.accent;
-      const power = [1, 1.8, 3][wheelWinnerSlice.tierIdx];
-      const count = Math.round(46 * power);
-      const lifeScale = 0.8 + power * 0.3;
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-        const spd = (90 + Math.random() * 170) * (0.8 + power * 0.35);
-        wheelParticles.push({
-          x: 170,
-          y: 170,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          size: 4 + Math.floor(Math.random() * 5) + Math.floor(power * 2),
-          color: i % 3 === 0 ? "#ffffff" : i % 2 === 0 ? wonChar.accent : "#ffd166",
-          life: (0.5 + Math.random() * 0.4) * lifeScale,
-          maxLife: 0.9 * lifeScale,
-        });
-      }
-    }
-
-    if (wheelRevealT >= 1) {
-      finishWheelSpin();
+applyAudioVolume();
+syncDayNightUI();
+loadHintMeanings();
+loadDailyPuzzles().then((puzzles) => {
+  dailyPuzzles = puzzles;
+  let resultsChanged = false;
+  for (let i = 0; i < dailyPuzzles.length; i++) {
+    const res = saveData.results[i];
+    if (res && (res.start !== dailyPuzzles[i].start || res.end !== dailyPuzzles[i].end || (res.mid || null) !== (dailyPuzzles[i].mid || null))) {
+      saveData.results[i] = null;
+      resultsChanged = true;
     }
   }
-
-  for (let i = wheelParticles.length - 1; i >= 0; i--) {
-    const p = wheelParticles[i];
-    const pdt = wheelPostActive && wheelPost < WHEEL_FREEZE ? 0 : dt;
-    p.x += p.vx * pdt;
-    p.y += p.vy * pdt;
-    p.life -= pdt;
-    if (p.life <= 0) wheelParticles.splice(i, 1);
+  if (resultsChanged) {
+    const firstIncomplete = saveData.results.indexOf(null);
+    saveData.puzzleIdx = firstIncomplete === -1 ? 2 : firstIncomplete;
+    persistSaveData();
   }
-
-  drawWheel();
-}
-
-function drawWheel() {
-  const w = 340;
-  const h = 340;
-  const cx = w / 2;
-  const cy = h / 2;
-  const outerR = 128;
-  const innerR = 112;
-  const scale = wheelCanvas.width / w;
-
-  wheelCtx.setTransform(1, 0, 0, 1, 0, 0);
-  wheelCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
-  wheelCtx.setTransform(scale, 0, 0, scale, 0, 0);
-  wheelCtx.imageSmoothingEnabled = false;
-
-  wheelCtx.save();
-  wheelCtx.translate(cx, cy);
-  wheelCtx.rotate(wheelBulbTimer * 0.12);
-  const rayCount = 12;
-  for (let i = 0; i < rayCount; i++) {
-    const a = (Math.PI * 2 * i) / rayCount;
-    wheelCtx.fillStyle = wheelSpinning || wheelRevealActive
-      ? i % 2 === 0 ? "rgba(255, 209, 102, 0.22)" : "rgba(142, 202, 230, 0.16)"
-      : "rgba(142, 202, 230, 0.08)";
-    wheelCtx.beginPath();
-    wheelCtx.moveTo(0, 0);
-    wheelCtx.arc(0, 0, 162, a, a + Math.PI / rayCount);
-    wheelCtx.closePath();
-    wheelCtx.fill();
-  }
-  wheelCtx.restore();
-
-  const dimP = wheelRevealActive ? Math.min(1, wheelRevealT / 0.35) : 0;
-  const wheelAlpha = 1 - dimP * 0.72;
-  const wheelShrink = 1 - dimP * 0.1;
-
-  wheelCtx.save();
-  wheelCtx.globalAlpha = wheelAlpha;
-  wheelCtx.translate(cx, cy);
-  wheelCtx.scale(wheelShrink, wheelShrink);
-  wheelCtx.translate(-cx, -cy);
-
-  const scaleBounce = wheelSpinning ? 1 + Math.sin(wheelSpinT * Math.PI * 20) * 0.015 * (1 - wheelSpinT) : 1;
-  wheelCtx.save();
-  wheelCtx.translate(cx, cy);
-  wheelCtx.scale(scaleBounce, scaleBounce);
-  wheelCtx.rotate(wheelAngle);
-
-  for (const s of WHEEL_SLICES) {
-    if (wheelRevealActive && s === wheelWinnerSlice) continue;
-    wheelCtx.fillStyle = s.tier.color;
-    wheelCtx.strokeStyle = "#090d12";
-    wheelCtx.lineWidth = 4;
-    wheelCtx.beginPath();
-    wheelCtx.moveTo(0, 0);
-    wheelCtx.arc(0, 0, innerR, s.start, s.end);
-    wheelCtx.closePath();
-    wheelCtx.fill();
-    wheelCtx.stroke();
-  }
-
-  wheelCtx.fillStyle = "#142433";
-  wheelCtx.strokeStyle = "#090d12";
-  wheelCtx.lineWidth = 4;
-  wheelCtx.beginPath();
-  wheelCtx.arc(0, 0, 22, 0, Math.PI * 2);
-  wheelCtx.fill();
-  wheelCtx.stroke();
-
-  wheelCtx.fillStyle = "#ffd166";
-  wheelCtx.beginPath();
-  wheelCtx.arc(0, 0, 10, 0, Math.PI * 2);
-  wheelCtx.fill();
-  wheelCtx.restore();
-
-  wheelCtx.strokeStyle = "#090d12";
-  wheelCtx.lineWidth = 18;
-  wheelCtx.beginPath();
-  wheelCtx.arc(cx, cy, (outerR + innerR) / 2, 0, Math.PI * 2);
-  wheelCtx.stroke();
-
-  const bulbCount = 24;
-  for (let b = 0; b < bulbCount; b++) {
-    const ba = (Math.PI * 2 * b) / bulbCount;
-    const bx = cx + Math.cos(ba) * ((outerR + innerR) / 2);
-    const by = cy + Math.sin(ba) * ((outerR + innerR) / 2);
-    const lit = Math.floor(wheelBulbTimer + b) % 2 === 0;
-    const bSize = lit ? 8 : 6;
-    wheelCtx.fillStyle = lit ? "#ffd166" : wheelSpinning || wheelRevealActive ? "#8ecae6" : "#334155";
-    wheelCtx.fillRect(Math.round(bx - bSize / 2), Math.round(by - bSize / 2), bSize, bSize);
-  }
-
-  wheelCtx.save();
-  wheelCtx.translate(cx, cy - outerR + 4);
-  wheelCtx.rotate(-wheelPointerKick * 0.35);
-  wheelCtx.fillStyle = "#ffd166";
-  wheelCtx.strokeStyle = "#090d12";
-  wheelCtx.lineWidth = 3;
-  wheelCtx.beginPath();
-  wheelCtx.moveTo(-14, -14);
-  wheelCtx.lineTo(14, -14);
-  wheelCtx.lineTo(0, 18);
-  wheelCtx.closePath();
-  wheelCtx.fill();
-  wheelCtx.stroke();
-  wheelCtx.restore();
-  wheelCtx.restore();
-
-  drawRevealRays();
-
-  if (wheelRevealActive && (!wheelPostActive || wheelPost < WHEEL_FREEZE)) {
-    const t = wheelRevealT;
-    const s = wheelWinnerSlice;
-    const twoPi = Math.PI * 2;
-    const targetBaseRot = -Math.PI / 2 - s.mid;
-    let rotDiff = ((targetBaseRot - wheelAngle) % twoPi + twoPi) % twoPi;
-    if (rotDiff > Math.PI) rotDiff -= twoPi;
-
-    const detachP = Math.min(1, t / 0.35);
-    const detachEase = easeOutBack(detachP);
-    const shakeP = t < 0.35 ? 0 : Math.min(1, (t - 0.35) / 0.37);
-
-    if (t < 0.84) {
-      const burstP = t >= 0.72 ? (t - 0.72) / 0.12 : 0;
-      const sliceRot = wheelAngle + rotDiff * detachP;
-      const midAngle = sliceRot + s.mid;
-      const pulse = t >= 0.35 && t < 0.72 ? 1 + Math.sin(t * 45) * 0.04 * shakeP + shakeP * 0.1 : 1;
-      const sliceScale = (1 + 1.3 * detachEase) * pulse * (1 + burstP * 0.35);
-      const tipX = cx - Math.cos(midAngle) * innerR * 0.55 * sliceScale * detachP;
-      const tipY = cy - Math.sin(midAngle) * innerR * 0.55 * sliceScale * detachP;
-      const shakeAmp = t >= 0.35 && t < 0.72 ? 2 + shakeP * 9 : 0;
-      const shakeX = Math.sin(t * 190) * shakeAmp;
-      const shakeY = Math.cos(t * 230) * shakeAmp * 0.8;
-      const shakeRot = t >= 0.35 && t < 0.72 ? Math.sin(t * 160) * (0.03 + shakeP * 0.08) : 0;
-
-      if (t >= 0.35 && t < 0.72) {
-        wheelCtx.save();
-        wheelCtx.globalAlpha = 0.28 + shakeP * 0.35;
-        wheelCtx.strokeStyle = s.tier.accent;
-        wheelCtx.lineWidth = 4 + shakeP * 4;
-        wheelCtx.beginPath();
-        wheelCtx.arc(cx, cy, 70 + Math.sin(t * 30) * 8 + shakeP * 20, 0, twoPi);
-        wheelCtx.stroke();
-        wheelCtx.restore();
-      }
-
-      wheelCtx.save();
-      wheelCtx.globalAlpha = 1 - burstP;
-      wheelCtx.translate(tipX + shakeX, tipY + shakeY);
-      wheelCtx.rotate(sliceRot + shakeRot);
-      wheelCtx.scale(sliceScale, sliceScale);
-
-      wheelCtx.fillStyle = s.tier.color;
-      wheelCtx.strokeStyle = shakeP > 0 ? s.tier.accent : "#090d12";
-      wheelCtx.lineWidth = 4 / sliceScale;
-      wheelCtx.beginPath();
-      wheelCtx.moveTo(0, 0);
-      wheelCtx.arc(0, 0, innerR, s.start, s.end);
-      wheelCtx.closePath();
-      wheelCtx.fill();
-      wheelCtx.stroke();
-
-      if (shakeP > 0) {
-        wheelCtx.fillStyle = `rgba(255, 255, 255, ${Math.pow(shakeP, 2) * 0.75})`;
-        wheelCtx.beginPath();
-        wheelCtx.moveTo(0, 0);
-        wheelCtx.arc(0, 0, innerR, s.start, s.end);
-        wheelCtx.closePath();
-        wheelCtx.fill();
-      }
-      wheelCtx.restore();
-    }
-
-    if (t >= 0.72) {
-      const wonChar = CHARACTERS[wheelWinnerIdx];
-      const ringP = Math.min(1, (t - 0.72) / 0.28);
-      wheelCtx.save();
-      wheelCtx.globalAlpha = 1 - ringP;
-      wheelCtx.strokeStyle = wonChar.accent;
-      wheelCtx.lineWidth = 8 * (1 - ringP);
-      wheelCtx.beginPath();
-      wheelCtx.arc(cx, cy, 24 + ringP * 124, 0, twoPi);
-      wheelCtx.stroke();
-      wheelCtx.restore();
-
-      const charP = Math.min(1, (t - 0.72) / 0.24);
-      const charScale = easeOutBack(charP);
-      const charSize = 124 * charScale;
-      wheelCtx.save();
-      wheelCtx.fillStyle = wonChar.color;
-      wheelCtx.globalAlpha = 0.25 * Math.min(1, charP * 2);
-      wheelCtx.beginPath();
-      wheelCtx.arc(cx, cy, 66 * charScale, 0, twoPi);
-      wheelCtx.fill();
-      wheelCtx.restore();
-
-      drawSkinCentered(wonChar, wheelCtx, cx, cy, charSize);
-    }
-  }
-
-  if (wheelPostActive) drawRevealPost();
-
-  for (let i = 0; i < wheelParticles.length; i++) {
-    const p = wheelParticles[i];
-    wheelCtx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
-    wheelCtx.fillStyle = p.color;
-    wheelCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-  }
-  wheelCtx.globalAlpha = 1;
-  drawWheelFlash();
-}
-
-function startWheelSpin() {
-  if (wheelSpinning || wheelRevealActive || saveData.coins < 10) return;
-  saveData.coins -= 10;
-  persistSaveData();
-  updateStartMenuUI();
-  wheelResult.classList.add("hidden");
-  spinBtn.disabled = true;
-
-  const roll = Math.random() * 100;
-  const tierIdx = roll < 70 ? 0 : roll < 90 ? 1 : 2;
-  const tierSlices = WHEEL_SLICES.filter((s) => s.tierIdx === tierIdx);
-  const slice = tierSlices[Math.floor(Math.random() * tierSlices.length)];
-  let pool = [];
-  for (let i = 0; i < CHARACTERS.length; i++) {
-    if (CHARACTERS[i].rarity === slice.tier.rarity) pool.push(i);
-  }
-  const newPool = pool.filter((i) => !saveData.unlocked[i]);
-  if (newPool.length > 0) pool = newPool;
-  if (tutorialActive) {
-    setTutorialStep("spinning");
-  }
-  wheelWinnerSlice = slice;
-  wheelWinnerIdx = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : 0;
-  wheelWinnerWasUnlocked = Boolean(saveData.unlocked[wheelWinnerIdx]);
-  wheelDupeRefund = wheelWinnerWasUnlocked
-    ? DUPE_COIN_REFUND[CHARACTERS[wheelWinnerIdx].rarity] || 0
-    : 0;
-  saveData.unlocked[wheelWinnerIdx] = true;
-  if (wheelDupeRefund > 0) saveData.coins += wheelDupeRefund;
-  persistSaveData();
-  wheelRevealActive = false;
-  wheelRevealT = 0;
-  wheelRevealBurstDone = false;
-
-  const pad = Math.min(0.08, (slice.end - slice.start) * 0.15);
-  const targetLocal = slice.start + pad + Math.random() * (slice.end - slice.start - pad * 2);
-  const twoPi = Math.PI * 2;
-  const baseTarget = (((-Math.PI / 2 - targetLocal) % twoPi) + twoPi) % twoPi;
-  const currentMod = ((wheelAngle % twoPi) + twoPi) % twoPi;
-  let delta = baseTarget - currentMod;
-  if (delta < 0) delta += twoPi;
-
-  wheelStartAngle = wheelAngle;
-  wheelTargetAngle = wheelAngle + twoPi * 7 + delta;
-  wheelSpinT = 0;
-  wheelSpinning = true;
-  wheelLastPin = Math.floor((wheelAngle / twoPi) * WHEEL_SLICES.length);
-  spawnWheelSparks(24, 1.2);
-}
-
-function openShopModal() {
-  wheelRevealActive = false;
-  wheelRevealT = 0;
-  wheelResult.classList.add("hidden");
-  wheelTicker.style.color = "#8ecae6";
-  wheelTicker.textContent = saveData.coins >= 10 ? "Ready to spin!" : "Finish all 3 dailies for +10 coins!";
-  spinBtn.disabled = wheelSpinning || wheelRevealActive || saveData.coins < 10;
-  shopModal.classList.remove("hidden");
-  syncStartMusic();
-  drawWheel();
-}
-
-function closeShopModal() {
-  if (wheelSpinning || wheelRevealActive) return;
-  shopModal.classList.add("hidden");
-  syncStartMusic();
-}
-
-shopBtn.addEventListener("click", () => {
-  if (tutorialActive && tutorialStep !== "open_shop") return;
-  openShopModal();
-  if (tutorialActive && tutorialStep === "open_shop") {
-    setTutorialStep("spin_wheel");
-  }
-});
-shopClose.addEventListener("click", () => {
-  if (tutorialActive && tutorialStep !== "close_shop") return;
-  closeShopModal();
-  if (tutorialActive && tutorialStep === "close_shop") {
-    setTutorialStep("open_chars");
-  }
-});
-shopModal.addEventListener("click", (e) => {
-  if (tutorialActive) return;
-  if (e.target === shopModal) closeShopModal();
-});
-spinBtn.addEventListener("click", () => {
-  if (tutorialActive && tutorialStep !== "spin_wheel") return;
-  startWheelSpin();
-});
-wheelWinOk.addEventListener("click", () => {
-  if (tutorialActive && tutorialStep !== "wheel_ok") return;
-  wheelResult.classList.add("hidden");
-  spinBtn.disabled = saveData.coins < 10;
-  if (tutorialActive && tutorialStep === "wheel_ok") {
-    setTutorialStep("close_shop");
-  }
-});
-
-charsBtn.addEventListener("click", () => {
-  if (tutorialActive && tutorialStep !== "open_chars") return;
-  renderCharsModal();
-  charsModal.classList.remove("hidden");
-  syncStartMusic();
-  if (tutorialActive && tutorialStep === "open_chars") {
-    const canEquip = CHARACTERS.some((_, idx) => saveData.unlocked[idx] && idx !== selectedSkin);
-    setTutorialStep(canEquip ? "equip_char" : "close_chars");
-  }
-});
-charsClose.addEventListener("click", () => {
-  if (tutorialActive && tutorialStep !== "close_chars") return;
-  charsModal.classList.add("hidden");
-  syncStartMusic();
-  if (tutorialActive && tutorialStep === "close_chars") {
-    setTutorialStep("finish");
-  }
-});
-charsModal.addEventListener("click", (e) => {
-  if (tutorialActive) return;
-  if (e.target === charsModal) {
-    charsModal.classList.add("hidden");
-    syncStartMusic();
-  }
-});
-
-recapMenu.addEventListener("click", goToMenu);
-
-function showCompletedDailyScreen() {
-  const res3 = saveData.results[2];
-  currentPuzzleIndex = 2;
-  daily = dailyPuzzles[2];
-  midIslandX = null;
-  midReached = false;
-  midJackpot = false;
-  endIslandX = Math.max(FIRST_ROCK_X + ROCK_SPACING * 1.5, Math.ceil(canvas.width * 1.18) - ISLAND_W);
-  rocks.length = 0;
-  state = "won";
-  winLanded = true;
-  winAnimTimer = 0.5;
-  winStarPopped = [false, false, false];
-  winParticles = [];
-  winBgParticles = [];
-  winNinjaPoofed = false;
-  winSmokeTimer = 0;
-  winEffectTimer = 0;
-  winNextShotTime = 0.32;
-  winRecoil = 0;
-  wonUnderParThisRun = false;
-  dailyPayoutThisRun = 0;
-  afkSeconds = 0;
-  jackpotPending = false;
-  jackpotActive = false;
-  jackpotTimer = 0;
-  jackpotLandNotice = false;
-  goalJackpot = false;
-  jackpotCoinAnim.active = false;
-  updateSkipBtn();
-  hops = res3.hops;
-  elapsedSeconds = res3.time;
-  jeff.x = endIslandX + 28;
-  jeff.y = -127;
-  jeff.jumping = false;
-  input.style.display = "none";
-  linkBtn.style.display = "none";
-  hintWrap.style.display = "none";
-  if (gameMenuBtn) gameMenuBtn.style.display = "none";
-  updateSettingsBtn();
-  const totalW = endIslandX + ISLAND_W;
-  zoom = canvas.width / totalW;
-  targetZoom = zoom;
-  camX = totalW / 2;
-  targetCamX = camX;
-  camY = -45;
-  targetCamY = camY;
-}
-
-function renderSandboxModal() {
-  endlessGrid.replaceChildren();
-  for (const mod of SANDBOX_MODS) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const classes = ["endless-mod-card"];
-    if (mod.id === sandboxMod) classes.push("active");
-    if (mod.id === "random") classes.push("wide");
-    btn.className = classes.join(" ");
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "endless-mod-name";
-    nameEl.textContent = mod.label;
-    btn.appendChild(nameEl);
-
-    const descEl = document.createElement("div");
-    descEl.className = "endless-mod-desc";
-    descEl.textContent = mod.desc;
-    btn.appendChild(descEl);
-
-    btn.addEventListener("click", () => {
-      sandboxMod = mod.id;
-      saveData.sandboxMod = sandboxMod;
-      persistSaveData();
-      updateStartMenuUI();
-      renderSandboxModal();
-    });
-    endlessGrid.appendChild(btn);
-  }
-}
-
-function closeModeDropup() {
-  modeDropup.classList.add("hidden");
-  startModeToggle.textContent = "▲";
-}
-
-startModeToggle.addEventListener("click", (e) => {
-  e.stopPropagation();
-  if (tutorialActive) {
-    if (tutorialStep !== "finish") return;
-    tutorialActive = false;
-    setTutorialStep(null);
-  }
-  const isHidden = modeDropup.classList.toggle("hidden");
-  startModeToggle.textContent = isHidden ? "▲" : "▼";
-});
-
-document.addEventListener("click", (e) => {
-  if (!modeDropup.contains(e.target) && e.target !== startModeToggle) {
-    closeModeDropup();
-  }
-});
-
-if (modeChainBtn) {
-  modeChainBtn.addEventListener("click", () => {
-    closeModeDropup();
-    startMenu.classList.add("hidden");
-    syncStartMusic();
-    startEndlessRound();
-  });
-}
-
-if (modeBoomerangBtn) {
-  modeBoomerangBtn.addEventListener("click", () => {
-    closeModeDropup();
-    startMenu.classList.add("hidden");
-    syncStartMusic();
-    startBoomerangRound();
-  });
-}
-
-if (modeMomentumBtn) {
-  modeMomentumBtn.addEventListener("click", () => {
-    closeModeDropup();
-    startMenu.classList.add("hidden");
-    syncStartMusic();
-    startMomentumRound();
-  });
-}
-
-function renderTideModal() {
-  if (!tideGrid) return;
-  tideGrid.replaceChildren();
-  for (const mod of TIDE_MODS) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const classes = ["endless-mod-card"];
-    if (mod.id === tideMod) classes.push("active");
-    if (mod.id === "fog") classes.push("wide");
-    btn.className = classes.join(" ");
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "endless-mod-name";
-    nameEl.textContent = mod.label;
-    btn.appendChild(nameEl);
-
-    const descEl = document.createElement("div");
-    descEl.className = "endless-mod-desc";
-    descEl.textContent = mod.desc;
-    btn.appendChild(descEl);
-
-    btn.addEventListener("click", () => {
-      tideMod = mod.id;
-      saveData.tideMod = tideMod;
-      persistSaveData();
-      updateStartMenuUI();
-      renderTideModal();
-    });
-    tideGrid.appendChild(btn);
-  }
-}
-
-if (modeTideBtn) {
-  modeTideBtn.addEventListener("click", () => {
-    closeModeDropup();
-    renderTideModal();
-    tideModal.classList.remove("hidden");
-    syncStartMusic();
-  });
-}
-
-if (tidePlayBtn) {
-  tidePlayBtn.addEventListener("click", () => {
-    tideModal.classList.add("hidden");
-    startMenu.classList.add("hidden");
-    syncStartMusic();
-    risingTidesRound = 1;
-    risingTidesSolved = 0;
-    startRisingTidesRound();
-  });
-}
-
-if (tideClose) {
-  tideClose.addEventListener("click", () => {
-    tideModal.classList.add("hidden");
-    syncStartMusic();
-  });
-}
-
-if (tideModal) {
-  tideModal.addEventListener("click", (e) => {
-    if (e.target === tideModal) {
-      tideModal.classList.add("hidden");
-      syncStartMusic();
-    }
-  });
-}
-
-function maybeShowLuckyModal() {
-  const info = getLuckyWeekendInfo();
-  if (!info.active || !luckyModal) return;
-  if (luckyTitle) luckyTitle.textContent = `Lucky ${info.dateLabel}!`;
-  if (luckyText) {
-    luckyText.textContent = `Jackpot odds have increased for another ${info.daysLeft} ${info.daysLeft === 1 ? "day(s)" : "days"}!`;
-  }
-  luckyModal.classList.remove("hidden");
-}
-
-if (luckyOkBtn) {
-  luckyOkBtn.addEventListener("click", () => {
-    luckyModal.classList.add("hidden");
-    syncStartMusic();
-  });
-}
-
-if (luckyModal) {
-  luckyModal.addEventListener("click", (e) => {
-    if (e.target === luckyModal) {
-      luckyModal.classList.add("hidden");
-      syncStartMusic();
-    }
-  });
-}
-
-modeSandboxBtn.addEventListener("click", () => {
-  closeModeDropup();
-  renderSandboxModal();
-  endlessModal.classList.remove("hidden");
-  syncStartMusic();
-});
-
-endlessPlayBtn.addEventListener("click", () => {
-  endlessModal.classList.add("hidden");
-  startMenu.classList.add("hidden");
-  syncStartMusic();
-  startSandboxRound();
-});
-
-endlessClose.addEventListener("click", () => {
-  endlessModal.classList.add("hidden");
-  syncStartMusic();
-});
-endlessModal.addEventListener("click", (e) => {
-  if (e.target === endlessModal) {
-    endlessModal.classList.add("hidden");
-    syncStartMusic();
-  }
-});
-
-const TUTORIAL_PUZZLE = {
-  start: "ocean",
-  end: "emerald",
-  par: 4,
-  route: ["ocean", "sea", "land", "mineral", "emerald"],
-};
-const TUTORIAL_PAIRS = new Set([
-  "ocean|sea",
-  "land|sea",
-  "land|mineral",
-  "emerald|mineral",
-]);
-const TUTORIAL_STEPS = {
-  hud_goal: {
-    mode: "tap",
-    text: "Welcome to Hopstone! Your goal is to link words across the stones to reach the target word: emerald.",
-    hint: "Tap anywhere to continue",
-  },
-  start_island: {
-    mode: "tap",
-    text: "You start on ocean. Each word you type must connect directly to your last word! Type a word linked to ocean to hop forward.",
-    hint: "Tap anywhere to continue",
-  },
-  try_water: {
-    mode: "input",
-    expected: "water",
-    text: "Let's test this out, type water and press Link!",
-    hint: "Type: water",
-  },
-  explain_banned: {
-    mode: "tap",
-    text: "water is a banned word! Broad words like water, time, and life are blocked so every puzzle takes real thinking.",
-    hint: "Tap anywhere to continue",
-  },
-  try_sea: {
-    mode: "input",
-    expected: "sea",
-    text: "Now let's make a real hop! Type sea and press Link.",
-    hint: "Type: sea",
-  },
-  try_land: {
-    mode: "input",
-    expected: "land",
-    text: "Nice! Always connect to your last word (sea). Let's pivot toward solid ground: type land and press Link.",
-    hint: "Type: land",
-  },
-  try_mineral: {
-    mode: "input",
-    expected: "mineral",
-    text: "Remember, link from your last word (land). One more guide hop: type mineral and press Link.",
-    hint: "Type: mineral",
-  },
-  free_play: {
-    mode: "tap",
-    text: "Okay! Connect to your last word (mineral) to reach emerald in 1 hop! Good luck!",
-    hint: "Tap anywhere to finish the puzzle",
-  },
-  win_continue: {
-    mode: "click",
-    text: "You crossed and earned 10 Coins! Tap Continue to visit the Shop.",
-    hint: "Tap Continue",
-  },
-  open_shop: {
-    mode: "click",
-    text: "Tap SHOP to spend your 10 Coins on the Lucky Wheel!",
-    hint: "Tap SHOP",
-  },
-  spin_wheel: {
-    mode: "click",
-    text: "Tap SPIN to unlock a character!",
-    hint: "Tap SPIN",
-  },
-  wheel_ok: {
-    mode: "click",
-    text: "Awesome! Tap AWESOME! to collect your character.",
-    hint: "Tap AWESOME!",
-  },
-  close_shop: {
-    mode: "click",
-    text: "Now tap X to close the Shop and equip them!",
-    hint: "Tap X",
-  },
-  open_chars: {
-    mode: "click",
-    text: "Tap CHARACTERS to open your roster.",
-    hint: "Tap CHARACTERS",
-  },
-  equip_char: {
-    mode: "click",
-    text: "Tap EQUIP on your newly unlocked character!",
-    hint: "Tap EQUIP",
-  },
-  close_chars: {
-    mode: "click",
-    text: "Looking good! Tap X to return to the menu.",
-    hint: "Tap X",
-  },
-  finish: {
-    mode: "tap",
-    text: "That's the end of the tutorial! Click Play or press ▲ to play!",
-    hint: "Tap anywhere to finish",
-  },
-};
-
-let tutorialActive = false;
-let tutorialStep = null;
-let tutorialWaitJump = null;
-
-function padRect(r, pad) {
-  return {
-    left: Math.max(4, r.left - pad),
-    top: Math.max(4, r.top - pad),
-    width: Math.min(window.innerWidth - 8, r.width + pad * 2),
-    height: Math.min(window.innerHeight - 8, r.height + pad * 2),
-  };
-}
-
-function getTutorialTargetRect(step) {
-  if (step === "hud_goal" || step === "free_play") {
-    return { left: 10, top: 6, width: Math.min(250, canvas.width - 20), height: 74 };
-  }
-  if (step === "start_island") {
-    const wx = START_ISLAND_X + 4;
-    const wy = ISLAND_Y - 26;
-    const ww = ISLAND_W - 8;
-    const wh = ISLAND_H + 26;
-    const sx = canvas.width / 2 + (wx - camX) * zoom;
-    const sy = canvas.height / 2 + (wy - camY) * zoom;
-    return padRect({ left: sx, top: sy, width: ww * zoom, height: wh * zoom }, 4);
-  }
-  if (step === "try_water" || step === "try_sea" || step === "try_land" || step === "try_mineral") {
-    return padRect(inputBar.getBoundingClientRect(), 6);
-  }
-  if (step === "win_continue" && replayBtnRect) {
-    const cr = canvas.getBoundingClientRect();
-    return padRect({
-      left: cr.left + replayBtnRect.x,
-      top: cr.top + replayBtnRect.y,
-      width: replayBtnRect.w,
-      height: replayBtnRect.h,
-    }, 6);
-  }
-  if (step === "open_shop") return padRect(shopBtn.getBoundingClientRect(), 6);
-  if (step === "spin_wheel") return padRect(spinBtn.getBoundingClientRect(), 6);
-  if (step === "wheel_ok") return padRect(wheelWinOk.getBoundingClientRect(), 6);
-  if (step === "close_shop") return padRect(shopClose.getBoundingClientRect(), 6);
-  if (step === "open_chars") return padRect(charsBtn.getBoundingClientRect(), 6);
-  if (step === "equip_char") {
-    const equipBtn = charsGrid.querySelector(".char-action-btn:not(:disabled)");
-    const target = equipBtn || charsGrid;
-    return padRect(target.getBoundingClientRect(), 6);
-  }
-  if (step === "close_chars") return padRect(charsClose.getBoundingClientRect(), 6);
-  if (step === "finish") {
-    const playRow = document.getElementById("start-play-row");
-    return padRect(playRow.getBoundingClientRect(), 6);
-  }
-  return null;
-}
-
-function updateTutorialSpotlight() {
-  if (!tutorialActive || !tutorialStep || !TUTORIAL_STEPS[tutorialStep]) return;
-  const r = getTutorialTargetRect(tutorialStep);
-  const vh = window.innerHeight || canvas.height;
-  const cardH = tutorialCard.offsetHeight || 110;
-  if (r) {
-    tutorialOverlay.classList.remove("no-spotlight");
-    tutorialSpotlight.classList.remove("hidden");
-    tutorialSpotlight.style.left = `${r.left}px`;
-    tutorialSpotlight.style.top = `${r.top}px`;
-    tutorialSpotlight.style.width = `${r.width}px`;
-    tutorialSpotlight.style.height = `${r.height}px`;
-    const centerY = r.top + r.height / 2;
-    let cardTop;
-    if (centerY > vh * 0.5) {
-      cardTop = Math.max(14, r.top - cardH - 14);
-      if (state === "playing" && cardTop < 88 && r.top > 200) {
-        cardTop = Math.min(92, r.top - cardH - 12);
-      }
-    } else {
-      cardTop = Math.min(vh - cardH - 14, r.top + r.height + 14);
-    }
-    tutorialCard.style.top = `${Math.max(12, Math.min(vh - cardH - 12, cardTop))}px`;
-  } else {
-    tutorialOverlay.classList.add("no-spotlight");
-    tutorialSpotlight.classList.add("hidden");
-    tutorialCard.style.top = `${Math.max(16, Math.round((vh - cardH) * 0.36))}px`;
-  }
-}
-
-function setTutorialStep(step) {
-  tutorialStep = step;
-  const def = step ? TUTORIAL_STEPS[step] : null;
-  if (!def) {
-    tutorialOverlay.classList.add("hidden");
-    tutorialOverlay.classList.remove("mode-tap", "no-spotlight");
-    if (step === "playing_free" && state === "playing") {
-      input.disabled = false;
-      if (!isMobileDevice()) input.focus();
-    }
-    return;
-  }
-
-  if (step === "start_island") {
-    camPanOffset = getMinCamPanOffset();
-  } else if (step === "try_water") {
-    camPanOffset = 0;
-  }
-
-  if (def.mode === "input") {
-    input.disabled = false;
-    if (!isMobileDevice()) input.focus();
-  } else if (state === "playing") {
-    input.disabled = true;
-    if (isMobileDevice()) input.blur();
-  }
-
-  if (step === "equip_char") {
-    const equipBtn = charsGrid.querySelector(".char-action-btn:not(:disabled)");
-    if (equipBtn) {
-      const mr = charsModal.getBoundingClientRect();
-      const br = equipBtn.getBoundingClientRect();
-      charsModal.scrollTop += br.top + br.height / 2 - (mr.top + mr.height / 2);
-    }
-  } else if (step === "close_chars") {
-    charsModal.scrollTop = 0;
-  } else if (step === "close_shop") {
-    shopModal.scrollTop = 0;
-  } else if (step === "spin_wheel") {
-    const mr = shopModal.getBoundingClientRect();
-    const br = spinBtn.getBoundingClientRect();
-    if (br.bottom > mr.bottom - 12 || br.top < mr.top + 12) {
-      shopModal.scrollTop += br.top + br.height / 2 - (mr.top + mr.height / 2);
-    }
-  }
-
-  tutorialText.textContent = def.text;
-  tutorialHint.textContent = def.hint;
-  tutorialOverlay.classList.toggle("mode-tap", def.mode === "tap");
-  tutorialOverlay.classList.remove("hidden");
-  updateTutorialSpotlight();
-}
-
-charsModal.addEventListener("scroll", () => {
-  if (tutorialActive && (tutorialStep === "equip_char" || tutorialStep === "close_chars")) {
-    updateTutorialSpotlight();
-  }
-});
-
-shopModal.addEventListener("scroll", () => {
-  if (tutorialActive && (tutorialStep === "spin_wheel" || tutorialStep === "wheel_ok" || tutorialStep === "close_shop")) {
-    updateTutorialSpotlight();
-  }
-});
-
-wheelResult.addEventListener("animationend", () => {
-  if (tutorialActive && tutorialStep === "wheel_ok") {
-    updateTutorialSpotlight();
-  }
-});
-
-tutorialOverlay.addEventListener("click", () => {
-  if (!tutorialActive || !tutorialStep) return;
-  const def = TUTORIAL_STEPS[tutorialStep];
-  if (!def || def.mode !== "tap") return;
-  if (tutorialStep === "hud_goal") setTutorialStep("start_island");
-  else if (tutorialStep === "start_island") setTutorialStep("try_water");
-  else if (tutorialStep === "explain_banned") setTutorialStep("try_sea");
-  else if (tutorialStep === "free_play") setTutorialStep("playing_free");
-  else if (tutorialStep === "finish") {
-    tutorialActive = false;
-    setTutorialStep(null);
-    updateSettingsBtn();
-  }
-});
-
-function startTutorial() {
-  tutorialActive = true;
-  tutorialStep = null;
-  tutorialWaitJump = null;
-  gameMode = "tutorial";
-  daily = TUTORIAL_PUZZLE;
-  isReplaying = false;
-  startMenu.classList.add("hidden");
-  resetGame();
-  loadHintMeanings();
-}
-
-function launchDailyFromMenu() {
-  gameMode = "daily";
-  daily = dailyPuzzles[currentPuzzleIndex];
-  isReplaying = Boolean(saveData.results[currentPuzzleIndex]);
-  startMenu.classList.add("hidden");
-  if (saveData.results.every(Boolean)) {
-    showCompletedDailyScreen();
-    openRecapModal();
-  } else {
-    resetGame();
+  currentPuzzleIndex = saveData.results.every(Boolean) ? 2 : saveData.puzzleIdx;
+  if (state === "menu") {
+    daily = dailyPuzzles[currentPuzzleIndex];
+    isReplaying = Boolean(saveData.results[currentPuzzleIndex]);
     loadHintMeanings();
   }
-}
-
-tutorialYesBtn.addEventListener("click", () => {
-  tutorialPromptModal.classList.add("hidden");
-  syncStartMusic();
-  startTutorial();
+  updateStartMenuUI();
 });
-
-tutorialNoBtn.addEventListener("click", () => {
-  tutorialPromptModal.classList.add("hidden");
-  saveData.tutorialDone = true;
-  persistSaveData();
-  syncStartMusic();
-  launchDailyFromMenu();
-});
-
-startPlayBtn.addEventListener("click", () => {
-  closeModeDropup();
-  if (tutorialActive) {
-    if (tutorialStep !== "finish") return;
-    tutorialActive = false;
-    setTutorialStep(null);
-  }
-  if (!saveData.tutorialDone) {
-    tutorialPromptModal.classList.remove("hidden");
-    syncStartMusic();
-    return;
-  }
-  launchDailyFromMenu();
-});
-
-input.style.display = "none";
-linkBtn.style.display = "none";
-hintWrap.style.display = "none";
-if (gameMenuBtn) gameMenuBtn.style.display = "none";
-input.disabled = true;
-function renderSettingsModal() {
-  const masterPct = Math.round((saveData.masterVolume ?? 1) * 100);
-  if (masterVolumeSlider) masterVolumeSlider.value = String(masterPct);
-  if (masterVolumeValue) masterVolumeValue.textContent = `${masterPct}%`;
-  const pct = Math.round((saveData.volume ?? 1) * 100);
-  if (volumeSlider) volumeSlider.value = String(pct);
-  if (volumeValue) volumeValue.textContent = `${pct}%`;
-  if (dayNightGrid) {
-    const btns = dayNightGrid.querySelectorAll(".daynight-btn");
-    for (const btn of btns) {
-      btn.classList.toggle("active", btn.dataset.mode === saveData.dayNightMode);
-    }
-  }
-}
-
-if (settingsBtn) {
-  settingsBtn.addEventListener("click", () => {
-    if (tutorialActive) return;
-    closeModeDropup();
-    renderSettingsModal();
-    settingsModal.classList.remove("hidden");
-    syncStartMusic();
-  });
-}
-
-if (settingsClose) {
-  settingsClose.addEventListener("click", () => {
-    settingsModal.classList.add("hidden");
-    syncStartMusic();
-  });
-}
-
-if (settingsModal) {
-  settingsModal.addEventListener("click", (e) => {
-    if (e.target === settingsModal) {
-      settingsModal.classList.add("hidden");
-      syncStartMusic();
-    }
-  });
-}
-
-function updateMasterVolumeFromSlider() {
-  ensureAudioGraph();
-  const pct = Math.max(0, Math.min(100, Number(masterVolumeSlider.value) || 0));
-  saveData.masterVolume = pct / 100;
-  if (masterVolumeValue) masterVolumeValue.textContent = `${pct}%`;
-  applyAudioVolume();
-  persistSaveData();
-}
-
-if (masterVolumeSlider) {
-  masterVolumeSlider.addEventListener("input", updateMasterVolumeFromSlider);
-  masterVolumeSlider.addEventListener("change", updateMasterVolumeFromSlider);
-}
-
-function updateMusicVolumeFromSlider() {
-  ensureAudioGraph();
-  const pct = Math.max(0, Math.min(100, Number(volumeSlider.value) || 0));
-  saveData.volume = pct / 100;
-  if (volumeValue) volumeValue.textContent = `${pct}%`;
-  applyAudioVolume();
-  persistSaveData();
-}
-
-if (volumeSlider) {
-  volumeSlider.addEventListener("input", updateMusicVolumeFromSlider);
-  volumeSlider.addEventListener("change", updateMusicVolumeFromSlider);
-}
-
-if (dayNightGrid) {
-  dayNightGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest(".daynight-btn");
-    if (!btn) return;
-    const mode = btn.dataset.mode;
-    if (!["auto", "morning", "day", "night"].includes(mode)) return;
-    saveData.dayNightMode = mode;
-    persistSaveData();
-    syncDayNightUI();
-    renderSettingsModal();
-  });
-}
-
 updateStartMenuUI();
 maybeShowLuckyModal();
 window.addEventListener("pointerdown", syncStartMusic);

@@ -1,6 +1,6 @@
-const CACHE_NAME = "hopstone-offline-v2";
+const CACHE_NAME = "hopstone-offline-v3";
 const OFFLINE_ASSETS = [
-  "offline.html",
+  "offline",
   "assets/hammer.png",
   "assets/wififull.png",
   "assets/wifiempty.png",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
 
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match("offline.html"))
+      fetch(event.request).catch(() => caches.match("offline"))
     );
     return;
   }
