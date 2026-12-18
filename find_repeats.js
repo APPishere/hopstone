@@ -1,4 +1,5 @@
 // OPEN SOURCE CREATED BY AI entrly for fun to find repeated words 
+// use case: node find_repeats.js yes that easy appretnly
 const fs = require("fs");
 const os = require("os");
 const path = require("path");

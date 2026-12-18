@@ -270,8 +270,10 @@ function buildCustomJudgePrompt(fromWord, toWord) {
   return (
     `You are a judge in a semantic word-bridge game. ` +
     `Can "${fromWord}" connect directly to "${toWord}" in one logical hop ` +
-    `(synonym, category, compound, strong real-world association, or shared context)? ` +
+    `(synonym, category, compound, strong real world association, or shared context)? ` +
     `Reply strictly with only YES or NO.`
+    // if they reply with anything else i banish them to the shadow realm
+    // so yeah dont worry i got it covered
   );
 }
 
@@ -452,7 +454,7 @@ async function verifyAndTestCustomAi(cfg) {
       return {
         ok: false,
         error: cfg.provider === "ollama"
-          ? "Timed out waiting for Ollama (model still loading into RAM/VRAM?). Try clicking Verify again."
+          ? "Timed out waiting for Ollama . Try clicking Verify again or warm up the model."
           : "Request timed out.",
       };
     }
