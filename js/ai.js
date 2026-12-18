@@ -49,7 +49,7 @@ let bgeMeanPromise = null;
 const classifierPromises = new Map();
 
 function needsMultilingualModel() {
-  return gameMode === "sandbox" && sandboxMod !== "en";
+  return gameMode === "polyglot" && polyglotMod !== "en";
 }
 
 function getActiveAiModel() {
@@ -163,14 +163,322 @@ function getClassifier(modelId = getActiveAiModel()) {
 }
 getClassifier(AI_MODEL_EN).catch(() => {});
 
-async function fetchWithTimeout(url, timeoutMs) {
+async function fetchWithTimeout(url, timeoutMs, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { signal: controller.signal });
+    return await fetch(url, { ...options, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
+}
+
+const CUSTOM_AI_KEY = "hopstone_custom_ai_v1";
+const CUSTOM_AI_PROVIDERS = {
+  gemini: {
+    label: "Gemini",
+    needsKey: true,
+    needsEndpoint: false,
+    defaultEndpoint: "",
+    defaultModel: "gemini-3.8-flash",
+    modelPlaceholder: "gemini-3.8-flash",
+  },
+  openrouter: {
+    label: "OpenRouter",
+    needsKey: true,
+    needsEndpoint: false,
+    defaultEndpoint: "",
+    defaultModel: "google/gemini-3.8-flash",
+    modelPlaceholder: "google/gemini-3.8-flash",
+  },
+  ollama: {
+    label: "Ollama",
+    needsKey: false,
+    needsEndpoint: true,
+    defaultEndpoint: "http://localhost:11434",
+    defaultModel: "qwen2.5:3b",
+    modelPlaceholder: "qwen2.5:3b",
+  },
+  custom: {
+    label: "Custom API",
+    needsKey: false,
+    needsEndpoint: true,
+    defaultEndpoint: "http://localhost:1234/v1",
+    defaultModel: "local-model",
+    modelPlaceholder: "model-id",
+  },
+};
+
+const customAiCache = new Map();
+
+function loadCustomAiConfig() {
+  const def = {
+    enabled: false,
+    provider: "gemini",
+    endpoint: "",
+    model: "gemini-3.8-flash",
+    apiKey: "",
+    verified: false,
+  };
+  try {
+    const raw = localStorage.getItem(CUSTOM_AI_KEY);
+    if (!raw) return def;
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== "object") return def;
+    const prov = CUSTOM_AI_PROVIDERS[p.provider] ? p.provider : "gemini";
+    return {
+      enabled: Boolean(p.enabled),
+      provider: prov,
+      endpoint: typeof p.endpoint === "string" ? p.endpoint.trim() : "",
+      model: typeof p.model === "string" && p.model.trim()
+        ? p.model.trim()
+        : CUSTOM_AI_PROVIDERS[prov].defaultModel,
+      apiKey: typeof p.apiKey === "string" ? p.apiKey.trim() : "",
+      verified: Boolean(p.verified),
+    };
+  } catch {
+    return def;
+  }
+}
+
+let customAiConfig = loadCustomAiConfig();
+
+function saveCustomAiConfig() {
+  try {
+    localStorage.setItem(CUSTOM_AI_KEY, JSON.stringify(customAiConfig));
+  } catch {}
+}
+
+function isCustomAiReady(cfg = customAiConfig) {
+  if (!cfg || !cfg.enabled || !cfg.verified || !cfg.model) return false;
+  const meta = CUSTOM_AI_PROVIDERS[cfg.provider];
+  if (!meta) return false;
+  if (meta.needsKey && !cfg.apiKey) return false;
+  if (meta.needsEndpoint && !cfg.endpoint) return false;
+  return true;
+}
+
+function normalizeBaseUrl(url, fallback) {
+  const raw = (url || fallback || "").trim().replace(/\/+$/, "");
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `http://${raw}`;
+}
+
+function buildCustomJudgePrompt(fromWord, toWord) {
+  return (
+    `You are a judge in a semantic word-bridge game. ` +
+    `Can "${fromWord}" connect directly to "${toWord}" in one logical hop ` +
+    `(synonym, category, compound, strong real-world association, or shared context)? ` +
+    `Reply strictly with only YES or NO.`
+  );
+}
+
+function parseJudgeYesNo(text) {
+  if (typeof text !== "string") return null;
+  const upper = text.trim().toUpperCase();
+  const hasYes = /\bYES\b/.test(upper);
+  const hasNo = /\bNO\b/.test(upper);
+  if (hasYes && !hasNo) return true;
+  if (hasNo && !hasYes) return false;
+  if (upper.startsWith("YES")) return true;
+  if (upper.startsWith("NO")) return false;
+  return null;
+}
+
+async function verifyProviderModel(cfg) {
+  const model = (cfg.model || "").trim();
+  if (!model) return { ok: false, error: "Enter a model name first." };
+  const prov = cfg.provider;
+
+  if (prov === "gemini") {
+    if (!cfg.apiKey) return { ok: false, error: "Enter your Gemini API key." };
+    const res = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.apiKey)}`,
+      5000
+    );
+    if (!res.ok) {
+      return { ok: false, error: `Gemini rejected request (HTTP ${res.status}).` };
+    }
+    const data = await res.json();
+    const list = (data.models || []).filter(
+      (m) => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes("generateContent")
+    );
+    const exact = list.some((m) => m.name === `models/${model}` || m.name === model);
+    if (!exact) {
+      const sample = list
+        .map((m) => (m.name || "").replace(/^models\//, ""))
+        .filter((n) => n.includes("gemini"))
+        .slice(0, 3);
+      return {
+        ok: false,
+        error: sample.length
+          ? `Model "${model}" not found. Available: ${sample.join(", ")}`
+          : `Model "${model}" not found in Gemini API.`,
+      };
+    }
+    return { ok: true };
+  }
+
+  if (prov === "openrouter") {
+    if (!cfg.apiKey) return { ok: false, error: "Enter your OpenRouter API key." };
+    const res = await fetchWithTimeout("https://openrouter.ai/api/v1/models", 5000);
+    if (!res.ok) return { ok: false, error: `OpenRouter models check failed (HTTP ${res.status}).` };
+    const data = await res.json();
+    const list = data.data || [];
+    if (!list.some((m) => m.id === model)) {
+      return { ok: false, error: `Model "${model}" not found on OpenRouter.` };
+    }
+    return { ok: true };
+  }
+
+  if (prov === "ollama") {
+    const base = normalizeBaseUrl(cfg.endpoint, "http://localhost:11434").replace(/\/api\/chat$/i, "");
+    const res = await fetchWithTimeout(`${base}/api/tags`, 4000);
+    if (!res.ok) return { ok: false, error: `Ollama returned HTTP ${res.status}.` };
+    const data = await res.json();
+    const list = (data.models || []).map((m) => m.name || m.model).filter(Boolean);
+    const found = list.some((n) => n === model || n === `${model}:latest`);
+    if (!found) {
+      return {
+        ok: false,
+        error: list.length
+          ? `Model "${model}" not installed. Found: ${list.slice(0, 3).join(", ")}`
+          : `No models found in Ollama. Run: ollama pull ${model}`,
+      };
+    }
+    return { ok: true };
+  }
+
+  const base = normalizeBaseUrl(cfg.endpoint, "").replace(/\/chat\/completions$/i, "");
+  if (!base) return { ok: false, error: "Enter an endpoint URL." };
+  try {
+    const headers = {};
+    if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+    const res = await fetchWithTimeout(`${base}/models`, 4000, { headers });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.data) && data.data.length > 0 && !data.data.some((m) => m.id === model)) {
+        return { ok: false, error: `Model "${model}" not listed at endpoint.` };
+      }
+    }
+  } catch {}
+  return { ok: true };
+}
+
+async function callCustomAiRaw(fromWord, toWord, cfg = customAiConfig, timeoutMs = 5500) {
+  const prompt = buildCustomJudgePrompt(fromWord, toWord);
+  const prov = cfg.provider;
+  const model = cfg.model.trim();
+
+  if (prov === "gemini") {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+    const res = await fetchWithTimeout(url, timeoutMs, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 512 },
+      }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  }
+
+  if (prov === "ollama") {
+    const base = normalizeBaseUrl(cfg.endpoint, "http://localhost:11434").replace(/\/api\/chat$/i, "");
+    const res = await fetchWithTimeout(`${base}/api/chat`, timeoutMs, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        stream: false,
+        think: false,
+        keep_alive: "10m",
+        options: { num_predict: 8, temperature: 0 },
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data?.message?.content || "";
+  }
+
+  const url = prov === "openrouter"
+    ? "https://openrouter.ai/api/v1/chat/completions"
+    : (() => {
+        const b = normalizeBaseUrl(cfg.endpoint, "");
+        return /\/chat\/completions$/i.test(b) ? b : `${b}/chat/completions`;
+      })();
+  const headers = { "Content-Type": "application/json" };
+  if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+  if (prov === "openrouter") {
+    headers["HTTP-Referer"] = window.location.origin;
+    headers["X-Title"] = "Hopstone";
+  }
+  if (/api\.anthropic\.com/i.test(url)) {
+    headers["anthropic-dangerous-direct-browser-access"] = "true";
+  }
+  const res = await fetchWithTimeout(url, timeoutMs, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      model,
+      temperature: 0,
+      max_tokens: 8,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content || "";
+}
+
+async function verifyAndTestCustomAi(cfg) {
+  const testTimeoutMs = cfg.provider === "ollama" || cfg.provider === "custom" ? 25000 : 10000;
+  try {
+    const check = await verifyProviderModel(cfg);
+    if (!check.ok) return check;
+    const reply = await callCustomAiRaw("ocean", "island", cfg, testTimeoutMs);
+    const parsed = parseJudgeYesNo(reply);
+    if (parsed === null) {
+      return { ok: false, error: `Unexpected reply: "${reply.slice(0, 40)}"` };
+    }
+    return { ok: true, reply: parsed ? "YES" : "NO" };
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      return {
+        ok: false,
+        error: cfg.provider === "ollama"
+          ? "Timed out waiting for Ollama (model still loading into RAM/VRAM?). Try clicking Verify again."
+          : "Request timed out.",
+      };
+    }
+    const hint = cfg.provider === "ollama"
+      ? " (Make sure Ollama is running with OLLAMA_ORIGINS=*)"
+      : "";
+    return { ok: false, error: `${err?.message || "Connection failed"}${hint}` };
+  }
+}
+
+async function askCustomAiJudge(fromWord, toWord) {
+  if (!isCustomAiReady()) return null;
+  const key = `${customAiConfig.provider}|${customAiConfig.model}|${makePairKey(fromWord, toWord)}`;
+  if (customAiCache.has(key)) return customAiCache.get(key);
+  try {
+    if (typeof checkingLabel !== "undefined") {
+      checkingLabel = "asking custom ai...";
+    }
+    const reply = await callCustomAiRaw(fromWord, toWord, customAiConfig, 5500);
+    const verdict = parseJudgeYesNo(reply);
+    if (verdict !== null) {
+      customAiCache.set(key, verdict);
+      console.log(`${fromWord} -> ${toWord}: Custom AI (${customAiConfig.model}) = ${verdict}`);
+      return verdict;
+    }
+  } catch {}
+  return null;
 }
 
 const wikiArticleCache = new Map();
@@ -711,8 +1019,8 @@ async function isLinked(fromWord, toWord) {
     return true;
   }
 
-  const lang = gameMode === "sandbox" && sandboxMod !== "random"
-    ? sandboxMod
+  const lang = gameMode === "polyglot" && polyglotMod !== "random"
+    ? polyglotMod
     : (daily.endLang || "en");
   const modelId = getActiveAiModel();
 
@@ -778,6 +1086,11 @@ async function isLinked(fromWord, toWord) {
       (saveData.dailyJackpots || 0) < maxDailyJackpots &&
       !hasClaimedJackpot(fromWord, toWord);
     return eligible ? "jackpot" : true;
+  }
+  if (apiRes === true) return true;
+  if (isCustomAiReady()) {
+    const customVerdict = await askCustomAiJudge(fromWord, toWord);
+    if (typeof customVerdict === "boolean") return customVerdict;
   }
   if (aiUnavailable && !apiRes) {
     return aiState === "loading" ? "unverified" : false;

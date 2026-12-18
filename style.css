@@ -458,7 +458,7 @@ body {
 
 #shop-panel,
 #chars-panel,
-#endless-panel,
+#polyglot-panel,
 #tide-panel,
 #settings-panel {
   margin: auto;
@@ -476,7 +476,7 @@ body {
   gap: 12px;
 }
 
-#endless-sub,
+#polyglot-sub,
 #tide-sub {
   width: 100%;
   font-size: 13px;
@@ -485,7 +485,7 @@ body {
   text-align: left;
 }
 
-#endless-grid,
+#polyglot-grid,
 #tide-grid {
   width: 100%;
   display: grid;
@@ -493,7 +493,7 @@ body {
   gap: 10px;
 }
 
-.endless-mod-card {
+.mod-card {
   background-color: rgba(14, 26, 38, 0.92);
   border: 3px solid #090d12;
   border-radius: 10px;
@@ -509,37 +509,37 @@ body {
   transition: border-color 0.12s ease, transform 0.1s ease;
 }
 
-.endless-mod-card:hover {
+.mod-card:hover {
   border-color: #8ecae6;
   transform: translateY(-1px);
 }
 
-.endless-mod-card.active {
+.mod-card.active {
   border-color: #ffd166;
   background-color: rgba(27, 50, 71, 0.96);
 }
 
-.endless-mod-card.wide {
+.mod-card.wide {
   grid-column: 1 / -1;
 }
 
-.endless-mod-name {
+.mod-card-name {
   font-size: 14px;
   font-weight: bold;
   color: #f4f8fb;
 }
 
-.endless-mod-card.wide .endless-mod-name {
+.mod-card.wide .mod-card-name {
   color: #ffd166;
 }
 
-.endless-mod-desc {
+.mod-card-desc {
   font-size: 11px;
   font-weight: bold;
   color: #8ecae6;
 }
 
-#endless-play-btn,
+#polyglot-play-btn,
 #tide-play-btn {
   width: 100%;
   background-color: #3b92cf;
@@ -554,7 +554,7 @@ body {
   box-shadow: 0 4px 0 #090d12;
 }
 
-#endless-play-btn:active,
+#polyglot-play-btn:active,
 #tide-play-btn:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #090d12;
@@ -819,26 +819,6 @@ body {
   font-size: 12px;
   font-weight: bold;
   color: #8ecae6;
-}
-
-#wheel-batch-list {
-  width: 100%;
-  max-height: 76px;
-  overflow-y: auto;
-  background-color: rgba(9, 13, 18, 0.55);
-  border: 2px solid #090d12;
-  border-radius: 8px;
-  padding: 6px 8px;
-  box-sizing: border-box;
-  font-size: 11px;
-  font-weight: bold;
-  line-height: 1.45;
-  color: #cbd5e1;
-  text-align: left;
-}
-
-#wheel-batch-list.hidden {
-  display: none;
 }
 
 #wheel-win-ok {
@@ -1166,6 +1146,7 @@ body {
 }
 
 #recap-share {
+  position: relative;
   background-color: #ffd166;
   border: 2.5px solid #090d12;
   border-radius: 6px;
@@ -1241,6 +1222,7 @@ body {
 }
 
 .share-action-btn {
+  position: relative;
   background-color: #1c3347;
   border: 3px solid #090d12;
   border-radius: 9px;
@@ -1251,6 +1233,21 @@ body {
   padding: 11px 10px;
   cursor: pointer;
   box-shadow: 0 3px 0 #090d12;
+}
+
+#recap-share.has-coin-reward::after,
+.share-action-btn.has-coin-reward::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #ffd166 55%, #d97706 100%);
+  border: 2px solid #090d12;
+  box-shadow: 0 2px 0 #090d12;
+  pointer-events: none;
 }
 
 .share-action-btn.share-primary {
@@ -1695,4 +1692,181 @@ body {
   height: 24px;
   display: block;
   object-fit: contain;
+}
+
+#ai-settings-badge {
+  font-size: 12px;
+  font-weight: bold;
+  color: #94a3b8;
+}
+
+#ai-settings-badge.active {
+  color: #4ade80;
+}
+
+#open-ai-settings-btn {
+  width: 100%;
+  background-color: #182c3e;
+  border: 2.5px solid #090d12;
+  border-radius: 8px;
+  color: #f4f8fb;
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 9px 10px;
+  cursor: pointer;
+}
+
+#open-ai-settings-btn:hover {
+  border-color: #8ecae6;
+}
+
+#ai-modal {
+  z-index: 36;
+}
+
+#ai-panel {
+  margin: auto;
+  width: min(440px, 100%);
+  background-color: rgba(20, 36, 51, 0.98);
+  border: 4px solid #090d12;
+  border-radius: 14px;
+  padding: 18px;
+  box-sizing: border-box;
+  font-family: monospace;
+  color: #f4f8fb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+
+#ai-sub {
+  width: 100%;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+  color: #8ecae6;
+}
+
+#ai-toggle-btn {
+  background-color: #334155;
+  border: 2.5px solid #090d12;
+  border-radius: 7px;
+  color: #cbd5e1;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+#ai-toggle-btn.enabled {
+  background-color: #22c55e;
+  color: #090d12;
+}
+
+#ai-provider-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ai-provider-btn {
+  background-color: #182c3e;
+  border: 2.5px solid #090d12;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+
+.ai-provider-btn.active {
+  background-color: #3b92cf;
+  border-color: #ffd166;
+  color: #f4f8fb;
+}
+
+.settings-group.hidden {
+  display: none;
+}
+
+.ai-field-input {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #0e1a26;
+  border: 2.5px solid #090d12;
+  border-radius: 7px;
+  color: #f4f8fb;
+  font-family: monospace;
+  font-size: 14px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.ai-field-input:focus {
+  border-color: #8ecae6;
+}
+
+#ai-status-msg {
+  width: 100%;
+  min-height: 18px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+  color: #ffd166;
+  text-align: center;
+  word-break: break-word;
+}
+
+#ai-status-msg.ok {
+  color: #4ade80;
+}
+
+#ai-status-msg.err {
+  color: #ff8080;
+}
+
+#ai-actions-row {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+}
+
+#ai-verify-btn {
+  flex: 2;
+  background-color: #ffd166;
+  border: 3px solid #090d12;
+  border-radius: 9px;
+  color: #142433;
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 10px 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090d12;
+}
+
+#ai-verify-btn:disabled {
+  background-color: #334155;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+#ai-clear-btn {
+  flex: 1;
+  background-color: #1c3347;
+  border: 3px solid #090d12;
+  border-radius: 9px;
+  color: #f4f8fb;
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090d12;
 }

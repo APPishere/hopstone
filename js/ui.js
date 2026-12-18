@@ -32,12 +32,12 @@ const modeMomentumBtn = document.getElementById("mode-momentum-btn");
 const modeMomentumSub = document.getElementById("mode-momentum-sub");
 const modeTideBtn = document.getElementById("mode-tide-btn");
 const modeTideSub = document.getElementById("mode-tide-sub");
-const modeSandboxBtn = document.getElementById("mode-endless-btn");
-const modeSandboxSub = document.getElementById("mode-endless-sub");
-const endlessModal = document.getElementById("endless-modal");
-const endlessGrid = document.getElementById("endless-grid");
-const endlessClose = document.getElementById("endless-close");
-const endlessPlayBtn = document.getElementById("endless-play-btn");
+const modePolyglotBtn = document.getElementById("mode-polyglot-btn");
+const modePolyglotSub = document.getElementById("mode-polyglot-sub");
+const polyglotModal = document.getElementById("polyglot-modal");
+const polyglotGrid = document.getElementById("polyglot-grid");
+const polyglotClose = document.getElementById("polyglot-close");
+const polyglotPlayBtn = document.getElementById("polyglot-play-btn");
 const tideModal = document.getElementById("tide-modal");
 const tideGrid = document.getElementById("tide-grid");
 const tideClose = document.getElementById("tide-close");
@@ -86,6 +86,20 @@ const masterVolumeValue = document.getElementById("master-volume-value");
 const volumeSlider = document.getElementById("volume-slider");
 const volumeValue = document.getElementById("volume-value");
 const dayNightGrid = document.getElementById("daynight-grid");
+const openAiSettingsBtn = document.getElementById("open-ai-settings-btn");
+const aiSettingsBadge = document.getElementById("ai-settings-badge");
+const aiModal = document.getElementById("ai-modal");
+const aiClose = document.getElementById("ai-close");
+const aiToggleBtn = document.getElementById("ai-toggle-btn");
+const aiProviderGrid = document.getElementById("ai-provider-grid");
+const aiEndpointGroup = document.getElementById("ai-endpoint-group");
+const aiEndpointInput = document.getElementById("ai-endpoint-input");
+const aiKeyGroup = document.getElementById("ai-key-group");
+const aiKeyInput = document.getElementById("ai-key-input");
+const aiModelInput = document.getElementById("ai-model-input");
+const aiStatusMsg = document.getElementById("ai-status-msg");
+const aiVerifyBtn = document.getElementById("ai-verify-btn");
+const aiClearBtn = document.getElementById("ai-clear-btn");
 
 const startMenuMusic = new Audio("assets/hopstonestartmusic.mp3");
 startMenuMusic.loop = true;
@@ -395,6 +409,7 @@ function openRecapModal() {
     recapGrid.appendChild(card);
   }
   recapShare.classList.toggle("hidden", !saveData.results.every(Boolean));
+  updateShareCoinBadges();
   recapModal.classList.remove("hidden");
   syncStartMusic();
 }
@@ -416,7 +431,7 @@ function buildDailyShareText() {
   return lines.join("\n");
 }
 
-async function copyShareText() {
+async function copyShareText(actionId = "copy", sourceBtn = shareCopyBtn) {
   const text = buildDailyShareText();
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -431,8 +446,8 @@ async function copyShareText() {
       document.execCommand("copy");
       document.body.removeChild(ta);
     }
-    const bonus = claimDailyShareCoins();
-    shareStatus.textContent = bonus > 0 ? `Copied to clipboard! (+${bonus} Coins!)` : "Copied to clipboard!";
+    claimDailyShareCoins(actionId, sourceBtn);
+    shareStatus.textContent = "Copied to clipboard!";
     return true;
   } catch {
     shareStatus.textContent = "Copy failed. Please select and copy the text above.";
@@ -445,14 +460,14 @@ async function shareNativeText() {
   if (navigator.share) {
     try {
       await navigator.share({ text });
-      const bonus = claimDailyShareCoins();
-      shareStatus.textContent = bonus > 0 ? `Shared! (+${bonus} Coins!)` : "Shared!";
+      claimDailyShareCoins("native", shareNativeBtn);
+      shareStatus.textContent = "Shared!";
       return;
     } catch (err) {
       if (err && err.name === "AbortError") return;
     }
   }
-  await copyShareText();
+  await copyShareText("native", shareNativeBtn);
 }
 
 function drawVectorStar(c, cx, cy, r, filled) {
@@ -617,8 +632,8 @@ async function shareRecapImage() {
   if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text: buildDailyShareText() });
-      const bonus = claimDailyShareCoins();
-      shareStatus.textContent = bonus > 0 ? `Image shared! (+${bonus} Coins!)` : "Image shared!";
+      claimDailyShareCoins("image", shareImageBtn);
+      shareStatus.textContent = "Image shared!";
       return;
     } catch (err) {
       if (err && err.name === "AbortError") return;
@@ -627,16 +642,14 @@ async function shareRecapImage() {
   if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      const bonus = claimDailyShareCoins();
-      shareStatus.textContent = bonus > 0 ? `Image copied to clipboard! (+${bonus} Coins!)` : "Image copied to clipboard!";
+      claimDailyShareCoins("image", shareImageBtn);
+      shareStatus.textContent = "Image copied to clipboard!";
       return;
     } catch {}
   }
   downloadBlob(blob, "hopstone-recap.png");
-  const bonus = claimDailyShareCoins();
-  shareStatus.textContent = bonus > 0
-    ? `Image downloaded! (+${bonus} Coins!)`
-    : "Image downloaded! Attach it to your post.";
+  claimDailyShareCoins("image", shareImageBtn);
+  shareStatus.textContent = "Image downloaded! Attach it to your post.";
 }
 
 async function downloadRecapImage() {
@@ -646,19 +659,42 @@ async function downloadRecapImage() {
     return;
   }
   downloadBlob(blob, "hopstone-recap.png");
-  const bonus = claimDailyShareCoins();
-  shareStatus.textContent = bonus > 0
-    ? `Saved hopstone-recap.png! (+${bonus} Coins!)`
-    : "Saved hopstone-recap.png!";
+  claimDailyShareCoins("download", shareDownloadBtn);
+  shareStatus.textContent = "Saved hopstone-recap.png!";
 }
 
-function claimDailyShareCoins() {
-  const today = getDayIndex();
-  if (saveData.lastSharedDay === today) return 0;
-  saveData.lastSharedDay = today;
+function updateShareCoinBadges() {
+  const claimed = Array.isArray(saveData.dailySharedActions) ? saveData.dailySharedActions : [];
+  const actions = [
+    ["copy", shareCopyBtn],
+    ["native", shareNativeBtn],
+    ["image", shareImageBtn],
+    ["download", shareDownloadBtn],
+  ];
+  let anyUnclaimed = false;
+  for (const [id, btn] of actions) {
+    const avail = !claimed.includes(id);
+    if (avail) anyUnclaimed = true;
+    if (btn) btn.classList.toggle("has-coin-reward", avail);
+  }
+  if (recapShare) recapShare.classList.toggle("has-coin-reward", anyUnclaimed);
+}
+
+function claimDailyShareCoins(actionId, sourceBtn) {
+  if (!Array.isArray(saveData.dailySharedActions)) saveData.dailySharedActions = [];
+  if (saveData.dailySharedActions.includes(actionId)) return 0;
+  saveData.dailySharedActions.push(actionId);
+  saveData.lastSharedDay = getDayIndex();
+  jackpotCoinBefore = saveData.coins;
   saveData.coins += 2;
+  jackpotCoinAfter = saveData.coins;
   persistSaveData();
   updateStartMenuUI();
+  updateShareCoinBadges();
+  const rect = sourceBtn ? sourceBtn.getBoundingClientRect() : null;
+  const ox = rect ? rect.left + rect.width / 2 : canvas.width / 2;
+  const oy = rect ? rect.top + rect.height / 2 : canvas.height / 2;
+  startJackpotCoinBurst(ox, oy);
   return 2;
 }
 
@@ -666,6 +702,7 @@ function openShareModal() {
   if (!saveData.results.every(Boolean)) return;
   sharePreview.textContent = buildDailyShareText();
   shareStatus.textContent = "";
+  updateShareCoinBadges();
   shareModal.classList.remove("hidden");
 }
 
@@ -678,7 +715,7 @@ shareClose.addEventListener("click", closeShareModal);
 shareModal.addEventListener("click", (e) => {
   if (e.target === shareModal) closeShareModal();
 });
-shareCopyBtn.addEventListener("click", copyShareText);
+shareCopyBtn.addEventListener("click", () => copyShareText("copy", shareCopyBtn));
 shareNativeBtn.addEventListener("click", shareNativeText);
 shareImageBtn.addEventListener("click", shareRecapImage);
 shareDownloadBtn.addEventListener("click", downloadRecapImage);
@@ -718,7 +755,7 @@ function updateStartMenuUI() {
       ? `Find the closest synonym! (Best: ${saveData.momentumBest}m)`
       : "Find the closest synonym!";
   }
-  modeSandboxSub.textContent = getSandboxModObj(sandboxMod).label;
+  modePolyglotSub.textContent = getPolyglotModObj(polyglotMod).label;
   if (modeTideSub) {
     const tObj = getTideModObj(tideMod);
     modeTideSub.textContent = `${tObj.label} (${tObj.time}s)`;
@@ -1238,32 +1275,6 @@ function updateWheel(dt) {
           maxLife: 0.65,
         });
       }
-    } else if (wheelRevealT >= 0.72 && !wheelRevealBurstDone) {
-      wheelRevealBurstDone = true;
-      const wonChar = CHARACTERS[wheelWinnerIdx];
-      wheelTicker.textContent = `${wonChar.name}!`;
-      wheelTicker.style.color = wonChar.accent;
-      const power = [1, 1.8, 3, 4][wheelWinnerSlice.tierIdx];
-      const count = Math.round(46 * power);
-      const lifeScale = 0.8 + power * 0.3;
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-        const spd = (90 + Math.random() * 170) * (0.8 + power * 0.35);
-        wheelParticles.push({
-          x: 170,
-          y: 170,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          size: 4 + Math.floor(Math.random() * 5) + Math.floor(power * 2),
-          color: i % 3 === 0 ? "#ffffff" : i % 2 === 0 ? wonChar.accent : "#ffd166",
-          life: (0.5 + Math.random() * 0.4) * lifeScale,
-          maxLife: 0.9 * lifeScale,
-        });
-      }
-    }
-
-    if (wheelRevealT >= 1) {
-      finishWheelSpin();
     }
   }
 
@@ -1609,9 +1620,9 @@ function playMultiPullReveal(summary) {
 function updateShopButtons() {
   const busy = wheelSpinning || wheelRevealActive || !multiRevealStage.classList.contains("hidden");
   spinBtn.disabled = busy || saveData.coins < 10;
-  const showSpinAll = saveData.coins > 10 && !tutorialActive;
+  const showSpinAll = saveData.coins > 19 && !tutorialActive;
   spinAllBtn.classList.toggle("hidden", !showSpinAll);
-  spinAllBtn.disabled = busy || saveData.coins < 10;
+  spinAllBtn.disabled = busy || saveData.coins <= 19;
   spinAllBtn.textContent = `SPIN ALL (${Math.floor(saveData.coins / 10)}x)`;
 }
 
@@ -1686,7 +1697,7 @@ function startWheelSpin() {
 }
 
 function startSpinAll() {
-  if (wheelSpinning || wheelRevealActive || saveData.coins <= 10 || tutorialActive) return;
+  if (wheelSpinning || wheelRevealActive || saveData.coins <= 19 || tutorialActive) return;
   wheelResult.classList.add("hidden");
 
   const spinsToDo = Math.min(500, Math.floor(saveData.coins / 10));
@@ -1860,35 +1871,39 @@ function showCompletedDailyScreen() {
   targetCamY = camY;
 }
 
-function renderSandboxModal() {
-  endlessGrid.replaceChildren();
-  for (const mod of SANDBOX_MODS) {
+function renderModGrid(gridEl, mods, activeId, wideId, onSelect) {
+  gridEl.replaceChildren();
+  for (const mod of mods) {
     const btn = document.createElement("button");
     btn.type = "button";
-    const classes = ["endless-mod-card"];
-    if (mod.id === sandboxMod) classes.push("active");
-    if (mod.id === "random") classes.push("wide");
+    const classes = ["mod-card"];
+    if (mod.id === activeId) classes.push("active");
+    if (mod.id === wideId) classes.push("wide");
     btn.className = classes.join(" ");
 
     const nameEl = document.createElement("div");
-    nameEl.className = "endless-mod-name";
+    nameEl.className = "mod-card-name";
     nameEl.textContent = mod.label;
     btn.appendChild(nameEl);
 
     const descEl = document.createElement("div");
-    descEl.className = "endless-mod-desc";
+    descEl.className = "mod-card-desc";
     descEl.textContent = mod.desc;
     btn.appendChild(descEl);
 
-    btn.addEventListener("click", () => {
-      sandboxMod = mod.id;
-      saveData.sandboxMod = sandboxMod;
-      persistSaveData();
-      updateStartMenuUI();
-      renderSandboxModal();
-    });
-    endlessGrid.appendChild(btn);
+    btn.addEventListener("click", () => onSelect(mod.id));
+    gridEl.appendChild(btn);
   }
+}
+
+function renderPolyglotModal() {
+  renderModGrid(polyglotGrid, POLYGLOT_MODS, polyglotMod, "random", (id) => {
+    polyglotMod = id;
+    saveData.polyglotMod = polyglotMod;
+    persistSaveData();
+    updateStartMenuUI();
+    renderPolyglotModal();
+  });
 }
 
 function closeModeDropup() {
@@ -1942,34 +1957,13 @@ if (modeMomentumBtn) {
 
 function renderTideModal() {
   if (!tideGrid) return;
-  tideGrid.replaceChildren();
-  for (const mod of TIDE_MODS) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const classes = ["endless-mod-card"];
-    if (mod.id === tideMod) classes.push("active");
-    if (mod.id === "fog") classes.push("wide");
-    btn.className = classes.join(" ");
-
-    const nameEl = document.createElement("div");
-    nameEl.className = "endless-mod-name";
-    nameEl.textContent = mod.label;
-    btn.appendChild(nameEl);
-
-    const descEl = document.createElement("div");
-    descEl.className = "endless-mod-desc";
-    descEl.textContent = mod.desc;
-    btn.appendChild(descEl);
-
-    btn.addEventListener("click", () => {
-      tideMod = mod.id;
-      saveData.tideMod = tideMod;
-      persistSaveData();
-      updateStartMenuUI();
-      renderTideModal();
-    });
-    tideGrid.appendChild(btn);
-  }
+  renderModGrid(tideGrid, TIDE_MODS, tideMod, "fog", (id) => {
+    tideMod = id;
+    saveData.tideMod = tideMod;
+    persistSaveData();
+    updateStartMenuUI();
+    renderTideModal();
+  });
 }
 
 if (modeTideBtn) {
@@ -2013,7 +2007,7 @@ function maybeShowLuckyModal() {
   if (!info.active || !luckyModal) return;
   if (luckyTitle) luckyTitle.textContent = `Lucky ${info.dateLabel}!`;
   if (luckyText) {
-    luckyText.textContent = `Jackpot odds have increased for another ${info.daysLeft} ${info.daysLeft === 1 ? "day(s)" : "days"}!`;
+    luckyText.textContent = `Jackpot odds have increased for another ${info.daysLeft} ${info.daysLeft === 1 ? "day" : "days"}!`;
   }
   luckyModal.classList.remove("hidden");
 }
@@ -2034,27 +2028,27 @@ if (luckyModal) {
   });
 }
 
-modeSandboxBtn.addEventListener("click", () => {
+modePolyglotBtn.addEventListener("click", () => {
   closeModeDropup();
-  renderSandboxModal();
-  endlessModal.classList.remove("hidden");
+  renderPolyglotModal();
+  polyglotModal.classList.remove("hidden");
   syncStartMusic();
 });
 
-endlessPlayBtn.addEventListener("click", () => {
-  endlessModal.classList.add("hidden");
+polyglotPlayBtn.addEventListener("click", () => {
+  polyglotModal.classList.add("hidden");
   startMenu.classList.add("hidden");
   syncStartMusic();
-  startSandboxRound();
+  startPolyglotRound();
 });
 
-endlessClose.addEventListener("click", () => {
-  endlessModal.classList.add("hidden");
+polyglotClose.addEventListener("click", () => {
+  polyglotModal.classList.add("hidden");
   syncStartMusic();
 });
-endlessModal.addEventListener("click", (e) => {
-  if (e.target === endlessModal) {
-    endlessModal.classList.add("hidden");
+polyglotModal.addEventListener("click", (e) => {
+  if (e.target === polyglotModal) {
+    polyglotModal.classList.add("hidden");
     syncStartMusic();
   }
 });
@@ -2403,6 +2397,13 @@ function renderSettingsModal() {
       btn.classList.toggle("active", btn.dataset.mode === saveData.dayNightMode);
     }
   }
+  if (aiSettingsBadge) {
+    const ready = typeof isCustomAiReady === "function" && isCustomAiReady();
+    aiSettingsBadge.textContent = ready
+      ? `${CUSTOM_AI_PROVIDERS[customAiConfig.provider].label}`
+      : "OFF";
+    aiSettingsBadge.classList.toggle("active", ready);
+  }
 }
 
 if (settingsBtn) {
@@ -2469,5 +2470,168 @@ if (dayNightGrid) {
     persistSaveData();
     syncDayNightUI();
     renderSettingsModal();
+  });
+}
+
+let aiDraft = null;
+
+function setAiStatus(msg, kind = "") {
+  if (!aiStatusMsg) return;
+  aiStatusMsg.textContent = msg;
+  aiStatusMsg.className = kind;
+}
+
+function renderAiModal() {
+  if (!aiDraft) aiDraft = { ...customAiConfig };
+  const meta = CUSTOM_AI_PROVIDERS[aiDraft.provider] || CUSTOM_AI_PROVIDERS.gemini;
+  if (aiToggleBtn) {
+    aiToggleBtn.textContent = aiDraft.enabled ? "ENABLED" : "DISABLED";
+    aiToggleBtn.classList.toggle("enabled", aiDraft.enabled);
+  }
+  if (aiProviderGrid) {
+    for (const btn of aiProviderGrid.querySelectorAll(".ai-provider-btn")) {
+      btn.classList.toggle("active", btn.dataset.provider === aiDraft.provider);
+    }
+  }
+  if (aiEndpointGroup) aiEndpointGroup.classList.toggle("hidden", !meta.needsEndpoint);
+  if (aiEndpointInput) {
+    aiEndpointInput.placeholder = meta.defaultEndpoint || "https://...";
+    if (aiEndpointInput.value !== aiDraft.endpoint) aiEndpointInput.value = aiDraft.endpoint;
+  }
+  if (aiKeyGroup) aiKeyGroup.classList.toggle("hidden", aiDraft.provider === "ollama");
+  if (aiKeyInput && aiKeyInput.value !== aiDraft.apiKey) {
+    aiKeyInput.value = aiDraft.apiKey;
+  }
+  if (aiModelInput) {
+    aiModelInput.placeholder = meta.modelPlaceholder;
+    if (aiModelInput.value !== aiDraft.model) aiModelInput.value = aiDraft.model;
+  }
+}
+
+function openAiModal() {
+  aiDraft = { ...customAiConfig };
+  renderAiModal();
+  setAiStatus(
+    aiDraft.verified ? `Verified: ${aiDraft.model}` : "Input API and Verify to enable.",
+    aiDraft.verified ? "ok" : ""
+  );
+  aiModal.classList.remove("hidden");
+}
+
+function closeAiModal() {
+  if (aiModal) aiModal.classList.add("hidden");
+  renderSettingsModal();
+}
+
+if (openAiSettingsBtn) {
+  openAiSettingsBtn.addEventListener("click", openAiModal);
+}
+if (aiClose) {
+  aiClose.addEventListener("click", closeAiModal);
+}
+if (aiModal) {
+  aiModal.addEventListener("click", (e) => {
+    if (e.target === aiModal) closeAiModal();
+  });
+}
+
+if (aiToggleBtn) {
+  aiToggleBtn.addEventListener("click", () => {
+    if (!aiDraft) return;
+    if (!aiDraft.verified && !aiDraft.enabled) {
+      setAiStatus("Click Verify first to enable.", "err");
+      return;
+    }
+    aiDraft.enabled = !aiDraft.enabled;
+    customAiConfig = { ...aiDraft };
+    saveCustomAiConfig();
+    renderAiModal();
+    renderSettingsModal();
+    setAiStatus(aiDraft.enabled ? "Custom AI enabled." : "Custom AI disabled.", aiDraft.enabled ? "ok" : "");
+  });
+}
+
+if (aiProviderGrid) {
+  aiProviderGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".ai-provider-btn");
+    if (!btn || !aiDraft) return;
+    const prov = btn.dataset.provider;
+    if (!CUSTOM_AI_PROVIDERS[prov] || prov === aiDraft.provider) return;
+    const meta = CUSTOM_AI_PROVIDERS[prov];
+    aiDraft.provider = prov;
+    aiDraft.endpoint = meta.defaultEndpoint;
+    aiDraft.model = meta.defaultModel;
+    aiDraft.verified = false;
+    aiDraft.enabled = false;
+    renderAiModal();
+    setAiStatus("Enter details and click Verify");
+  });
+}
+
+for (const [el, field] of [
+  [aiEndpointInput, "endpoint"],
+  [aiKeyInput, "apiKey"],
+  [aiModelInput, "model"],
+]) {
+  if (!el) continue;
+  el.addEventListener("input", () => {
+    if (!aiDraft) return;
+    aiDraft[field] = el.value.trim();
+    aiDraft.verified = false;
+    aiDraft.enabled = false;
+    if (aiToggleBtn) {
+      aiToggleBtn.textContent = "DISABLED";
+      aiToggleBtn.classList.remove("enabled");
+    }
+  });
+}
+
+if (aiVerifyBtn) {
+  aiVerifyBtn.addEventListener("click", async () => {
+    if (!aiDraft) return;
+    aiDraft.endpoint = aiEndpointInput ? aiEndpointInput.value.trim() : aiDraft.endpoint;
+    aiDraft.apiKey = aiKeyInput ? aiKeyInput.value.trim() : aiDraft.apiKey;
+    aiDraft.model = aiModelInput ? aiModelInput.value.trim() : aiDraft.model;
+    aiVerifyBtn.disabled = true;
+    setAiStatus("Verifying model connection...");
+    const res = await verifyAndTestCustomAi(aiDraft);
+    aiVerifyBtn.disabled = false;
+    if (!res.ok) {
+      aiDraft.verified = false;
+      aiDraft.enabled = false;
+      customAiConfig = { ...aiDraft };
+      saveCustomAiConfig();
+      renderAiModal();
+      renderSettingsModal();
+      setAiStatus(res.error, "err");
+      return;
+    }
+    aiDraft.verified = true;
+    aiDraft.enabled = true;
+    customAiConfig = { ...aiDraft };
+    customAiCache.clear();
+    saveCustomAiConfig();
+    renderAiModal();
+    renderSettingsModal();
+    setAiStatus(`Verified (tested: (ocean -> island: ${res.reply}) (answer))`, "ok");
+  });
+}
+
+if (aiClearBtn) {
+  aiClearBtn.addEventListener("click", () => {
+    customAiConfig = {
+      enabled: false,
+      provider: "gemini",
+      endpoint: "",
+      model: "gemini-3.8-flash",
+      apiKey: "",
+      verified: false,
+    };
+    aiDraft = { ...customAiConfig };
+    customAiCache.clear();
+    saveCustomAiConfig();
+    renderAiModal();
+    renderSettingsModal();
+    setAiStatus("Cleared saved AI settings.");
   });
 }

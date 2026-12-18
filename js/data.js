@@ -229,7 +229,7 @@ const CHARACTERS = [
     idle: loadImg("assets/OCcharacter.png"),
     jump: loadImg("assets/OCjumpsprite.png"),
     win: loadImg("assets/OCcharacterwin.png"),
-    mist: loadImg("assets/OCmist.png"),
+    dome: loadImg("assets/domeanimation.png"),
   },
   {
     name: "Rip_n00b", 
@@ -240,7 +240,19 @@ const CHARACTERS = [
     accent: "#fef08a",
     idle: loadImg("assets/rip_n00b.png"),     
     jump: loadImg("assets/rip_n00bjump.png"),  
-    win: loadImg("assets/rip_n00b.png"),    
+    win: loadImg("assets/rip_n00b.png"),
+  },
+  {
+    name: "Fox_but_better",
+    rarity: "Mythic",
+    rarityClass: "rarity-mythic",
+    odds: 0.1,
+    color: "#eab308",
+    accent: "#fef08a",
+    idle: loadImg("assets/fox_better.png"),
+    jump: loadImg("assets/fox_betterjump.png"),
+    win: loadImg("assets/foxbighead.png"),
+    winAnim: loadImg("assets/winanimfoxbetter.png"),
   },
 ];
 const startIslandImg = loadImg("assets/startingisland.png");
@@ -350,7 +362,7 @@ const PROFANE_WORDS = new Set([
 ]);
 // no really ignore it.
 
-const SANDBOX_MODS = [
+const POLYGLOT_MODS = [
   { id: "en", label: "English Only", short: "EN", file: "pairs.txt", desc: "Only English Words" },
   { id: "es", label: "Spanish Only", short: "ES", file: "pairs_es.txt", desc: "Only Spanish Words" },
   { id: "fr", label: "French Only", short: "FR", file: "pairs_fr.txt", desc: "Only French Words" },
@@ -360,8 +372,8 @@ const SANDBOX_MODS = [
   { id: "random", label: "Truly Random", short: "RND", file: null, desc: "Any Language..." },
 ];
 
-function getSandboxModObj(id) {
-  return SANDBOX_MODS.find((m) => m.id === id) || SANDBOX_MODS[0];
+function getPolyglotModObj(id) {
+  return POLYGLOT_MODS.find((m) => m.id === id) || POLYGLOT_MODS[0];
 }
 
 const TIDE_MODS = [
@@ -690,7 +702,7 @@ function findClosestInSet(word, wordGroups, maxDist) {
 }
 
 function maybeAutocorrect(word) {
-  if (gameMode === "sandbox" && sandboxMod !== "en") return null;
+  if (gameMode === "polyglot" && polyglotMod !== "en") return null;
   if (!/^[a-z]+$/.test(word) || word.length < 3) return null;
   if (isProfane(word)) return null;
   if (word === daily.start || word === daily.mid || word === daily.end || knownWords.has(word)) return null;
@@ -892,9 +904,13 @@ function aphleionDecode(str) {
     }
     if (typeof parsed.skin !== "number") parsed.skin = 0;
     if (typeof parsed.coins !== "number") parsed.coins = 0;
-    if (typeof parsed.sandboxMod !== "string") {
-      parsed.sandboxMod = typeof parsed.endlessMod === "string" ? parsed.endlessMod : "en";
+    if (typeof parsed.polyglotMod !== "string") {
+      parsed.polyglotMod = typeof parsed.sandboxMod === "string"
+        ? parsed.sandboxMod
+        : (typeof parsed.endlessMod === "string" ? parsed.endlessMod : "en");
     }
+    delete parsed.sandboxMod;
+    delete parsed.endlessMod;
     if (typeof parsed.tideMod !== "string") {
       parsed.tideMod = "standard";
     }
@@ -931,6 +947,7 @@ function aphleionDecode(str) {
       parsed.midCheckpoint = null;
     }
     if (typeof parsed.lastSharedDay !== "number") parsed.lastSharedDay = null;
+    if (!Array.isArray(parsed.dailySharedActions)) parsed.dailySharedActions = [];
     if (typeof parsed.mythicPityCoins !== "number") parsed.mythicPityCoins = 0;
     parsed.mythicPityCoins = Math.max(0, Math.min(1000, parsed.mythicPityCoins));
     return parsed;
@@ -949,7 +966,7 @@ function createDefaultSave(dayIndex) {
     skin: 0,
     coins: 0,
     unlocked: CHARACTERS.map((_, i) => i === 0),
-    sandboxMod: "en",
+    polyglotMod: "en",
     tideMod: "standard",
     endlessBest: 0,
     momentumBest: 0,
@@ -965,6 +982,7 @@ function createDefaultSave(dayIndex) {
     dayNightMode: "auto",
     midCheckpoint: null,
     lastSharedDay: null,
+    dailySharedActions: [],
     mythicPityCoins: 0,
   };
 }
@@ -1027,37 +1045,17 @@ function loadSaveData(today) {
   if (decoded.day !== today) {
     const keepStreak = decoded.lastCompletedDay === today - 1 ? decoded.streak : 0;
     const rolled = {
+      ...createDefaultSave(today),
+      ...decoded,
       day: today,
       puzzleIdx: 0,
       results: [null, null, null],
       streak: keepStreak,
-      lastCompletedDay: decoded.lastCompletedDay,
-      skin: typeof decoded.skin === "number" ? decoded.skin : 0,
-      coins: typeof decoded.coins === "number" ? decoded.coins : 0,
-      unlocked: Array.isArray(decoded.unlocked) ? decoded.unlocked : CHARACTERS.map((_, i) => i === 0),
-      sandboxMod: typeof decoded.sandboxMod === "string"
-        ? decoded.sandboxMod
-        : (typeof decoded.endlessMod === "string" ? decoded.endlessMod : "en"),
-      tideMod: typeof decoded.tideMod === "string" ? decoded.tideMod : "standard",
-      endlessBest: typeof decoded.endlessBest === "number" ? decoded.endlessBest : 0,
-      momentumBest: typeof decoded.momentumBest === "number" ? decoded.momentumBest : 0,
-      tutorialDone: Boolean(decoded.tutorialDone),
-      jackpots: Array.isArray(decoded.jackpots) ? decoded.jackpots : [],
       dailyJackpots: 0,
       dailyFogCoins: 0,
       dailyMomentumCoins: 0,
-      momentumJackpotWeek: typeof decoded.momentumJackpotWeek === "number" ? decoded.momentumJackpotWeek : null,
-      momentumJackpotResetDay: typeof decoded.momentumJackpotResetDay === "number" ? decoded.momentumJackpotResetDay : null,
-      masterVolume: typeof decoded.masterVolume === "number" ? Math.max(0, Math.min(1, decoded.masterVolume)) : 1,
-      volume: typeof decoded.volume === "number" ? Math.max(0, Math.min(1, decoded.volume)) : 1,
-      dayNightMode: ["auto", "morning", "day", "night"].includes(decoded.dayNightMode)
-        ? decoded.dayNightMode
-        : "auto",
+      dailySharedActions: [],
       midCheckpoint: null,
-      lastSharedDay: typeof decoded.lastSharedDay === "number" ? decoded.lastSharedDay : null,
-      mythicPityCoins: typeof decoded.mythicPityCoins === "number"
-        ? Math.max(0, Math.min(1000, decoded.mythicPityCoins))
-        : 0,
     };
     try {
       localStorage.setItem(SAVE_KEY, aphleionEncode(rolled));

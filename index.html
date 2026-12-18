@@ -64,9 +64,9 @@
           <span class="mode-option-title">Momentum</span>
           <span id="mode-momentum-sub" class="mode-option-sub">Find the closest synonym!</span>
         </button> 
-        <button id="mode-endless-btn" class="mode-option" type="button">
+        <button id="mode-polyglot-btn" class="mode-option" type="button">
           <span class="mode-option-title">Polyglot</span>
-          <span id="mode-endless-sub" class="mode-option-sub">English Only</span>
+          <span id="mode-polyglot-sub" class="mode-option-sub">English Only</span>
         </button>
       </div>
         <div id="start-play-row">
@@ -114,15 +114,15 @@
       <div id="chars-grid"></div>
     </div>
   </div>
-  <div id="endless-modal" class="overlay-modal hidden">
-    <div id="endless-panel">
+  <div id="polyglot-modal" class="overlay-modal hidden">
+    <div id="polyglot-panel">
       <div class="modal-head">
         <span class="modal-title">SELECT LANGUAGE</span>
-        <button id="endless-close" class="modal-close" type="button">X</button>
+        <button id="polyglot-close" class="modal-close" type="button">X</button>
       </div>
-      <div id="endless-sub">Pick a word pool for Polyglot Mode</div>
-      <div id="endless-grid"></div>
-      <button id="endless-play-btn" type="button">PLAY POLYGLOT</button>
+      <div id="polyglot-sub">Pick a word pool for Polyglot Mode</div>
+      <div id="polyglot-grid"></div>
+      <button id="polyglot-play-btn" type="button">PLAY POLYGLOT</button>
     </div>
   </div>
   <div id="tide-modal" class="overlay-modal hidden">
@@ -175,9 +175,59 @@
           <button class="daynight-btn" type="button" data-mode="night">Night</button>
         </div>
       </div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-label">CUSTOM AI JUDGE</span>
+          <span id="ai-settings-badge">OFF</span>
+        </div>
+        <button id="open-ai-settings-btn" type="button">Add An External API</button>
+      </div>
       <a id="github-link" href="https://github.com/APPishere/hopstone" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
         <img src="assets/githublogo.png" alt="GitHub" />
       </a>
+    </div>
+  </div>
+  <div id="ai-modal" class="overlay-modal hidden">
+    <div id="ai-panel">
+      <div class="modal-head">
+        <span class="modal-title">CUSTOM AI JUDGE</span>
+        <button id="ai-close" class="modal-close" type="button">X</button>
+      </div>
+      <div id="ai-sub">Optional fallback, everything is 100% locally saved</div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-label">STATUS</span>
+          <button id="ai-toggle-btn" type="button">DISABLED</button>
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-label">PROVIDER</span>
+        </div>
+        <div id="ai-provider-grid">
+          <button class="ai-provider-btn" type="button" data-provider="gemini">Gemini</button>
+          <button class="ai-provider-btn" type="button" data-provider="openrouter">OpenRouter</button>
+          <button class="ai-provider-btn" type="button" data-provider="ollama">Ollama (Local)</button>
+          <button class="ai-provider-btn" type="button" data-provider="custom">Custom API</button>
+        </div>
+      </div>
+      <div id="ai-endpoint-group" class="settings-group hidden">
+        <label class="settings-label" for="ai-endpoint-input">ENDPOINT URL</label>
+        <input id="ai-endpoint-input" class="ai-field-input" type="text" placeholder="http://localhost:11434" autocomplete="off" spellcheck="false" />
+      </div>
+      <div id="ai-key-group" class="settings-group">
+        <label class="settings-label" for="ai-key-input">API KEY</label>
+        <input id="ai-key-input" class="ai-field-input" type="password" placeholder="Paste API key..." autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="settings-group">
+        <label class="settings-label" for="ai-model-input">MODEL</label>
+        <input id="ai-model-input" class="ai-field-input" type="text" placeholder="gemini-3.8-flash" autocomplete="off" spellcheck="false" />
+      </div>
+      <div id="ai-status-msg"></div>
+      <div id="ai-actions-row">
+        <button id="ai-verify-btn" type="button">Verify</button>
+        <button id="ai-clear-btn" type="button">Disable (clear)</button>
+      </div>
     </div>
   </div>
   <button id="settings-btn" class="hidden" type="button" aria-label="Settings">

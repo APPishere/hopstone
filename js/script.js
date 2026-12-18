@@ -2,6 +2,16 @@
 // shout out to lara croft for the idea of jill craft
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
+const fxCanvas = document.createElement("canvas");
+fxCanvas.id = "fx-overlay-canvas";
+fxCanvas.style.position = "fixed";
+fxCanvas.style.inset = "0";
+fxCanvas.style.width = "100vw";
+fxCanvas.style.height = "100dvh";
+fxCanvas.style.pointerEvents = "none";
+fxCanvas.style.zIndex = "60";
+document.body.appendChild(fxCanvas);
+const fxCtx = fxCanvas.getContext("2d");
 const inputBar = document.getElementById("input-bar");
 const input = document.getElementById("wordInput");
 const linkBtn = document.getElementById("linkBtn");
@@ -48,6 +58,9 @@ function resize() {
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   ctx.imageSmoothingEnabled = false;
+  if (fxCanvas.width !== w) fxCanvas.width = w;
+  if (fxCanvas.height !== h) fxCanvas.height = h;
+  fxCtx.imageSmoothingEnabled = false;
 
   if (window.visualViewport) {
     const vv = window.visualViewport;
@@ -92,16 +105,16 @@ input.disabled = true;
 
 
 let gameMode = "daily";
-let sandboxMod = getSandboxModObj(saveData.sandboxMod).id;
+let polyglotMod = getPolyglotModObj(saveData.polyglotMod).id;
 let tideMod = getTideModObj(saveData.tideMod).id;
-let sandboxSolved = 0;
+let polyglotSolved = 0;
 let boomerangSolved = 0;
 let momentumSolved = 0;
 let risingTidesRound = 0;
 let risingTidesSolved = 0;
 let risingTidesBonusThisRun = 0;
 let startingRisingTides = false;
-let startingSandbox = false;
+let startingPolyglot = false;
 let startingBoomerang = false;
 function getWeekIndex() {
   return Math.floor((getDayIndex() + 4) / 7);
@@ -142,7 +155,7 @@ const langGraphCache = new Map();
 
 async function loadLangGraph(langId) {
   if (langGraphCache.has(langId)) return langGraphCache.get(langId);
-  const mod = getSandboxModObj(langId);
+  const mod = getPolyglotModObj(langId);
   if (!mod.file) return { words: [], adj: new Map() };
   if (langId === "en" && englishAdj.size > 0) {
     const words = Array.from(englishAdj.keys()).filter(
@@ -234,9 +247,9 @@ async function pickBfsPair(langId) {
   return start !== end ? { start, end, par: 0, startLang: langId, endLang: langId } : null;
 }
 
-async function pickSandboxPair() {
-  const langs = SANDBOX_MODS.filter((m) => m.file);
-  if (sandboxMod === "random") {
+async function pickPolyglotPair() {
+  const langs = POLYGLOT_MODS.filter((m) => m.file);
+  if (polyglotMod === "random") {
     const langA = langs[Math.floor(Math.random() * langs.length)];
     const langB = langs[Math.floor(Math.random() * langs.length)];
     const [dataA, dataB] = await Promise.all([loadLangGraph(langA.id), loadLangGraph(langB.id)]);
@@ -249,25 +262,25 @@ async function pickSandboxPair() {
       if (end !== start) return { start, end, par: 0, startLang: langA.id, endLang: langB.id };
     }
   } else {
-    if (sandboxMod === "en" && Math.random() < 0.1) {
+    if (polyglotMod === "en" && Math.random() < 0.1) {
       const { words, adj } = await loadLangGraph("en");
       if (words.length >= 10) {
         const hubs = words.filter((w) => !BANNED_HUBS.has(w) && !isProfane(w) && /^[a-z]+$/.test(w) && (adj.get(w)?.length || 0) >= 8);
         const pool = hubs.length >= 10 ? hubs : words;
-        const midSandbox = pickSeededMidPuzzle(Math.random, pool, adj, new Set());
-        if (midSandbox) {
+        const midPolyglot = pickSeededMidPuzzle(Math.random, pool, adj, new Set());
+        if (midPolyglot) {
           return {
-            start: midSandbox.start,
-            mid: midSandbox.mid,
-            end: midSandbox.end,
-            par: midSandbox.par,
+            start: midPolyglot.start,
+            mid: midPolyglot.mid,
+            end: midPolyglot.end,
+            par: midPolyglot.par,
             startLang: "en",
             endLang: "en",
           };
         }
       }
     }
-    const pair = await pickBfsPair(sandboxMod);
+    const pair = await pickBfsPair(polyglotMod);
     if (pair) return pair;
   }
   const enPair = await pickBfsPair("en");
@@ -541,7 +554,7 @@ function spawnMythic2Spark(x, y, charSize) {
 }
 let replayBtnRect = null;
 let menuBtnRect = null;
-let sandboxWinModRect = null;
+let winModBtnRect = null;
 let wonUnderParThisRun = false;
 let dailyPayoutThisRun = 0;
 let afkSeconds = 0;
@@ -573,10 +586,14 @@ function getCoinPillPos() {
   };
 }
 
-function startJackpotCoinBurst() {
+function startJackpotCoinBurst(originX, originY) {
   const pill = getCoinPillPos();
-  const sx = canvas.width / 2 + (jeff.x + JEFF_W / 2 - camX) * zoom;
-  const sy = canvas.height / 2 + (jeff.y + JEFF_H * 0.35 - camY) * zoom;
+  const sx = typeof originX === "number"
+    ? originX
+    : canvas.width / 2 + (jeff.x + JEFF_W / 2 - camX) * zoom;
+  const sy = typeof originY === "number"
+    ? originY
+    : canvas.height / 2 + (jeff.y + JEFF_H * 0.35 - camY) * zoom;
   const totalGain = Math.max(0, jackpotCoinAfter - jackpotCoinBefore);
   const coinCount = totalGain <= 0 ? 0 : Math.min(10, totalGain);
   const baseVal = coinCount > 0 ? Math.floor(totalGain / coinCount) : 0;
@@ -677,6 +694,8 @@ function updateJackpotCoinAnim(dt) {
 }
 
 function drawJackpotCoinAnim() {
+  fxCtx.setTransform(1, 0, 0, 1, 0, 0);
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
   if (!jackpotCoinAnim.active) return;
   const pill = getCoinPillPos();
   const t = jackpotCoinAnim.timer;
@@ -686,44 +705,44 @@ function drawJackpotCoinAnim() {
   const alpha = Math.max(0, 1 - outP);
   const scale = 1 + jackpotCoinAnim.plusPop * 0.14;
 
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.translate(pill.x, pill.y + slideOffset);
-  ctx.scale(scale, scale);
+  fxCtx.save();
+  fxCtx.globalAlpha = alpha;
+  fxCtx.translate(pill.x, pill.y + slideOffset);
+  fxCtx.scale(scale, scale);
 
   const countStr = `${jackpotCoinAnim.shownCoins}`;
   const bonusStr = `+${jackpotCoinAnim.bonus ?? 5}`;
-  ctx.font = "bold 16px monospace";
-  const countW = ctx.measureText(countStr).width;
-  const bonusW = ctx.measureText(bonusStr).width;
+  fxCtx.font = "bold 16px monospace";
+  const countW = fxCtx.measureText(countStr).width;
+  const bonusW = fxCtx.measureText(bonusStr).width;
   const pillW = 30 + countW + 10 + bonusW + 16;
   const pillH = 34;
 
-  ctx.fillStyle = "rgba(20, 36, 51, 0.96)";
-  ctx.strokeStyle = "#ffd166";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 9);
-  ctx.fill();
-  ctx.stroke();
+  fxCtx.fillStyle = "rgba(20, 36, 51, 0.96)";
+  fxCtx.strokeStyle = "#ffd166";
+  fxCtx.lineWidth = 3;
+  fxCtx.beginPath();
+  fxCtx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 9);
+  fxCtx.fill();
+  fxCtx.stroke();
 
   const dotX = -pillW / 2 + 17;
-  ctx.fillStyle = "#ffd166";
-  ctx.strokeStyle = "#090d12";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(dotX, 0, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
+  fxCtx.fillStyle = "#ffd166";
+  fxCtx.strokeStyle = "#090d12";
+  fxCtx.lineWidth = 2;
+  fxCtx.beginPath();
+  fxCtx.arc(dotX, 0, 7, 0, Math.PI * 2);
+  fxCtx.fill();
+  fxCtx.stroke();
 
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#f4f8fb";
-  ctx.fillText(countStr, dotX + 13, 1);
+  fxCtx.textBaseline = "middle";
+  fxCtx.textAlign = "left";
+  fxCtx.fillStyle = "#f4f8fb";
+  fxCtx.fillText(countStr, dotX + 13, 1);
 
-  ctx.fillStyle = "#ffd166";
-  ctx.fillText(bonusStr, dotX + 13 + countW + 10, 1);
-  ctx.restore();
+  fxCtx.fillStyle = "#ffd166";
+  fxCtx.fillText(bonusStr, dotX + 13 + countW + 10, 1);
+  fxCtx.restore();
 
   for (let i = 0; i < jackpotCoinAnim.coins.length; i++) {
     const c = jackpotCoinAnim.coins[i];
@@ -737,30 +756,30 @@ function drawJackpotCoinAnim() {
     const rX = Math.max(3, Math.abs(Math.cos(t * 14 + i)) * 9);
     const rY = 9;
 
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.fillStyle = "#ffd166";
-    ctx.strokeStyle = "#090d12";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(-rX, -rY, rX * 2, rY * 2, Math.min(rX, rY));
-    ctx.fill();
-    ctx.stroke();
+    fxCtx.save();
+    fxCtx.translate(cx, cy);
+    fxCtx.fillStyle = "#ffd166";
+    fxCtx.strokeStyle = "#090d12";
+    fxCtx.lineWidth = 2.5;
+    fxCtx.beginPath();
+    fxCtx.roundRect(-rX, -rY, rX * 2, rY * 2, Math.min(rX, rY));
+    fxCtx.fill();
+    fxCtx.stroke();
 
     if (rX > 4.5) {
-      ctx.fillStyle = "#fff3b0";
-      ctx.fillRect(-1.5, -rY + 3, 3, rY * 2 - 6);
+      fxCtx.fillStyle = "#fff3b0";
+      fxCtx.fillRect(-1.5, -rY + 3, 3, rY * 2 - 6);
     }
-    ctx.restore();
+    fxCtx.restore();
   }
 
   for (let i = 0; i < jackpotCoinAnim.sparks.length; i++) {
     const s = jackpotCoinAnim.sparks[i];
-    ctx.globalAlpha = Math.max(0, Math.min(1, s.life / s.maxLife));
-    ctx.fillStyle = s.color;
-    ctx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+    fxCtx.globalAlpha = Math.max(0, Math.min(1, s.life / s.maxLife));
+    fxCtx.fillStyle = s.color;
+    fxCtx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
   }
-  ctx.globalAlpha = 1;
+  fxCtx.globalAlpha = 1;
 }
 
 const introTotalW = endIslandX + ISLAND_W;
@@ -933,7 +952,7 @@ function shouldPlayStartMusic() {
     shareModal.classList.contains("hidden") &&
     shopModal.classList.contains("hidden") &&
     charsModal.classList.contains("hidden") &&
-    endlessModal.classList.contains("hidden") &&
+    polyglotModal.classList.contains("hidden") &&
     (!tideModal || tideModal.classList.contains("hidden")) &&
     (!luckyModal || luckyModal.classList.contains("hidden"))
   );
@@ -1062,10 +1081,10 @@ function startTideSink() {
   }
 }
 
-function triggerTideGameOver() {
-  state = "gameover";
-  winLanded = true;
+function resetEndScreenState(landed = false) {
+  winLanded = landed;
   winAnimTimer = 0;
+  winStarPopped = [false, false, false];
   winParticles = [];
   winBgParticles = [];
   winNinjaPoofed = false;
@@ -1075,7 +1094,10 @@ function triggerTideGameOver() {
   winRecoil = 0;
   replayBtnRect = null;
   menuBtnRect = null;
-  sandboxWinModRect = null;
+  winModBtnRect = null;
+}
+
+function hideGameplayHud() {
   if (isMobileDevice()) input.blur();
   input.style.display = "none";
   linkBtn.style.display = "none";
@@ -1083,9 +1105,24 @@ function triggerTideGameOver() {
   if (gameMenuBtn) gameMenuBtn.style.display = "none";
   hintWrap.classList.remove("click-open");
   hintWrap.classList.remove("hover-open");
+}
+
+function triggerGameOver(saveEndlessBest = false) {
+  state = "gameover";
+  resetEndScreenState(true);
+  hideGameplayHud();
+  if (saveEndlessBest && hops > (saveData.endlessBest || 0)) {
+    saveData.endlessBest = hops;
+    persistSaveData();
+    updateStartMenuUI();
+  }
   updateSkipBtn();
   updateSettingsBtn();
   syncGameAudio();
+}
+
+function triggerTideGameOver() {
+  triggerGameOver(false);
 }
 
 function getEndlessMinLength(stoneCount) {
@@ -1104,34 +1141,7 @@ function getEndlessMaxLength(stoneCount) {
 }
 
 function triggerEndlessGameOver() {
-  state = "gameover";
-  winLanded = true;
-  winAnimTimer = 0;
-  winParticles = [];
-  winBgParticles = [];
-  winNinjaPoofed = false;
-  winSmokeTimer = 0;
-  winEffectTimer = 0;
-  winNextShotTime = 0.32;
-  winRecoil = 0;
-  replayBtnRect = null;
-  menuBtnRect = null;
-  sandboxWinModRect = null;
-  if (isMobileDevice()) input.blur();
-  input.style.display = "none";
-  linkBtn.style.display = "none";
-  hintWrap.style.display = "none";
-  if (gameMenuBtn) gameMenuBtn.style.display = "none";
-  hintWrap.classList.remove("click-open");
-  hintWrap.classList.remove("hover-open");
-  if (hops > (saveData.endlessBest || 0)) {
-    saveData.endlessBest = hops;
-    persistSaveData();
-    updateStartMenuUI();
-  }
-  updateSkipBtn();
-  updateSettingsBtn();
-  syncGameAudio();
+  triggerGameOver(true);
 }
 
 function getMomentumResult(ok, score, inPairs, aiFailed, mult = 1, hasApi = false) {
@@ -1166,10 +1176,10 @@ function resetAfk() {
 
 function hasSubstrExploit(word) {
   if (knownWords.has(word)) return false;
-  if ((gameMode !== "sandbox" || sandboxMod === "en") && dictWords.size > 0 && dictWords.has(word)) {
+  if ((gameMode !== "polyglot" || polyglotMod === "en") && dictWords.size > 0 && dictWords.has(word)) {
     return false;
   }
-  if (gameMode === "sandbox" && sandboxMod !== "en") {
+  if (gameMode === "polyglot" && polyglotMod !== "en") {
     for (const data of langGraphCache.values()) {
       if (data.adj.has(word)) return false;
     }
@@ -1271,7 +1281,7 @@ async function submitWord() {
     gameMode !== "momentum" &&
     (!hasMidIsland || midReached) &&
     (word === daily.end ||
-      (gameMode === "sandbox" && normalizeForHub(word) === normalizeForHub(daily.end)));
+      (gameMode === "polyglot" && normalizeForHub(word) === normalizeForHub(daily.end)));
 
   if (!isFinalGoalCheck && usedWords.has(word)) {
     showNotice(gameMode === "boomerang" && midReached ? "Already used (burned!)" : "Already used");
@@ -1330,7 +1340,7 @@ async function submitWord() {
   checkingWord = true;
   let ok = false;
   try {
-    const isEnglishMode = gameMode !== "sandbox" || sandboxMod === "en";
+    const isEnglishMode = gameMode !== "polyglot" || polyglotMod === "en";
     if (gameMode !== "tutorial" && !isFinalGoalCheck && isEnglishMode) {
       const realWord = await isRecognizedEnglishWord(word);
       if (!realWord) {
@@ -1338,7 +1348,7 @@ async function submitWord() {
       }
     }
     if (ok !== "unrecognized") {
-      const timeoutMs = aiState === "ready" ? 8000 : 18000;
+      const timeoutMs = aiState === "ready" ? (isCustomAiReady() ? 13000 : 8000) : 18000;
       ok = await Promise.race([
         isLinked(currentWord, word),
         new Promise((resolve) => setTimeout(() => resolve("unverified"), timeoutMs)),
@@ -1447,27 +1457,9 @@ async function submitWord() {
       updateStartMenuUI();
     }
 
-    winLanded = false;
-    winAnimTimer = 0;
-    winStarPopped = [false, false, false];
-    winParticles = [];
-    winBgParticles = [];
-    winNinjaPoofed = false;
-    winSmokeTimer = 0;
-    winEffectTimer = 0;
-    winNextShotTime = 0.32;
-    winRecoil = 0;
-    replayBtnRect = null;
-    menuBtnRect = null;
-    sandboxWinModRect = null;
-    if (isMobileDevice()) input.blur();
+    resetEndScreenState(false);
     input.disabled = true;
-    input.style.display = "none";
-    linkBtn.style.display = "none";
-    hintWrap.style.display = "none";
-    if (gameMenuBtn) gameMenuBtn.style.display = "none";
-    hintWrap.classList.remove("click-open");
-    hintWrap.classList.remove("hover-open");
+    hideGameplayHud();
     updateSkipBtn();
 
     const jumpDur = Math.max(0.58, (res.distMeters / MOMENTUM_MAX_M) * 10.0);
@@ -1540,7 +1532,7 @@ async function submitWord() {
     hasMidIsland &&
     !midReached &&
     (word === daily.mid ||
-      (gameMode === "sandbox" && normalizeForHub(word) === normalizeForHub(daily.mid)));
+      (gameMode === "polyglot" && normalizeForHub(word) === normalizeForHub(daily.mid)));
 
   if (reachedMid) {
     midJackpot = isJackpot;
@@ -1590,7 +1582,7 @@ async function submitWord() {
     gameMode !== "momentum" &&
     (!hasMidIsland || midReached) &&
     (word === daily.end ||
-      (gameMode === "sandbox" && normalizeForHub(word) === normalizeForHub(daily.end)));
+      (gameMode === "polyglot" && normalizeForHub(word) === normalizeForHub(daily.end)));
 
   if (reachedGoal) {
     goalJackpot = isJackpot;
@@ -1605,25 +1597,8 @@ async function submitWord() {
     const goalJeffY = gameMode === "boomerang" ? JEFF_START_Y : -127;
     startJumpTo(goalJeffX, goalJeffY);
     state = "won";
-    winLanded = false;
-    winAnimTimer = 0;
-    winStarPopped = [false, false, false];
-    winParticles = [];
-    winBgParticles = [];
-    winNinjaPoofed = false;
-    winSmokeTimer = 0;
-    winEffectTimer = 0;
-    winNextShotTime = 0.32;
-    winRecoil = 0;
-    replayBtnRect = null;
-    menuBtnRect = null;
-    if (isMobileDevice()) input.blur();
-    input.style.display = "none";
-    linkBtn.style.display = "none";
-    hintWrap.style.display = "none";
-    if (gameMenuBtn) gameMenuBtn.style.display = "none";
-    hintWrap.classList.remove("click-open");
-    hintWrap.classList.remove("hover-open");
+    resetEndScreenState(false);
+    hideGameplayHud();
 
     if (gameMode === "tutorial") {
       if (!saveData.tutorialDone) {
@@ -1633,8 +1608,8 @@ async function submitWord() {
       }
       tutorialWaitJump = null;
       setTutorialStep(null);
-    } else if (gameMode === "sandbox") {
-      sandboxSolved++;
+    } else if (gameMode === "polyglot") {
+      polyglotSolved++;
     } else if (gameMode === "boomerang") {
       boomerangSolved++;
     } else if (gameMode === "risingtides") {
@@ -1786,16 +1761,16 @@ function spawnWinConfetti() {
 }
 
 function getWinCardLayout() {
-  const isSandbox = gameMode === "sandbox";
+  const isPolyglot = gameMode === "polyglot";
   const isEndless = gameMode === "endless";
   const isRisingTides = gameMode === "risingtides";
   const isBoomerang = gameMode === "boomerang";
   const isMomentum = gameMode === "momentum";
   const isTutorialWin = gameMode === "tutorial";
-  const allDone = !isSandbox && !isEndless && !isRisingTides && !isBoomerang && !isMomentum && !isTutorialWin && saveData.results.every(Boolean);
-  const showMenuBtn = !isTutorialWin && (isSandbox || isEndless || isRisingTides || isBoomerang || isMomentum || !(currentPuzzleIndex < 2 && !allDone));
+  const allDone = !isPolyglot && !isEndless && !isRisingTides && !isBoomerang && !isMomentum && !isTutorialWin && saveData.results.every(Boolean);
+  const showMenuBtn = !isTutorialWin && (isPolyglot || isEndless || isRisingTides || isBoomerang || isMomentum || !(currentPuzzleIndex < 2 && !allDone));
   const cardW = Math.min(350, canvas.width - 32);
-  const cardH = isSandbox || isRisingTides ? 306 : isEndless || isBoomerang || isMomentum ? 300 : showMenuBtn ? 388 : 338;
+  const cardH = isPolyglot || isRisingTides ? 306 : isEndless || isBoomerang || isMomentum ? 300 : showMenuBtn ? 388 : 338;
   const cardX = (canvas.width - cardW) / 2;
   const cardY = Math.max(64, (canvas.height - cardH) / 2 - 10);
   const sideSpace = cardX >= 140;
@@ -1810,7 +1785,7 @@ function getWinCardLayout() {
     : Math.max(charSize * 0.46, cardY - charSize * 0.05);
   const rot = sideSpace ? -0.16 : -0.14;
   return {
-    isSandbox,
+    isPolyglot,
     isEndless,
     isRisingTides,
     isBoomerang,
@@ -2065,18 +2040,7 @@ function resetGame() {
   penaltyFlashTimer = 0;
   noticeText = "";
   noticeTimer = 0;
-  winLanded = false;
-  winAnimTimer = 0;
-  winStarPopped = [false, false, false];
-  winParticles = [];
-  winBgParticles = [];
-  winNinjaPoofed = false;
-  winSmokeTimer = 0;
-  winEffectTimer = 0;
-  winNextShotTime = 0.32;
-  winRecoil = 0;
-  replayBtnRect = null;
-  menuBtnRect = null;
+  resetEndScreenState(false);
   wonUnderParThisRun = false;
   dailyPayoutThisRun = 0;
   afkSeconds = 0;
@@ -2223,7 +2187,7 @@ function resetGame() {
   hintWrap.style.display = "";
   if (gameMenuBtn) gameMenuBtn.style.display = "";
   updateSettingsBtn();
-  sandboxWinModRect = null;
+  winModBtnRect = null;
   camPanOffset = 0;
   isDraggingCam = false;
   dragPointerId = null;
@@ -2360,16 +2324,16 @@ function startEndlessRound() {
   loadHintMeanings();
 }
 
-async function startSandboxRound() {
-  if (startingSandbox) return;
-  startingSandbox = true;
-  gameMode = "sandbox";
+async function startPolyglotRound() {
+  if (startingPolyglot) return;
+  startingPolyglot = true;
+  gameMode = "polyglot";
   try {
-    daily = await pickSandboxPair();
+    daily = await pickPolyglotPair();
     resetGame();
     loadHintMeanings();
   } finally {
-    startingSandbox = false;
+    startingPolyglot = false;
   }
 }
 
@@ -2393,7 +2357,7 @@ function goToMenu() {
   closeShareModal();
   if (confirmQuitModal) confirmQuitModal.classList.add("hidden");
   if (confirmSkipModal) confirmSkipModal.classList.add("hidden");
-  endlessModal.classList.add("hidden");
+  polyglotModal.classList.add("hidden");
   if (tideModal) tideModal.classList.add("hidden");
   afkSeconds = 0;
   jackpotPending = false;
@@ -2419,6 +2383,7 @@ function goToMenu() {
   hintWrap.style.display = "none";
   if (gameMenuBtn) gameMenuBtn.style.display = "none";
   if (settingsModal) settingsModal.classList.add("hidden");
+  if (aiModal) aiModal.classList.add("hidden");
   updateStartMenuUI();
   startMenu.classList.remove("hidden");
   syncStartMusic();
@@ -2474,8 +2439,8 @@ canvas.addEventListener("click", (e) => {
       if (tutorialActive) setTutorialStep("open_shop");
     } else if (gameMode === "endless") {
       startEndlessRound();
-    } else if (gameMode === "sandbox") {
-      startSandboxRound();
+    } else if (gameMode === "polyglot") {
+      startPolyglotRound();
     } else if (gameMode === "boomerang") {
       startBoomerangRound();
     } else if (gameMode === "momentum") {
@@ -2496,13 +2461,13 @@ canvas.addEventListener("click", (e) => {
         openRecapModal();
       }
     }
-  } else if (isInsideRect(sandboxWinModRect, e.clientX, e.clientY)) {
+  } else if (isInsideRect(winModBtnRect, e.clientX, e.clientY)) {
     if (gameMode === "risingtides") {
       renderTideModal();
       tideModal.classList.remove("hidden");
     } else {
-      renderSandboxModal();
-      endlessModal.classList.remove("hidden");
+      renderPolyglotModal();
+      polyglotModal.classList.remove("hidden");
     }
   } else if (isInsideRect(menuBtnRect, e.clientX, e.clientY)) {
     goToMenu();
@@ -2515,10 +2480,11 @@ function anyModalOpen() {
     !shareModal.classList.contains("hidden") ||
     !shopModal.classList.contains("hidden") ||
     !charsModal.classList.contains("hidden") ||
-    !endlessModal.classList.contains("hidden") ||
+    !polyglotModal.classList.contains("hidden") ||
     (tideModal && !tideModal.classList.contains("hidden")) ||
     (luckyModal && !luckyModal.classList.contains("hidden")) ||
     (settingsModal && !settingsModal.classList.contains("hidden")) ||
+    (aiModal && !aiModal.classList.contains("hidden")) ||
     (confirmQuitModal && !confirmQuitModal.classList.contains("hidden")) ||
     (confirmSkipModal && !confirmSkipModal.classList.contains("hidden"))
   );
@@ -2530,11 +2496,11 @@ function skipCurrentPuzzle() {
   saveData.coins -= 5;
   dailyPayoutThisRun = 0;
   wonUnderParThisRun = false;
-  if (gameMode === "sandbox") {
+  if (gameMode === "polyglot") {
     persistSaveData();
     updateStartMenuUI();
     resetAfk();
-    startSandboxRound();
+    startPolyglotRound();
     return;
   }
   const prev = saveData.results[currentPuzzleIndex];
@@ -2633,6 +2599,18 @@ function stopCamDrag(e) {
 window.addEventListener("pointerup", stopCamDrag);
 window.addEventListener("pointercancel", stopCamDrag);
 
+canvas.addEventListener("wheel", (e) => {
+  if (state !== "playing" || anyModalOpen() || jackpotActive || jackpotPending) return;
+  if (tutorialActive && tutorialStep !== "playing_free") return;
+  e.preventDefault();
+  resetAfk();
+  const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  camPanOffset += delta / Math.max(0.1, zoom);
+  clampCamPanOffset();
+  if (camPanOffset > -10 && delta > 0) camPanOffset = 0;
+  updateCenterCamBtn();
+}, { passive: false });
+
 centerCamBtn.addEventListener("click", () => {
   camPanOffset = 0;
   isDraggingCam = false;
@@ -2644,7 +2622,7 @@ canvas.addEventListener("mousemove", (e) => {
   if (
     (state === "won" || state === "gameover") &&
     (isInsideRect(replayBtnRect, e.clientX, e.clientY) ||
-      isInsideRect(sandboxWinModRect, e.clientX, e.clientY) ||
+      isInsideRect(winModBtnRect, e.clientX, e.clientY) ||
       isInsideRect(menuBtnRect, e.clientX, e.clientY))
   ) {
     canvas.style.cursor = "pointer";
@@ -2983,10 +2961,8 @@ function update(dt, rawDt) {
         } else {
           if (!ocCutscene.shattered && ocCutscene.t >= 2.5) {
             ocCutscene.shattered = true;
-            spawnOcDomeShards(ocL.charCx, ocL.charCy + ocL.charSize * 0.52, ocL.charSize * 1.18);
-          }
-          if (!ocCutscene.vanished && ocCutscene.t >= 2.9) {
             ocCutscene.vanished = true;
+            spawnOcDomeShards(ocL.charCx, ocL.charCy + ocL.charSize * 0.52, ocL.charSize * 1.18);
             spawnNinjaPoof(ocL.charCx, ocL.charCy, ocL.charSize);
           }
           for (let i = ocCutscene.shards.length - 1; i >= 0; i--) {
@@ -3090,6 +3066,10 @@ function update(dt, rawDt) {
           winEffectTimer = 0;
           spawnMythic2Spark(layout.charCx, layout.charCy + charBob, layout.charSize);
         }
+      }
+      if (state === "won" && activeChar.winAnim && !winNinjaPoofed && winAnimTimer >= 1.05) {
+        winNinjaPoofed = true;
+        spawnNinjaPoof(layout.charCx, layout.charCy + charBob - layout.charSize * 0.14, layout.charSize * 0.85);
       }
       if (
         gameMode === "tutorial" &&
@@ -3499,14 +3479,13 @@ function draw() {
         ctx.fillText(hops === 0 ? "Closest Synonyms" : `Dist: ${liveDist}m`, 20, hudY);
         ctx.fillText(`Reach: ${daily.end}`, 20, hudY + hudFont + 8);
       } else {
-        if (gameMode === "sandbox" && !daily.par) {
+        if (gameMode === "polyglot" && !daily.par) {
           ctx.fillText(`Hops: ${hops}  Polyglot`, 20, hudY);
         } else {
           ctx.fillText(`Hops: ${hops}  Target: ${daily.par}`, 20, hudY);
         }
         const activeGoal = daily.mid && !midReached ? daily.mid : daily.end;
-        const suffix = gameMode === "boomerang" && midReached ? "" : "";
-        ctx.fillText(`Reach: ${activeGoal}${suffix}`, 20, hudY + hudFont + 8);
+        ctx.fillText(`Reach: ${activeGoal}`, 20, hudY + hudFont + 8);
       }
     }
 
@@ -3676,42 +3655,51 @@ function draw() {
     if (!ocCutscene.vanished) {
       ctx.save();
       ctx.translate(charCx + shakeX, charCy + shakeY);
-      const isMistPhase = !ocCutscene.reducedMotion && ot >= 2.5;
-      if (isMistPhase && activeChar.mist && isReady(activeChar.mist)) {
-        ctx.drawImage(activeChar.mist, -charSize / 2, -charSize / 2, charSize, charSize);
-      } else if (isMistPhase) {
-        ctx.globalAlpha = 0.72;
-        const mistSprite = getTintedSprite(activeChar, "#7dd3fc");
-        if (mistSprite) {
-          ctx.drawImage(mistSprite, -charSize / 2, -charSize / 2, charSize, charSize);
-        }
-      } else {
-        const signImg = activeChar.win && isReady(activeChar.win) ? activeChar.win : activeChar.idle;
-        if (isReady(signImg)) {
-          ctx.drawImage(signImg, -charSize / 2, -charSize / 2, charSize, charSize);
-        }
+      const signImg = activeChar.win && isReady(activeChar.win) ? activeChar.win : activeChar.idle;
+      if (isReady(signImg)) {
+        ctx.drawImage(signImg, -charSize / 2, -charSize / 2, charSize, charSize);
       }
       ctx.restore();
     }
 
     if (!ocCutscene.reducedMotion && ot >= 1.75 && ot < 2.5) {
-      const riseP = ot < 2.2 ? (ot - 1.75) / 0.45 : 1;
-      const clipTop = domeBaseY - domeR * riseP;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(charCx - domeR - 6, clipTop, domeR * 2 + 12, domeBaseY - clipTop + 2);
-      ctx.clip();
+      if (activeChar.dome && isReady(activeChar.dome)) {
+        const riseP = ot < 2.2 ? (ot - 1.75) / 0.45 : 1;
+        const frame = Math.min(7, Math.floor(riseP * 8));
+        const fw = activeChar.dome.naturalWidth / 8;
+        const fh = activeChar.dome.naturalHeight;
+        const domeW = domeR * 2;
+        const domeH = domeR;
+        ctx.drawImage(
+          activeChar.dome,
+          frame * fw,
+          0,
+          fw,
+          fh,
+          Math.round(charCx - domeW / 2),
+          Math.round(domeBaseY - domeH),
+          Math.round(domeW),
+          Math.round(domeH)
+        );
+      } else {
+        const riseP = ot < 2.2 ? (ot - 1.75) / 0.45 : 1;
+        const clipTop = domeBaseY - domeR * riseP;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(charCx - domeR - 6, clipTop, domeR * 2 + 12, domeBaseY - clipTop + 2);
+        ctx.clip();
 
-      ctx.fillStyle = "#030408";
-      ctx.beginPath();
-      ctx.arc(charCx, domeBaseY, domeR, Math.PI, 0, false);
-      ctx.closePath();
-      ctx.fill();
+        ctx.fillStyle = "#030408";
+        ctx.beginPath();
+        ctx.arc(charCx, domeBaseY, domeR, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
 
-      ctx.strokeStyle = "rgba(192, 132, 252, 0.55)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
+        ctx.strokeStyle = "rgba(192, 132, 252, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     for (let i = 0; i < ocCutscene.shards.length; i++) {
@@ -3748,7 +3736,7 @@ function draw() {
 
     const layout = getWinCardLayout();
     const {
-      isSandbox,
+      isPolyglot,
       isEndless,
       isRisingTides,
       isBoomerang,
@@ -3839,7 +3827,12 @@ function draw() {
         }
       }
       const winImg = activeChar.win && isReady(activeChar.win) ? activeChar.win : activeChar.idle;
-      if (isReady(winImg)) {
+      if (state === "won" && activeChar.winAnim && isReady(activeChar.winAnim) && winAnimTimer >= 0.45) {
+        const animFrame = Math.min(3, Math.floor((winAnimTimer - 0.45) / 0.2));
+        const fw = activeChar.winAnim.naturalWidth / 4;
+        const fh = activeChar.winAnim.naturalHeight;
+        ctx.drawImage(activeChar.winAnim, animFrame * fw, 0, fw, fh, -charSize / 2, -charSize / 2, charSize, charSize);
+      } else if (isReady(winImg)) {
         ctx.drawImage(winImg, -charSize / 2, -charSize / 2, charSize, charSize);
       } else if (isReady(activeChar.jump)) {
         const fw = activeChar.jump.naturalWidth / 4;
@@ -3938,7 +3931,7 @@ function draw() {
       ? `Started: ${daily.start}`
       : isMomentum
         ? `Reach: ${daily.end} (${momentumWord})`
-      : isSandbox && sandboxMod === "random" && daily.startLang && daily.endLang
+      : isPolyglot && polyglotMod === "random" && daily.startLang && daily.endLang
         ? `${daily.start} (${daily.startLang.toUpperCase()}) -> ${daily.end} (${daily.endLang.toUpperCase()})`
         : daily.mid
           ? `${daily.start} -> ${daily.mid} -> ${daily.end}`
@@ -3952,10 +3945,10 @@ function draw() {
     const btnX = canvas.width / 2 - btnW / 2;
     let btnY = cardY + 278;
 
-    if (isSandbox) {
+    if (isPolyglot) {
       ctx.font = "bold 16px monospace";
       ctx.fillStyle = "#ffd166";
-      ctx.fillText(getSandboxModObj(sandboxMod).label, canvas.width / 2, cardY + 100);
+      ctx.fillText(getPolyglotModObj(polyglotMod).label, canvas.width / 2, cardY + 100);
 
       ctx.font = "bold 16px monospace";
       ctx.fillStyle = "#f4f8fb";
@@ -3971,7 +3964,7 @@ function draw() {
 
       ctx.font = "bold 15px monospace";
       ctx.fillStyle = "#8ecae6";
-      ctx.fillText(`Solved: ${sandboxSolved}`, canvas.width / 2, cardY + 180);
+      ctx.fillText(`Solved: ${polyglotSolved}`, canvas.width / 2, cardY + 180);
 
       btnY = cardY + 198;
     } else if (isEndless) {
@@ -4153,14 +4146,14 @@ function draw() {
 
     const btnLabel = isEndless || ((isRisingTides || isMomentum) && state === "gameover")
       ? "Play Again"
-      : isSandbox || isRisingTides || isBoomerang || isMomentum || isTutorialWin || !showMenuBtn
+      : isPolyglot || isRisingTides || isBoomerang || isMomentum || isTutorialWin || !showMenuBtn
         ? "Continue"
         : "Recap";
     ctx.font = "bold 18px monospace";
     ctx.fillStyle = "#f4f8fb";
     ctx.fillText(btnLabel, canvas.width / 2, btnY + btnH / 2 + 1);
 
-    if (isSandbox || isRisingTides) {
+    if (isPolyglot || isRisingTides) {
       const subY = btnY + 52;
       const subH = 40;
       const totalW2 = 186;
@@ -4169,7 +4162,7 @@ function draw() {
       const leftX = canvas.width / 2 - totalW2 / 2;
       const rightX = leftX + modW + 6;
 
-      sandboxWinModRect = cardAppear >= 0.9 ? { x: leftX, y: subY, w: modW, h: subH } : null;
+      winModBtnRect = cardAppear >= 0.9 ? { x: leftX, y: subY, w: modW, h: subH } : null;
       menuBtnRect = cardAppear >= 0.9 ? { x: rightX, y: subY, w: menuW, h: subH } : null;
 
       ctx.fillStyle = "#182c3e";
@@ -4187,11 +4180,11 @@ function draw() {
 
       ctx.font = "bold 15px monospace";
       ctx.fillStyle = "#ffd166";
-      ctx.fillText(isSandbox ? "Language" : "Modifiers", leftX + modW / 2, subY + subH / 2 + 1);
+      ctx.fillText(isPolyglot ? "Language" : "Modifiers", leftX + modW / 2, subY + subH / 2 + 1);
       ctx.fillStyle = "#f4f8fb";
       ctx.fillText("Menu", rightX + menuW / 2, subY + subH / 2 + 1);
     } else if (showMenuBtn) {
-      sandboxWinModRect = null;
+      winModBtnRect = null;
       const menuY = btnY + 52;
       const menuH = 40;
       menuBtnRect = cardAppear >= 0.9 ? { x: btnX, y: menuY, w: btnW, h: menuH } : null;
@@ -4208,7 +4201,7 @@ function draw() {
       ctx.fillStyle = "#f4f8fb";
       ctx.fillText("Menu", canvas.width / 2, menuY + menuH / 2 + 1);
     } else {
-      sandboxWinModRect = null;
+      winModBtnRect = null;
       menuBtnRect = null;
     }
 
