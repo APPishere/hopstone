@@ -1,3 +1,4 @@
+// So btw this is AI.js if you couldnt read the name
 let pipeline, env, cos_sim;
 let tfInitPromise = null;
 async function initTransformers() {

@@ -1,3 +1,4 @@
+//this file contains some data but in reality is just clickbait
 const DAY_NIGHT_THEMES = {
   morning: {
     skyTop: "#a8dcf2",

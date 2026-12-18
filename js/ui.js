@@ -1,3 +1,4 @@
+// this WOULD be ui.js but I forgot to rename it so now its just ui.js
 const recapModal = document.getElementById("recap-modal");
 const recapGrid = document.getElementById("recap-grid");
 const recapShare = document.getElementById("recap-share");
