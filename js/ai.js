@@ -633,7 +633,7 @@ const datamuseRelCache = new Map();
 async function getMomentumDatamuseSet(word, mode, timeoutMs = 1500) {
   const cache = mode === "syn" ? datamuseSynCache : datamuseRelCache;
   if (cache.has(word)) return cache.get(word);
-  const set = new Set();
+  const result = mode === "syn" ? new Map() : new Set();
   const urls = mode === "syn"
     ? [`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(word)}&max=60`]
     : [
@@ -654,12 +654,17 @@ async function getMomentumDatamuseSet(word, mode, timeoutMs = 1500) {
       const items = await res.json();
       for (let j = 0; j < items.length; j++) {
         const w = items[j]?.word?.toLowerCase();
-        if (w) set.add(w);
+        if (!w) continue;
+        if (mode === "syn") {
+          if (!result.has(w)) result.set(w, j + 1);
+        } else {
+          result.add(w);
+        }
       }
     }
-    if (allOk) cache.set(word, set);
+    if (allOk) cache.set(word, result);
   } catch {}
-  return set;
+  return result;
 }
 
 function isExactWiktMatch(defLines, target) {
@@ -932,6 +937,7 @@ async function checkApisSequential(fromWord, toWord, lang, deadline, allowWiki, 
 async function checkMomentumApis(fromWord, toWord, inPairs, modelId) {
   let mult = 1;
   let hasApi = false;
+  let isDatamuseSyn = false;
   if (inPairs) {
     mult = Math.max(mult, 1.10);
     hasApi = true;
@@ -940,6 +946,14 @@ async function checkMomentumApis(fromWord, toWord, inPairs, modelId) {
   const fromForms = getWordForms(fromWord);
   const toForms = getWordForms(toWord);
   const hasWordMatch = (set, forms) => forms.some((f) => set.has(f));
+  const getBestSynRank = (map, forms) => {
+    let best = Infinity;
+    for (let i = 0; i < forms.length; i++) {
+      const r = map.get(forms[i]);
+      if (typeof r === "number" && r < best) best = r;
+    }
+    return best;
+  };
 
   const [
     fromSyn,
@@ -961,8 +975,17 @@ async function checkMomentumApis(fromWord, toWord, inPairs, modelId) {
     getWikiData(toWord, "en", 1800),
   ]);
 
-  if (hasWordMatch(fromSyn, toForms) || hasWordMatch(toSyn, fromForms)) {
-    mult = Math.max(mult, 1.35);
+  const bestSynRank = Math.min(
+    getBestSynRank(fromSyn, toForms),
+    getBestSynRank(toSyn, fromForms)
+  );
+  if (bestSynRank < Infinity) {
+    isDatamuseSyn = true;
+    let synMult = 1.35;
+    if (bestSynRank === 1) synMult = 1.65;
+    else if (bestSynRank <= 3) synMult = 1.58;
+    else if (bestSynRank <= 8) synMult = 1.45;
+    mult = Math.max(mult, synMult);
     hasApi = true;
   } else if (hasWordMatch(fromRel, toForms) || hasWordMatch(toRel, fromForms)) {
     mult = Math.max(mult, 1.10);
@@ -1009,7 +1032,7 @@ async function checkMomentumApis(fromWord, toWord, inPairs, modelId) {
     hasApi = true;
   }
 
-  return { mult, hasApi };
+  return { mult, hasApi, isDatamuseSyn };
 }
 
 async function isLinked(fromWord, toWord) {
@@ -1018,6 +1041,7 @@ async function isLinked(fromWord, toWord) {
   lastLinkAiFailed = false;
   lastLinkMultiplier = 1;
   lastLinkHasApi = false;
+  lastLinkDatamuseSyn = false;
   if (gameMode === "tutorial" && TUTORIAL_PAIRS.has(makePairKey(fromWord, toWord))) {
     return true;
   }
@@ -1054,9 +1078,10 @@ async function isLinked(fromWord, toWord) {
 
   if (gameMode === "momentum") {
     lastLinkInPairs = inPairs;
-    const { mult, hasApi } = await checkMomentumApis(fromWord, toWord, inPairs, modelId);
+    const { mult, hasApi, isDatamuseSyn } = await checkMomentumApis(fromWord, toWord, inPairs, modelId);
     lastLinkMultiplier = mult;
     lastLinkHasApi = hasApi;
+    lastLinkDatamuseSyn = isDatamuseSyn;
     if (aiUnavailable || score === null) {
       if (hasApi) {
         lastLinkAiFailed = true;

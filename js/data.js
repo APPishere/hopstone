@@ -932,6 +932,10 @@ function aphleionDecode(str) {
     }
     parsed.unlocked[0] = true;
     if (!Array.isArray(parsed.jackpots)) parsed.jackpots = [];
+    if (!Array.isArray(parsed.momentumJackpotBlacklist)) parsed.momentumJackpotBlacklist = [];
+    parsed.momentumJackpotBlacklist = parsed.momentumJackpotBlacklist
+      .filter((x) => typeof x === "string")
+      .slice(-MOMENTUM_BLACKLIST_MAX);
     if (typeof parsed.dailyJackpots !== "number") parsed.dailyJackpots = 0;
     if (typeof parsed.dailyFogCoins !== "number") parsed.dailyFogCoins = 0;
     if (typeof parsed.dailyMomentumCoins !== "number") parsed.dailyMomentumCoins = 0;
@@ -973,6 +977,7 @@ function createDefaultSave(dayIndex) {
     momentumBest: 0,
     tutorialDone: false,
     jackpots: [],
+    momentumJackpotBlacklist: [],
     dailyJackpots: 0,
     dailyFogCoins: 0,
     dailyMomentumCoins: 0,
@@ -996,6 +1001,28 @@ function makeJackpotKey(a, b) {
 
 function hasClaimedJackpot(a, b) {
   return Array.isArray(saveData.jackpots) && saveData.jackpots.includes(makeJackpotKey(a, b));
+}
+
+const MOMENTUM_BLACKLIST_MAX = 15;
+
+function isMomentumPairBlacklisted(a, b) {
+  return Array.isArray(saveData.momentumJackpotBlacklist) &&
+    saveData.momentumJackpotBlacklist.includes(makeJackpotKey(a, b));
+}
+
+function addMomentumBlacklistPair(a, b) {
+  if (!Array.isArray(saveData.momentumJackpotBlacklist)) {
+    saveData.momentumJackpotBlacklist = [];
+  }
+  const key = makeJackpotKey(a, b);
+  const idx = saveData.momentumJackpotBlacklist.indexOf(key);
+  if (idx !== -1) {
+    saveData.momentumJackpotBlacklist.splice(idx, 1);
+  }
+  saveData.momentumJackpotBlacklist.push(key);
+  if (saveData.momentumJackpotBlacklist.length > MOMENTUM_BLACKLIST_MAX) {
+    saveData.momentumJackpotBlacklist = saveData.momentumJackpotBlacklist.slice(-MOMENTUM_BLACKLIST_MAX);
+  }
 }
 
 function claimJackpot(a, b) {

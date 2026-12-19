@@ -133,12 +133,15 @@ function getMomentumJackpotAmount() {
 const MOMENTUM_GAP = 1500;
 const MOMENTUM_NORMAL_M = 200;
 const MOMENTUM_MAX_M = 10000;
+const MOMENTUM_JACKPOT_MIN_M = 9950;
+const MOMENTUM_JACKPOT_MAX_M = 10050;
 const MOMENTUM_DAILY_COIN_CAP = 14;
 let momentumDist = 0;
 let momentumSim = null;
 let momentumGrade = "F";
 let momentumFullClear = false;
 let momentumOverMax = false;
+let momentumPairBlacklisted = false;
 let momentumWasOk = false;
 let momentumWord = "";
 let momentumInPairs = false;
@@ -149,6 +152,7 @@ let lastLinkInPairs = false;
 let lastLinkAiFailed = false;
 let lastLinkMultiplier = 1;
 let lastLinkHasApi = false;
+let lastLinkDatamuseSyn = false;
 let endlessStrikes = 0;
 let strikePopTimers = [0, 0, 0];
 const langGraphCache = new Map();
@@ -1144,7 +1148,7 @@ function triggerEndlessGameOver() {
   triggerGameOver(true);
 }
 
-function getMomentumResult(ok, score, inPairs, aiFailed, mult = 1, hasApi = false) {
+function getMomentumResult(ok, score, inPairs, aiFailed, mult = 1, hasApi = false, isDatamuseSyn = false) {
   let distMeters = MOMENTUM_NORMAL_M;
   let effectiveSim = 0;
   if (ok) {
@@ -1152,13 +1156,16 @@ function getMomentumResult(ok, score, inPairs, aiFailed, mult = 1, hasApi = fals
       distMeters = 4500;
       effectiveSim = 0.45;
     } else {
-      const raw = typeof score === "number" && Number.isFinite(score) ? Math.min(1, Math.max(0, score)) : 0.35;
+      let raw = typeof score === "number" && Number.isFinite(score) ? Math.min(1, Math.max(0, score)) : 0.35;
+      if (isDatamuseSyn) {
+        raw = Math.max(raw, 0.42);
+      }
       effectiveSim = raw * mult;
       distMeters = Math.max(MOMENTUM_NORMAL_M, Math.round((effectiveSim / 0.78) * MOMENTUM_MAX_M));
     }
   }
-  const fullClear = distMeters >= MOMENTUM_MAX_M;
-  const overMax = distMeters > MOMENTUM_MAX_M;
+  const fullClear = distMeters >= MOMENTUM_JACKPOT_MIN_M;
+  const overMax = distMeters > MOMENTUM_JACKPOT_MAX_M;
   let grade = "F";
   if (overMax) grade = "S+";
   else if (fullClear) grade = "S";
@@ -1440,12 +1447,13 @@ async function submitWord() {
   updateCenterCamBtn();
 
   if (gameMode === "momentum") {
-    const res = getMomentumResult(ok, lastLinkScore, lastLinkInPairs, lastLinkAiFailed, lastLinkMultiplier, lastLinkHasApi);
+    const res = getMomentumResult(ok, lastLinkScore, lastLinkInPairs, lastLinkAiFailed, lastLinkMultiplier, lastLinkHasApi, lastLinkDatamuseSyn);
     momentumDist = res.distMeters;
     momentumSim = ok ? res.effectiveSim : 0;
     momentumGrade = res.grade;
     momentumFullClear = res.fullClear;
     momentumOverMax = res.overMax;
+    momentumPairBlacklisted = false;
     momentumWasOk = Boolean(ok);
     momentumWord = word;
     momentumInPairs = lastLinkInPairs;
@@ -1469,7 +1477,12 @@ async function submitWord() {
         ? endIslandX + ISLAND_W - JEFF_W - 24
         : endIslandX + 28;
       const curWeek = getWeekIndex();
-      if (!res.overMax && saveData.momentumJackpotWeek !== curWeek) {
+      const pairBlacklisted = !res.overMax && isMomentumPairBlacklisted(daily.end, word);
+      momentumPairBlacklisted = pairBlacklisted;
+      if (!res.overMax) {
+        addMomentumBlacklistPair(daily.end, word);
+      }
+      if (!res.overMax && !pairBlacklisted && saveData.momentumJackpotWeek !== curWeek) {
         const jackpotAward = getMomentumJackpotAmount();
         saveData.momentumJackpotWeek = curWeek;
         saveData.momentumJackpotResetDay = getDayIndex();
@@ -1495,6 +1508,7 @@ async function submitWord() {
           updateStartMenuUI();
           jackpotLandNotice = true;
         } else {
+          persistSaveData();
           jackpotLandNotice = false;
         }
         goalJackpot = false;
@@ -1509,7 +1523,7 @@ async function submitWord() {
       return;
     }
 
-    const frac = Math.max(0, Math.min(1, (res.distMeters - MOMENTUM_NORMAL_M) / (MOMENTUM_MAX_M - MOMENTUM_NORMAL_M)));
+    const frac = Math.max(0, Math.min(1, (res.distMeters - MOMENTUM_NORMAL_M) / (MOMENTUM_JACKPOT_MIN_M - MOMENTUM_NORMAL_M)));
     const minRockX = FIRST_ROCK_X + ROCK_SPACING;
     const maxRockX = endIslandX - ROCK_W - 24;
     const rockX = Math.round(minRockX + frac * (maxRockX - minRockX));
@@ -2026,6 +2040,7 @@ function resetGame() {
   momentumGrade = "F";
   momentumFullClear = false;
   momentumOverMax = false;
+  momentumPairBlacklisted = false;
   momentumWasOk = false;
   momentumWord = "";
   momentumInPairs = false;
@@ -4045,11 +4060,13 @@ function draw() {
         : goalJackpot
           ? `Wow! JUST WOW! you actually did it... congrats you get +${momentumBonusCoins} Coins!`
           : momentumOverMax && momentumBonusCoins > 0
-            ? `Over 10k! +${momentumBonusCoins} Coins!`
+            ? `Over ${MOMENTUM_JACKPOT_MAX_M}m! +${momentumBonusCoins} Coins!`
             : momentumOverMax
-              ? `Over 10k! (Daily Cap ${MOMENTUM_DAILY_COIN_CAP}/${MOMENTUM_DAILY_COIN_CAP})`
-              : momentumFullClear
-                ? "You hit weekly limit for momentum jackpots!"
+              ? `Over ${MOMENTUM_JACKPOT_MAX_M}m! (Daily Cap ${MOMENTUM_DAILY_COIN_CAP}/${MOMENTUM_DAILY_COIN_CAP})`
+              : momentumPairBlacklisted
+                ? (momentumBonusCoins > 0 ? `Jackpot pair used! +${momentumBonusCoins} Coins` : "Jackpot pair already used!")
+                : momentumFullClear
+                  ? "You hit weekly limit for momentum jackpots!"
                 : momentumAiFallback
                   ? "Ai didnt load in time. Fallback: 4500m"
                   : typeof momentumSim === "number"
